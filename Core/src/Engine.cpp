@@ -348,14 +348,18 @@ void Engine::prepare( double sampleRate, int /*maxBlockSize*/, const Quality &qu
     m_image.prepare( m_sr );
     m_image.setRanges( ImageLo, ImageHi );
     // The tonal balance's range (21.10.2026): each band's share of the whole in dB, the first and third quartile of
-    // 40 psytrance records (Family/tools/mix_audit.py, their third-octave curves folded).
-    static const float BalanceLo[BalanceMatch::Bands] = { -29.6f, -4.2f, -8.0f, -11.6f, -11.0f, -12.9f };
-    static const float BalanceHi[BalanceMatch::Bands] = { -23.3f, -2.9f, -5.6f, -8.6f, -8.3f, -10.4f };
+    // 40 psytrance records (Family/tools/mix_audit.py --balance-ranges psytrance).
+    // Corrected 11.11.2026: the first table (-29.6 .. -23.3, -4.2 .. -2.9, -8.0 .. -5.6, -11.6 .. -8.6,
+    // -11.0 .. -8.3, -12.9 .. -10.4) was worked out with the recordings' third-octave curve read as if it began
+    // at 40 Hz; it begins at 24.8 Hz, so every band stood two thirds of an octave too low -- the sub's aim far under
+    // the recordings', the bands above it over them.
+    static const float BalanceLo[BalanceMatch::Bands] = { -10.8f, -4.6f, -11.0f, -10.9f, -11.5f, -14.7f };
+    static const float BalanceHi[BalanceMatch::Bands] = { -5.9f, -3.0f, -7.8f, -8.6f, -9.3f, -12.2f };
     m_balance.prepare( m_sr );
     m_balance.setRanges( BalanceLo, BalanceHi );
     m_balance.setTiming( 30.0f, 0.1f, 3.0f, 1.0f, 3.0f );   // a composed piece: learnt on its loudest passages and held
     m_balance.setNeutral( true );                   // and the whole's power kept: the stems keep their place
-    m_balance.setLowEdge( 35.6f );                  // the sub as the references measure it (from 35.6 Hz)
+    m_balance.setLowEdge( 22.1f );                  // the sub as the references measure it (from 22.1 Hz)
     m_toneEq.prepare( m_sr, MasterToneBands, 4 );
     for ( float &t : m_toneDb ) t = 0.0f;
     m_bandLimitL.prepare( m_sr );

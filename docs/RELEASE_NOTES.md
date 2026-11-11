@@ -1,5 +1,14 @@
 # Phosphene release notes
 
+## Next (11.11.2026, not released)
+
+**The tonal balance, corrected** (11.11.2026). The master's Balance had aimed at ranges worked out from the reference
+recordings' third-octave curves read two thirds of an octave too high: a sub far under the records' (-30 to -23 dB of
+the whole where 40 psytrance records keep -11 to -6), the low mids, the presence and the air over them. The table now
+comes from the tool that measures the recordings (Family/tools/mix_audit.py --balance-ranges), and the sub counts from
+22 Hz as theirs does (35.6 Hz before). In the five demos the sub stands 2 dB higher and the low mids 1 dB lower than in
+1.6.0, nearer the records' middle half; loudness and peaks are as they were.
+
 ## 1.6.0 (10.11.2026): sets to begin with, a master by reference, in tune
 
 **256 sets to begin with.** The Sets button in the header opens the browser on the factory's sets and on your own
