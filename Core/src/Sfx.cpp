@@ -293,20 +293,37 @@ float Sfx::voiceSample( Voice &v, float &pan, float &wetFrac )
         const float  fc = static_cast<float>( 200.0 * std::pow( 2.0, lo + ( hi - lo ) * breathe ) );
         const float  q = static_cast<float>( 0.15 + 0.6 * ( P ? P->m_resonance : 0.3 ) );
         const double iv = interval( P, 7.0 );
-        const double spread = 0.003 + 0.02 * ( P ? P->m_detune : 0.4 );
+        // 03.12.2026 (harmony check, "schiefe Toene"): the detune is a pair around the root, and the interval sits on
+        // the grid. Until then one saw stood on the root times (1 + spread) and the only other one on the interval
+        // times (1 - spread) -- spread 0.003 .. 0.023, up to 39 cents each way: seed 11's first atmosphere held
+        // F#4 +34 c against A4 -35 c for 13 s, a "minor third" of 230 cents, and its partials were 11.5 s a minute
+        // of the SFX stem's detuned tones. The pair keeps the beat the preset's detune asks for, now around the
+        // pitch (4 .. 18 cents each way), and weighs 0.35 + 0.35 so that the root keeps the power its one saw had.
+        const double spread = 0.0025 + 0.008 * ( P ? P->m_detune : 0.4 );
         v.m_saw1.set( rootHz * ( 1.0 + spread ), m_sr, 0.0f, 0.5f );
-        v.m_saw2.set( rootHz * std::pow( 2.0, iv / 12.0 ) * ( 1.0 - spread ), m_sr, 0.0f, 0.5f );
+        v.m_saw3.set( rootHz * ( 1.0 - spread ), m_sr, 0.0f, 0.5f );
+        v.m_saw2.set( rootHz * std::pow( 2.0, iv / 12.0 ), m_sr, 0.0f, 0.5f );
+        // The root pair and the interval each through the same low pass (the atmosphere has no formants, so the
+        // first formant filter is the interval's), so that the ring below can take the root pair alone.
         v.m_lp.set( fc, q, sr );
-        float tone = v.m_lp.lp( 0.5f * ( v.m_saw1.next() + v.m_saw2.next() ) );
+        v.m_formant[0].set( fc, q, sr );
+        float       tone = v.m_lp.lp( 0.35f * ( v.m_saw1.next() + v.m_saw3.next() ) );
+        const float other = v.m_formant[0].lp( 0.5f * v.m_saw2.next() );
         v.m_bp.set( fc * 1.5f, 0.6f, sr );
         const float  n = bandPass( v.m_bp, v.m_rng.bipolar() );
         const double metal = P ? P->m_metal : 0.0;
         if ( metal > 0.0 )
         {
-            v.m_chordPh[0] += ( 300.0 + 900.0 * ( P ? P->m_resonance : 0.5 ) ) / m_sr;
+            // 03.12.2026 (harmony check): the ring on the harmonic of the root nearest the preset's 300 .. 1200 Hz,
+            // and on the root pair only. A square at a free frequency put sidebands a quarter tone beside the key
+            // under a layer held for two to eight bars (seed 11: 303.5 Hz, D#4 -43 c, at -28 dB); at a harmonic of
+            // the root every sideband of the root's partials is a partial of the root again.
+            const double want = 300.0 + 900.0 * ( P ? P->m_resonance : 0.5 );
+            v.m_chordPh[0] += rootHz * std::max( 1.0, std::round( want / rootHz ) ) / m_sr;
             if ( v.m_chordPh[0] >= 1.0 ) v.m_chordPh[0] -= 1.0;
             tone *= static_cast<float>( 1.0 - metal + metal * ( v.m_chordPh[0] < 0.5 ? 1.0 : -1.0 ) );
         }
+        tone += other;
         const float mix = P ? P->m_toneMix : 0.6f;
         s = mix * tone + ( 1.0f - mix ) * 0.7f * n;
         const double attack = clampv( P ? static_cast<double>( P->m_envShape ) : 0.3, 0.05, 0.7 ) * lenS;
@@ -325,8 +342,13 @@ float Sfx::voiceSample( Voice &v, float &pan, float &wetFrac )
         const double decay = m_impactDecay * ( P ? P->m_lengthScale : 1.0f );
         const double top = P ? 200.0 * std::pow( 2.0, P->m_filterLo ) * 2.0 : 6500.0;
         v.m_lp.set( static_cast<float>( 500.0 + ( top - 500.0 ) * std::exp( -t / 0.35 ) ), 0.1f, sr );
-        const float  n = v.m_lp.lp( v.m_rng.bipolar() ) * static_cast<float>( std::exp( -6.9 * t / decay ) );
-        const double base = 160.0 * std::pow( 2.0, interval( P, 0.0 ) / 12.0 );
+        const float n = v.m_lp.lp( v.m_rng.bipolar() ) * static_cast<float>( std::exp( -6.9 * t / decay ) );
+        // 03.12.2026 (harmony check): the thump on the key's root, in the octave from C#3 (139 .. 262 Hz: near the 160
+        // Hz it was made around, and over the 140 Hz under which only kick and bass play). A fixed 160 Hz is D#3 +49
+        // cents -- a quarter tone between two notes in every key -- and the presets' -12 and +7 put it on 80 Hz and
+        // 240 Hz, quarter tones as well, on every drop's downbeat.
+        const double thumpRoot = 0.5 * rootHz < 135.0 ? rootHz : 0.5 * rootHz;
+        const double base = thumpRoot * std::pow( 2.0, interval( P, 0.0 ) / 12.0 );
         const double f = base + 260.0 * std::exp( -t / 0.04 );
         v.m_sinePh += f / m_sr;
         const float thump = static_cast<float>( std::sin( 2.0 * PiD * v.m_sinePh ) * 0.9 *

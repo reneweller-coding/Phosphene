@@ -11,8 +11,9 @@
  *    resonance, and two slightly detuned saws gliding up two octaves; the level rises as x^2 and the
  *    stereo motion speeds up towards the end, which arrives exactly on the target beat.
  *  - **Downlifter**: the mirror image, from full level down.
- *  - **Impact**: a noise burst whose low pass closes as it decays, with a tonal thump that falls from
- *    420 Hz to 160 Hz. No sub: under 140 Hz only kick and bass may play (the plan's "Sub-Sinus" is
+ *  - **Impact**: a noise burst whose low pass closes as it decays, with a tonal thump that falls by
+ *    260 Hz onto the key's root between C#3 and C4 (until 03.12.2026 onto a fixed 160 Hz, a quarter
+ *    tone off every key). No sub: under 140 Hz only kick and bass may play (the plan's "Sub-Sinus" is
  *    therefore left to the kick on the same downbeat).
  *  - **Sweep**: noise through a resonant band pass that travels up and back down.
  *  - **Formant shot** (the pre-drop "Abriss" of PLAN 6.2): a saw an octave above the root through
@@ -319,6 +320,7 @@ private:
         Rng          m_rng;                      ///< the event's own random stream
         VaOscillator m_saw1;                     ///< the tonal layer's first oscillator
         VaOscillator m_saw2;                     ///< ... and its second
+        VaOscillator m_saw3;                     ///< ... and its third (the atmosphere's root pair, 03.12.2026)
         Svf          m_bp;                       ///< the effect's band pass
         Svf          m_lp;                       ///< the effect's low pass
         Svf          m_formant[3];               ///< the effect's three formants
