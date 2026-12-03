@@ -303,19 +303,19 @@ seed 42 track 3: bars 448..703, 144.5 BPM, E Phrygian, Progressive, bass Rolling
     place Rain on Roof / Deep Rain on Roof, tuned +0 semitones, fine +0 / +0 cents
 bars    0..  15:   303 notes 90c7e40e35aeba5e,  2276 controls 64031f852f641c08
 bars   16..  31:   536 notes fc1c2a0f4d46ebb6,    99 controls e42c5fb7f816e7b9
-bars   32..  47:   802 notes 99ae59eb6773ff62,   151 controls e67b57f1439ed18a
-bars   48..  63:   773 notes a68e7ed899a4b7a5,   148 controls fc68b0187510c1c3
+bars   32..  47:   802 notes 99ae59eb6773ff62,   151 controls 207190c418ca4299
+bars   48..  63:   773 notes a68e7ed899a4b7a5,   148 controls ba60be5381c5d76a
 bars   64..  79:  1050 notes ead0079aefded18a,   109 controls da81f2832dcffc76
-bars   80..  95:  1301 notes 2b0d0a611bc7ca3b,   161 controls 8402cb638b75abd5
+bars   80..  95:  1301 notes 2b0d0a611bc7ca3b,   161 controls bfb47a698e560b0c
 bars   96.. 111:  1443 notes 69da83fbaa8f74f1,   130 controls b94aa58c3142d8d7
 bars  112.. 127:    25 notes ff9b168c1d77143f,   139 controls 15319e4eed4b9c7e
 bars  128.. 143:    90 notes 6615a030ba16814a,   104 controls e1a71418150d5958
-bars  144.. 159:   710 notes 3a92c23c4e4bbb2c,   143 controls 462c09587dc83949
+bars  144.. 159:   710 notes 3a92c23c4e4bbb2c,   143 controls b6c22f1c322cad54
 bars  160.. 175:  1337 notes 6de08022ec94e805,   111 controls 16575949528b591c
-bars  176.. 191:  1505 notes c65dd4a164773279,   163 controls 8b70db7ec1302c32
+bars  176.. 191:  1505 notes c65dd4a164773279,   163 controls f2b1a18ca5843bf3
 bars  192.. 207:  1493 notes 7e1af7aaf52e7d52,   130 controls d74b1f8f632f672a
 bars  208.. 223:  1523 notes d3237afae4dc9e95,   119 controls bb3f0a7b5f997e47
-bars  224.. 239:   653 notes 541c6a89acb63806,  1833 controls b764aef9cae91f13
+bars  224.. 239:   653 notes 541c6a89acb63806,  1833 controls 3f157b1050911916
 bars  240.. 255:   522 notes ee9a95a2318fed01,   116 controls c68fd07e7fb9cab7
 bars  256.. 271:   926 notes 107c9324f43c0881,   646 controls cb042b9c3ff8ad7e
 bars  272.. 287:  1091 notes 114fe75a88a27236,   114 controls 70bedb190fb2d94f

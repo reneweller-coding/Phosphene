@@ -321,6 +321,17 @@ float playedValue( const ParamStore &p, const TrackPlan &plan, int synth, int id
 
 /** @brief The unison detune a held pad or drone may play: about 6 cents either side (Szabo's curve at 0.15). */
 constexpr float HeldDetune = 0.15f;
+/**
+ * @brief The unison detune a pad or drone may play where it is not held (03.12.2026): Szabo's curve at 0.6 puts the
+ *        outer pair 27 cents either side of the note.
+ *
+ * The harmony check of 03.12.2026 ("schiefe Toene"): outside the intro and the breakdown the pad played its preset's
+ * detune -- the Supersaw Pad's 0.45 .. 0.85 and the Sweep Pad's 0.4 .. 0.7, plus the recipe's offset -- and seed 8's
+ * groove held every chord tone with a pair 62 cents either side (6 of the 7 saws nearly as loud as the middle one),
+ * seed 6's 38 cents: 12.6 and 6.1 s a minute of the pad stem more than 30 cents off the grid. A pad holds chords
+ * under the lines, where such a pair reads as out of tune; the lead keeps its wide supersaw.
+ */
+constexpr float SustainedDetune = 0.6f;
 /** @brief The cents a held pad's or drone's second oscillator may stand off the first. */
 constexpr float HeldOsc2Cents = 3.0f;
 
@@ -948,6 +959,7 @@ void Composer::sectionControls( const ParamStore &p, const TrackPlan &plan, cons
     // knob at 0.35 played its breakdown at 0.24 where the rule says 0.15). It holds in a set's first intro too,
     // wherever a preset plays -- "the first section starts from the knobs exactly" is a promise about the user's
     // own sound, and there it still stands -- and the drone's slow ride keeps to it (droneControls).
+    // Since 03.12.2026 everywhere else is capped too, at SustainedDetune: the outer pair within 27 cents.
     if ( voices )
     {
         const bool held = s.m_type == SectionTypeE::INTRO || s.m_type == SectionTypeE::BREAK;
@@ -965,6 +977,10 @@ void Composer::sectionControls( const ParamStore &p, const TrackPlan &plan, cons
                 const float span = p.desc( o2 ).m_maxValue - p.desc( o2 ).m_minValue;
                 const float cents = playedValue( p, plan, synth, o2, poly::OSC2_DETUNE ) + oOff * span;
                 oOff += ( std::clamp( cents, -HeldOsc2Cents, HeldOsc2Cents ) - cents ) / span;
+            }
+            else
+            {
+                dOff = std::min( dOff, SustainedDetune - playedValue( p, plan, synth, det, poly::DETUNE ) );
             }
             push( det, dOff, knobs ? 0.0f : phaseRamp );
             push( o2, oOff, knobs ? 0.0f : phaseRamp );
@@ -1048,9 +1064,11 @@ void Composer::droneControls( const ParamStore &p, const TrackPlan &plan, int in
         c.m_value = base[m.m_param] + m.m_reach * ( 2.0f * r.uniform() - 1.0f );
         // A held drone keeps its unison narrow (sectionControls, "Held pads"; 10.11.2026): this ride replaces the
         // section's offset, and a target of up to +0.2 on the detune undid the limit eight bars into an intro.
-        if ( m.m_param == poly::DETUNE && heldAt( plan, inTrack ) )
-            c.m_value = std::min( c.m_value, HeldDetune - playedValue( p, plan, 3 + polyIndex( PolyInstanceE::DRONE ),
-                                                                       db + poly::DETUNE, poly::DETUNE ) );
+        // Elsewhere it keeps to SustainedDetune (03.12.2026), as the section's offset does.
+        if ( m.m_param == poly::DETUNE )
+            c.m_value = std::min( c.m_value, ( heldAt( plan, inTrack ) ? HeldDetune : SustainedDetune ) -
+                                                 playedValue( p, plan, 3 + polyIndex( PolyInstanceE::DRONE ),
+                                                              db + poly::DETUNE, poly::DETUNE ) );
         c.m_length = static_cast<float>( period * BeatsPerBar );
         out.push_back( c );
     }
