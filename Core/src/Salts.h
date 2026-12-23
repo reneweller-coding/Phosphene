@@ -74,6 +74,7 @@ constexpr uint64_t SaltSection = 0x5345435449000002ull;   ///< the sections' det
 constexpr uint64_t SaltGroup = 0x47524F5550000003ull;     ///< a group of sections' draw
 constexpr uint64_t SaltSfx = 0x5346580000000004ull;       ///< the form's effects
 constexpr uint64_t SaltFuzz = 0x46555A5A0000000Dull;      ///< the form's fuzziness (23.09.2026, round "Form")
+constexpr uint64_t SaltShape = 0x53484150450000F2ull;     ///< the track's dramaturgy (23.12.2026)
 constexpr uint64_t SaltMode = 0x4D4F44450000005ull;       ///< the section's borrowed mode (16.09.2026)
 constexpr uint64_t SaltRide = 0x5249444500000006ull;      ///< the section's macro ride (16.09.2026)
 constexpr uint64_t SaltPsy = 0x5053594300000007ull;       ///< the psychedelic ear candy (19.09.2026)

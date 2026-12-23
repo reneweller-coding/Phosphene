@@ -549,6 +549,12 @@ Slots nichts mehr da. Referenz für grammatikbasierte
 Formmodelle: Rohrmeier 2011 (Harmonie), Steedman 1984; für EDM-Struktur die eigene Messung an
 Referenzmaterial (2.5).
 
+**Dramaturgie (23.12.2026, `shapeForm`).** Nutzer, zu einer Liste von Vorschlägen: "3-7 Bitte einbauen". Der erste Drop fiel
+fast immer auf Takt 80 oder acht Takte daneben. Jetzt verschiebt ein Track vor der Unschärfe (`jitterForm`) einmal 16 Takte:
+der erste Drop früher und länger (25 %), ein langer Weg dorthin (17 %), ein langer Break (15 %), ein kurzer Break vor langem
+Höhepunkt (13 %); 30 % behalten die Proportionen der Regel. Reihenfolge, Gesamtlänge und Builds bleiben. Test in
+`selftest_arrangement`: je Stil über 20 Seeds mindestens vier verschiedene Takte des ersten Drops, mindestens 32 auseinander.
+
 ### 6.3 Energiebogen
 Der Bogen ist eine Kurve E(t) in [0, 1] über das Set; Sektionstypen werden so gewählt, dass die
 Sektions-Energie (Drop 1.0, Build steigend, Break 0.3, Intro 0.4) der Kurve folgt. Das
@@ -574,6 +580,10 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   (erkennbar, aber nicht identisch).
 - **Acid-Spezifika:** Akzent- und Slide-Wahrscheinlichkeiten pro Step-Position, Cutoff-Verlauf
   als eigene Sequenz.
+- **Ausweichen (23.12.2026, `giveWay`, Melody.cpp):** Lead-Töne ab einer Achtel oder auf dem Schlag weichen dem Pad aus, das
+  Acid dem Lead und dem Pad. Die kurze b2 über der Drone bleibt, sie ist die Farbe des Stils. Zeit mit Reibung über 24 Seeds:
+  Median 5,2 -> 4,2 %, schlimmster Seed 8,7 -> 6,2 %; davon rund 3,4 Punkte b2 von Lead und Acid über der Drone, meist
+  kürzer als eine Sechzehntel.
 
 ### 6.6 Rhythmus und Groove
 Euklid (Toussaint 2005) + Wahrscheinlichkeiten + Synkopenmaß (Longuet-Higgins und Lee 1984;
@@ -852,6 +862,10 @@ Deployment-Memo beachten), Lasttest: 3-Stunden-Set offline mit Speicher-Hochwass
 - `Tools/analyze_ref.py`: dieselben Metriken auf Referenzmaterial des Nutzers, für die
   Kalibrierung der Stilprofile (nur Statistiken werden gespeichert).
 - A/B-Blindtest-Skript: zwei Seeds, Nutzer bewertet, Ergebnis füttert den Ranker.
+- **Feste Prüfungen (23.12.2026).** *Reibung* (`Tools/harmonycheck.py`, ctest `harmonycheck`): 24 Seeds, nur die Noten, mit
+  Grenzen für den Median (5,5 %), den schlimmsten Seed (8 %) und die Töne außerhalb der Leiter (3 %). *Platz im Mix*
+  (`Tools/soundcheck.py`, `PLACES`): Eine Stimme, die verschwindet oder über dem Mix schreit, lässt den Klangvergleich
+  fehlschlagen, und `--update` nimmt einen solchen Stand nicht auf. Stumme Presets findet `testPresetBank`.
 
 ## 12. Phasen und Meilensteine
 

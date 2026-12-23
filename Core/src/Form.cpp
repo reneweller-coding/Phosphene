@@ -409,6 +409,48 @@ void fitTemplate( const Template &t, int target, int *bars )
 }
 
 /**
+ * @brief The track's dramaturgy (23.12.2026): where in it the weight lies, drawn from the form's seed.
+ *
+ * With the fuzziness alone the first drop of nearly every track fell on bar 80 or eight bars beside it. A third of the
+ * tracks still keep the rule's proportions; the others move sixteen bars once: an early first drop that lasts longer, a
+ * long way to it, a long breakdown, or a short breakdown before a long climax. The order of the sections, the total, the
+ * two buildups and the climax stay; a move that would leave a section's bounds (jitterForm's) is left out.
+ * @param[in,out] bars  the slot lengths, moved
+ * @param[in]     seed  the form's seed
+ */
+void shapeForm( int *bars, uint64_t seed )
+{
+    struct Move
+    {
+        double m_weight;       ///< how often
+        int    m_from, m_to;   ///< from which slot to which (-1: none)
+        int    m_instead;      ///< taken from where m_from has too little (-1: nothing)
+    };
+    static const Move Moves[] = {
+        { 0.30, -1, -1, -1 },                            // the rule's proportions
+        { 0.25, SLOT_GROOVE, SLOT_DROP1, SLOT_INTRO },   // the first drop early, and longer
+        { 0.17, SLOT_DROP1, SLOT_GROOVE, SLOT_DROP2 },   // a long way to it
+        { 0.15, SLOT_DROP2, SLOT_BREAK, SLOT_DROP1 },    // a long breakdown
+        { 0.13, SLOT_BREAK, SLOT_DROP2, SLOT_OUTRO },    // a short one before a long climax
+    };
+    static const int Min[SLOTS] = { DjOverlap, 16, 8, 24, 16, 8, 32, DjOverlap };
+    static const int Max[SLOTS] = { 48, 96, 32, 64, 64, 32, 80, 48 };
+    Rng              r;
+    r.seed( mixSeed( seed ^ SaltShape, 0 ) );
+    double      u = r.uniform();
+    const Move *m = Moves;
+    while ( m != std::end( Moves ) - 1 && u >= m->m_weight ) u -= ( m++ )->m_weight;
+    if ( m->m_to < 0 || bars[m->m_to] + 16 > Max[m->m_to] ) return;
+    for ( const int from : { m->m_from, m->m_instead } )
+        if ( from >= 0 && bars[from] - 16 >= Min[from] )
+        {
+            bars[from] -= 16;
+            bars[m->m_to] += 16;
+            return;
+        }
+}
+
+/**
  * @brief The form's fuzziness (23.09.2026, round "Form"): one or two eight-bar moves between neighbouring
  *        sections, drawn from the form's seed.
  *
@@ -416,7 +458,7 @@ void fitTemplate( const Template &t, int target, int *bars )
  * Genres immer genau dieselbe Einteilung. Da sollten wir durchaus eine (minimale) Fuzziness erlauben." The
  * template stays the rule and the total stays exact; a track moves eight bars from one section to its
  * neighbour once (seven in ten tracks) or twice, wherever both stay inside their bounds -- an intro of 16
- * to 48, a groove of 16 to 96, a buildup of 8 to 32, a drop of 24 to 64, a breakdown of 16 to 64, an outro
+ * to 48, a groove of 16 to 96, a buildup of 8 to 32, a drop of 24 to 64 (the second to 80), a breakdown of 16 to 64, an outro
  * of 16 to 48 (the literature's frames: intro one to two minutes, breakdown 64 to 96 bars with an arc, drop
  * 32 to 64; Psytrance Blueprint, "7 rules of structure"; Psychedelic Island, "Track structure"). Everything
  * downstream reads the sections it gets: the roll and the pre-drop break of a buildup are cut from its
@@ -434,7 +476,7 @@ void fitTemplate( const Template &t, int target, int *bars )
 void jitterForm( int *bars, uint64_t seed, double arc )
 {
     static const int Min[SLOTS] = { DjOverlap, 16, 8, 24, 16, 8, 24, DjOverlap };
-    static const int Max[SLOTS] = { 48, 96, 32, 64, 64, 32, 64, 48 };
+    static const int Max[SLOTS] = { 48, 96, 32, 64, 64, 32, 80, 48 };
     static const int Pairs[7][2] = { { SLOT_INTRO, SLOT_GROOVE }, { SLOT_GROOVE, SLOT_BUILD1 },
                                      { SLOT_BUILD1, SLOT_DROP1 }, { SLOT_DROP1, SLOT_BREAK },
                                      { SLOT_BREAK, SLOT_BUILD2 }, { SLOT_BUILD2, SLOT_DROP2 },
@@ -596,6 +638,7 @@ FormPlan makeFormPlan( const StyleProfile &s, uint64_t seed, int target, double 
     const Template &tp = Templates[f.m_body];
     int             lens[SLOTS];
     fitTemplate( tp, target, lens );
+    shapeForm( lens, seed );                              // the track's dramaturgy (23.12.2026)
     jitterForm( lens, seed, 0.5 * ( arcIn + arcOut ) );   // the form's fuzziness, and the arc's move (23.09.2026)
     f.m_count = SLOTS;
     for ( int k = 0; k < SLOTS; ++k )

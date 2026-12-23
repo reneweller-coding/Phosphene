@@ -985,6 +985,47 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         out.push_back( e );
     };
 
+    // Notes that give way (23.12.2026). The lead and the acid are each written against the key, not against what the pad
+    // holds or the other line plays; half of what still ground in the harmony check was that. A note a semitone, a major
+    // seventh or a minor ninth from a tone sounding there moves to the nearest tone of the mode that is none from any of
+    // them. The minor second over the tonic drone stays: it is the style's colour, a sixteenth at a time. An anchor, a lead
+    // note on beat 1 or 3, moves to a tone of the tonic chord or not at all.
+    const int        mode = bp.m_scale >= 0 ? bp.m_scale : m.m_scale;
+    std::vector<int> padHeld;
+    if ( const std::vector<int> *v = padVoicingAt( m, bp, barInTrack ) )
+        for ( const int pitch : *v )
+        {
+            // (The third is the lead's while the bass runs, see the pad below.)
+            const int iv = ( ( pitch - v->front() ) % 12 + 12 ) % 12;
+            if ( !( bp.m_bassBeats != 0 && !bp.m_floorSilent && v->size() > 2 && ( iv == 3 || iv == 4 ) ) )
+                padHeld.push_back( pitch );
+        }
+    auto grates = []( const std::vector<int> &held, int pitch )
+    {
+        for ( const int h : held )
+        {
+            const int d = std::abs( h - pitch );
+            if ( d == 1 || d == 11 || d == 13 ) return true;
+        }
+        return false;
+    };
+    int tonicTones[3];
+    chordTones( mode, 0, tonicTones );
+    auto giveWay = [&]( const std::vector<int> &held, int pitch, int lo, int hi, bool anchor )
+    {
+        if ( !grates( held, pitch ) ) return pitch;
+        for ( const int d : { -1, 1, -2, 2, -3, 3, -4, 4, -5, 5 } )
+        {
+            const int cand = pitch + d;
+            const int pc = ( ( cand - m.m_key ) % 12 + 12 ) % 12;
+            if ( cand < lo || cand > hi || grates( held, cand ) ) continue;
+            if ( anchor ? pc == tonicTones[0] || pc == tonicTones[1] || pc == tonicTones[2]
+                        : std::abs( d ) <= 3 && inScale( mode, pc ) )
+                return cand;
+        }
+        return pitch;
+    };
+    const size_t acidFrom = out.size();
     if ( has( MelodyPartE::ACID ) )
     {
         // A A A' A'' over four cell lengths (rule 4): four bars for a one-bar cell, eight for two.
@@ -1013,9 +1054,11 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     // at least RegisterGap semitones apart ("two voices never double the same register at the same
     // time"). The lead is placed as written; each voice after it takes, for the whole bar, the octave
     // that collides least with what is already placed, and gives up the few events that still collide.
-    RegisterMap taken;
-    const int   window = ( barInTrack / 8 ) % 2;
-    const int   stepBase = ( barInTrack % 8 ) * 16;
+    const size_t                    acidTo = out.size();
+    std::vector<std::array<int, 3>> leadHeld;   // the lead's notes in this bar: first sixteenth, sixteenths, pitch
+    RegisterMap                     taken;
+    const int                       window = ( barInTrack / 8 ) % 2;
+    const int                       stepBase = ( barInTrack % 8 ) * 16;
     if ( has( MelodyPartE::LEAD ) )
     {
         // The form's octave for the lead only where the whole phrase stays inside B3..A5 (rule 17).
@@ -1031,14 +1074,33 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         }
         for ( const MelodyNote &n : lead[window] )
         {
+            // (A passing sixteenth keeps its tone: the line runs on through it.)
+            const int written = m.m_root[LeadI] + n.m_rel + shift;
+            const int pitch = n.m_len >= 2 || n.m_step % 4 == 0
+                                  ? giveWay( padHeld, written, m.m_leadWindowLo, leadWindowHi( m ), n.m_step % 8 == 0 )
+                                  : written;
             // A note that started in the bar before and still holds here keeps its place in the guard.
             if ( n.m_step + n.m_len > stepBase && n.m_step < stepBase + 16 )
-                taken.add( n.m_step - stepBase, n.m_len, m.m_root[LeadI] + n.m_rel + shift );
+            {
+                taken.add( n.m_step - stepBase, n.m_len, pitch );
+                leadHeld.push_back( { n.m_step - stepBase, n.m_len, pitch } );
+            }
             if ( n.m_step < stepBase || n.m_step >= stepBase + 16 ) continue;
             // NOTE_SHORT (22.09.2026): the lead's staccato gate, half the written length.
-            emit( PartE::LEAD, n, n.m_step - stepBase, m.m_root[LeadI] + n.m_rel + shift,
+            emit( PartE::LEAD, n, n.m_step - stepBase, pitch,
                   n.m_len * 0.25 * 0.92 * ( ( n.m_flags & NOTE_SHORT ) ? 0.5 : 1.0 ) );
         }
+    }
+    // The acid gives way to both: to the lead's notes sounding with it, and to the pad.
+    for ( size_t i = acidFrom; i < acidTo; ++i )
+    {
+        NoteEvent       &e = out[i];
+        const int        first = static_cast<int>( ( e.m_beat - barBeat ) * 4.0 + 1e-6 );
+        const int        last = first + std::max( 1, static_cast<int>( std::ceil( e.m_length * 4.0 - 0.2 ) ) );
+        std::vector<int> held = padHeld;
+        for ( const std::array<int, 3> &n : leadHeld )
+            if ( n[0] < last && n[0] + n[1] > first ) held.push_back( n[2] );
+        e.m_pitch = static_cast<uint8_t>( giveWay( held, e.m_pitch, AcidLowest, 127, false ) );
     }
     if ( has( MelodyPartE::COUNTER ) )
     {

@@ -48,18 +48,24 @@ void testArrangement()
         // 23.09.2026, round "Form": the template is the rule and the total is exact, but a track moves eight
         // bars between neighbouring sections once or twice (Form.cpp, jitterForm) -- so every section stands
         // within sixteen bars of the rule's, the order and the climax hold, and over twenty seeds not every
-        // form is the template.
+        // form is the template. 23.12.2026: two tracks in three move sixteen bars more (shapeForm), so within
+        // thirty-two; and the first drop no longer falls on one bar -- in every style the twenty seeds put it on four
+        // or more, 32 bars and more apart.
         int forms = 0, misplaced = 0, exact = 0;
+        int fewest = 99, narrowest = 999;
         for ( int st = 0; st < NumStyles; ++st )
+        {
+            std::set<int> firstDrops;
             for ( uint64_t seed = 1; seed <= 20; ++seed )
             {
                 const FormPlan f = makeFormPlan( styleProfile( static_cast<StyleIdE>( st ) ), seed, 256, 0.4, 0.9 );
                 ++forms;
+                firstDrops.insert( f.m_section[3].m_startBar );
                 bool ok = f.m_count == 8 && f.m_bars == 256, same = true;
                 for ( int i = 0; ok && i < 8; ++i )
                 {
-                    ok = std::abs( f.m_section[i].m_startBar - wantStart[st][i] ) <= 16 &&
-                         std::abs( f.m_section[i].m_bars - wantBars[st][i] ) <= 16 && f.m_section[i].m_bars % 8 == 0 &&
+                    ok = std::abs( f.m_section[i].m_startBar - wantStart[st][i] ) <= 32 &&
+                         std::abs( f.m_section[i].m_bars - wantBars[st][i] ) <= 32 && f.m_section[i].m_bars % 8 == 0 &&
                          f.m_section[i].m_type == Types[i];
                     same = same && f.m_section[i].m_bars == wantBars[st][i];
                 }
@@ -67,6 +73,11 @@ void testArrangement()
                 if ( !ok ) ++misplaced;
                 if ( same ) ++exact;
             }
+            fewest = std::min( fewest, static_cast<int>( firstDrops.size() ) );
+            narrowest = std::min( narrowest, *firstDrops.rbegin() - *firstDrops.begin() );
+        }
+        check( fewest >= 4 && narrowest >= 32, "the first drop falls on different bars from seed to seed",
+               fmt( "at least %d places a style over 20 seeds, at least %d bars apart", fewest, narrowest ) );
         (void)wantStart;
         int lengths = 0, broken = 0, offLength = 0;
         for ( int st = 0; st < NumStyles; ++st )
@@ -81,7 +92,7 @@ void testArrangement()
                 }
         check(
             misplaced == 0 && exact < forms && broken == 0 && offLength == 0,
-            "every section within sixteen bars of the rule's place (per style at 256 bars), not every form the template, every length 128..320 exact and inside the constraints",
+            "every section within thirty-two bars of the rule's place (per style at 256 bars), not every form the template, every length 128..320 exact and inside the constraints",
             fmt(
                 "%d forms at 256 bars, %d misplaced, %d exactly the template; %d forms over all lengths, %d broken, %d off length",
                 forms, misplaced, exact, lengths, broken, offLength ) );

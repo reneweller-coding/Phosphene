@@ -6,7 +6,12 @@
 and answers it, the second phrase often takes the rhythm of the first, and in two tracks of three the buildup to the
 first drop lets the hook be heard through a nearly shut filter. Lead, counter-lead and acid step aside where a held or
 stressed note would stand a semitone from the pad or the tonic; the passing b2 of the style stays. Over 60 sets the
-time in which two voices grind fell from 10.3 to 5.5 per cent.
+time in which two voices grind fell from 10.3 to 5.5 per cent; since the pad keeps its place against the lead and the
+acid as well, it is 4.2, most of it the passing b2.
+
+**The first drop comes when it wants to** (23.12.2026). It used to fall on bar 80 or close by in nearly every track. Two
+tracks of three now have a shape of their own: an early first drop that lasts longer, a long way to it, a long breakdown,
+or a short one before a long climax.
 
 **Filters that move.** The lead, the counter-lead, the arp, the stab and the pad open over a whole intro, breakdown or
 buildup, sway through a drop at their own pace, and now and then one of them makes a run: an opening over sixteen bars,
@@ -140,7 +145,8 @@ score cues; `Tools/demo/make_demos.py` renders them all again.
 
 **Behind the panel.** A sound check (`Tools/soundcheck.py`, `ctest -L sound`): five styles, three minutes each, and their stems, measured by loudness
 (BS.1770) against `Tests/golden/soundcheck.json`, so a change that makes a style louder, quieter or emptier shows up
-before anybody listens. A CI run on every push (GitHub Actions: the build and the tests on Windows, the documentation
+before anybody listens; a voice too low to hear or over all the others fails it. A harmony check
+(`Tools/harmonycheck.py`, ctest `harmonycheck`): twenty-four seeds, the time their notes grate. A CI run on every push (GitHub Actions: the build and the tests on Windows, the documentation
 check on Linux) that nobody waits for. One release script for the family (`Deploy/publish_release.ps1`: the notes from
 this file, the checksums, the tag, the release).
 
