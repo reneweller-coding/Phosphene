@@ -564,7 +564,8 @@ void testArrangement()
     // incoming one from the hand-over.
     {
         ParamStore q;
-        q.parseText( "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.track_variation=1 compose.tempo_range=6" );
+        q.parseText(
+            "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.track_variation=1 compose.tempo_range=6" );
         Composer       c( 99 );
         const TempoMap m = c.tempoMap( q, 2000 );
         int            ramps = 0, bad = 0;
@@ -1451,6 +1452,142 @@ void testGenreRulesPadNoFlat9()
         voicings > 1000 && bII > 0 && bad == 0,
         "pad: no note a b9 over the tonic or the leading tone under it, none a b9 or a tritone over the pad's root, every style and mode (25.09.2026)",
         fmt( "%d of %d voicings hold one; %d chords of the plans stand on the bII", bad, voicings, bII ) );
+}
+
+/**
+ * @brief Genre rules, part `.heldRubs`: nothing held for an eighth or struck on the beat stands a semitone above what
+ *        the pad and the drone hold; the passing sixteenth keeps its colour (23.12.2026).
+ */
+void testGenreRulesHeldRubs()
+{
+    section( "genre rules: no line voice holds a semitone against the pad or the drone" );
+    int  notes = 0, rubs = 0, passing = 0, chords = 0, rubbingChords = 0;
+    auto semitone = []( int a, int b )
+    {
+        const int iv = std::abs( a - b ) % 12;
+        return iv == 1 || iv == 11;
+    };
+    for ( int run = 0; run < 5; ++run )
+    {
+        ParamStore p;
+        p.parseText( fmt( "compose.track_bars=128 compose.pad_amount=1 compose.level_match=Off master.auto_gain=Off "
+                          "master.auto_tone=Off compose.style=%d",
+                          run )
+                         .c_str() );
+        Composer               c( 0x52554253ull + static_cast<uint64_t>( run ) * 7919ull );
+        std::vector<NoteEvent> ev;
+        c.composeBars( p, 0, 2 * 128, ev );
+        std::vector<NoteEvent> held;
+        for ( const NoteEvent &e : ev )
+            if ( e.m_part == PartE::PAD || e.m_part == PartE::DRONE ) held.push_back( e );
+        for ( size_t a = 0; a < held.size(); ++a )
+        {
+            if ( held[a].m_part != PartE::PAD ) continue;
+            ++chords;
+            for ( size_t b = 0; b < a; ++b )
+                if ( held[b].m_part == PartE::PAD && std::fabs( held[b].m_beat - held[a].m_beat ) < 0.05 &&
+                     semitone( held[a].m_pitch, held[b].m_pitch ) )
+                    ++rubbingChords;
+        }
+        for ( const NoteEvent &e : ev )
+        {
+            if ( e.m_part != PartE::LEAD && e.m_part != PartE::ACID && e.m_part != PartE::COUNTER ) continue;
+            // The overlap of two tracks has its own rules (transitionBar).
+            if ( c.incomingOfBar( p, static_cast<int>( e.m_beat / BeatsPerBar ) ) >= 0 ) continue;
+            ++notes;
+            // A semitone over a held tone, or under one of the pad's -- unless the pad holds the note itself.
+            bool rub = false, own = false;
+            for ( const NoteEvent &h : held )
+            {
+                if ( h.m_beat > e.m_beat + 0.01 || h.m_beat + h.m_length < e.m_beat + e.m_length ) continue;
+                const int apart = ( ( e.m_pitch - h.m_pitch ) % 12 + 12 ) % 12;
+                rub = rub || apart == 1 || ( apart == 11 && h.m_part == PartE::PAD );
+                own = own || ( apart == 0 && h.m_part == PartE::PAD );
+            }
+            rub = rub && !own;
+            if ( !rub ) continue;
+            const bool strong = std::fabs( e.m_beat - std::round( e.m_beat ) ) < 0.02;
+            if ( strong || e.m_length >= 0.45f )
+                ++rubs;
+            else
+                ++passing;
+        }
+    }
+    check( chords > 100 && rubbingChords == 0, "pad: no chord with two tones a semitone apart in any octave",
+           fmt( "%d of %d chord tones", rubbingChords, chords ) );
+    check( notes > 3000 && rubs * 100 < notes,
+           "lead, counter, acid: nothing a semitone over the harmony held or on the beat",
+           fmt( "%d of %d notes", rubs, notes ) );
+    check( passing > 0, "and the b2 in passing is still there", fmt( "%d notes", passing ) );
+}
+
+/**
+ * @brief Genre rules, part `.filterRuns` (23.12.2026): no line voice's filter stands still while it plays, and the
+ *        lead's has no slip where a section starts.
+ *
+ * Until then the arp's, the stab's and the counter's cutoffs stood where their sound had them for the whole track, and
+ * the lead's moved by a fifth of an octave.
+ */
+void testGenreRulesFilterRuns()
+{
+    section( "genre rules: the voices' filters move while they play" );
+    int   voices = 0, still = 0, dives = 0, snaps = 0;
+    float widest = 0.0f, narrowest = 9.0f;
+    for ( int run = 0; run < 5; ++run )
+    {
+        ParamStore p;
+        p.parseText( fmt( "compose.track_bars=192 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off "
+                          "compose.style=%d",
+                          run )
+                         .c_str() );
+        Composer                  c( 0x52554E53ull + static_cast<uint64_t>( run ) * 7919ull );
+        std::vector<NoteEvent>    ev;
+        std::vector<ControlEvent> ctl;
+        c.composeBars( p, 0, 2 * 192, ev, &ctl );
+        const std::pair<PartE, PolyInstanceE> lines[4] = { { PartE::LEAD, PolyInstanceE::LEAD },
+                                                           { PartE::COUNTER, PolyInstanceE::COUNTER },
+                                                           { PartE::ARP, PolyInstanceE::ARP },
+                                                           { PartE::STAB, PolyInstanceE::STAB } };
+        for ( const auto &[part, inst] : lines )
+        {
+            const int            id = p.base( inst ) + poly::CUTOFF;
+            std::map<int, float> at;   // where the filter arrives in each bar
+            for ( const ControlEvent &e : ctl )
+            {
+                if ( e.m_param != id || e.m_kind != ControlEvent::KindE::OFFSET ) continue;
+                const int bar = static_cast<int>( e.m_beat / BeatsPerBar + 1e-6 );
+                at[bar] = e.m_value;
+                snaps += e.m_length > 0.0f && e.m_length < 1.0f;
+            }
+            std::set<int> bars;
+            for ( const NoteEvent &e : ev )
+                if ( e.m_part == part ) bars.insert( static_cast<int>( e.m_beat / BeatsPerBar + 1e-6 ) );
+            if ( bars.size() < 32 ) continue;
+            ++voices;
+            float last = 9.0f, lo = 9.0f, hi = -9.0f;
+            int   same = 0, longest = 0;
+            for ( const int bar : bars )
+            {
+                auto it = at.upper_bound( bar );
+                if ( it == at.begin() ) continue;
+                const float v = std::prev( it )->second;
+                same = std::fabs( v - last ) < 0.002f ? same + 1 : 0;
+                dives += last < 8.0f && v < last - 0.15f;
+                longest = std::max( longest, same );
+                last = v;
+                lo = std::min( lo, v );
+                hi = std::max( hi, v );
+            }
+            still += longest > 8;
+            widest = std::max( widest, hi - lo );
+            narrowest = std::min( narrowest, hi - lo );
+        }
+    }
+    check( voices >= 8 && still == 0 && narrowest > 0.1f && widest > 0.3f,
+           "lead, counter, arp and stab: a filter that moves, no more than eight bars in one place",
+           fmt( "%d of %d stand still; runs of %.2f to %.2f of the knob (0.15 is an octave)", still, voices, narrowest,
+                widest ) );
+    check( dives > 0 && snaps > 0, "and dives that snap open on the one", fmt( "%d and %d", dives, snaps ) );
 }
 
 /**
@@ -2588,7 +2725,8 @@ void testBedAudible()
     {
         auto e = std::make_unique<Engine>();
         e->prepare( sr, 512 );
-        e->params().parseText( "compose.seed=7 compose.track_bars=128 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
+        e->params().parseText(
+            "compose.seed=7 compose.track_bars=128 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
         if ( muted[0] != 0 ) e->params().parseText( muted );
         Composer           c( 7 );
         std::vector<float> R;
@@ -2914,9 +3052,10 @@ void testDialogueScore()
     // A set in which every track has both leads, the drone and the stab, so that many forms are seen.
     // The three probes are off: nothing here is about levels, and they cost 12 s per track.
     ParamStore q;
-    q.parseText( "compose.counter_amount=1 compose.stab_amount=1 compose.drone_amount=1 compose.lead_amount=1 "
-                 "compose.arp_amount=1 compose.track_bars=256 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off "
-                 "compose.presence_match=Off" );
+    q.parseText(
+        "compose.counter_amount=1 compose.stab_amount=1 compose.drone_amount=1 compose.lead_amount=1 "
+        "compose.arp_amount=1 compose.track_bars=256 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off "
+        "compose.presence_match=Off" );
     Composer               c( 20260920ull );
     std::vector<NoteEvent> ev;
     const int              tracks = 6;

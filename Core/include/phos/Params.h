@@ -187,6 +187,8 @@ enum : int
     SOUND_PRESETS,
     // 27.09.2026: how often the Field track plays (FormSfx.cpp, placeField); 1 the style's own density.
     FIELD_DENSITY,
+    // 23.12.2026: a new seed keeps the start key and scale (off: it draws them as well; Composer.h, drawStartKey).
+    KEEP_KEY,
     COUNT
 };
 }
@@ -560,7 +562,7 @@ enum : int
     OSC2,            ///< PolyOsc2: off, or one of the four oscillators, on the outer unison pair
     OSC2_MIX,        ///< 0 .. 1: the share of the voice's power the second oscillator carries
     OSC2_INTERVAL,   ///< PolyOsc2Interval: its interval against the note, a *choice* so a recipe can override it
-    OSC2_DETUNE,     ///< -50 .. +50 cents on top, for the slow beating of two nearly equal pitches (in unison: between the two, centred on the note)
+    OSC2_DETUNE,   ///< -50 .. +50 cents on top, for the slow beating of two nearly equal pitches (in unison: between the two, centred on the note)
     /** @} */
     /** @name The voice LFO (22.09.2026, round "Klangfarben")
               *  A second, tempo-synced LFO beside the position one, free-running for the whole instance
@@ -1148,7 +1150,7 @@ enum : int
     TONE_MID,
     TONE_PRESENCE,
     TONE_AIR,
-    IMAGE,   ///< 20.10.2026: the width per band into the psytrance references' range (Image.h), the mono guard
+    IMAGE,     ///< 20.10.2026: the width per band into the psytrance references' range (Image.h), the mono guard
     BALANCE,   ///< 21.10.2026: the tonal balance, six bands' shares into the psytrance references' range (Balance.h)
     COUNT
 };

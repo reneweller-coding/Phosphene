@@ -105,6 +105,7 @@
 #include <cstdint>
 #include <deque>
 #include <map>
+#include <utility>
 #include <vector>
 
 namespace phos
@@ -382,6 +383,28 @@ inline int handoverBar( const TrackPlan &t )
 {
     return t.m_firstBar + t.m_form.m_handover;
 }
+
+/**
+ * @brief A start key and scale for a new seed (23.12.2026): any of the twelve keys, those whose bass stands between
+ *        E1 and A1 more often, and a mode by the style's own weights (Form.h, StyleProfile::m_scaleWeight). The
+ *        composer itself plays what the knobs say; this is what "New seed" turns them to.
+ * @param[in] style  the style the set starts in
+ * @param[in] seed   the new seed
+ * @return the key's pitch class and the scale (compose.scale order)
+ */
+std::pair<int, int> drawStartKey( StyleIdE style, uint64_t seed );
+
+/**
+ * @brief Where a polyphonic voice's filter stands at the end of a bar, beside its sound's own cutoff (23.12.2026): long
+ *        openings through intro, breakdown and buildup, slow waves in a drop -- each voice's of its own length -- and,
+ *        in some blocks of sixteen bars, one voice's run: an opening over the whole block or a dive in its last bar.
+ *        Decided from the plan alone, so any bar can be asked for.
+ * @param[in] plan   the track
+ * @param[in] bar    the bar's plan
+ * @param[in] voice  the voice
+ * @return the cutoff's offset, normalised (0.15 is about an octave)
+ */
+float voiceFilterRun( const TrackPlan &plan, const BarPlan &bar, PolyInstanceE voice );
 
 /** @brief Composes the set from a seed and the knobs. */
 class Composer

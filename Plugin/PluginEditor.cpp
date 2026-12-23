@@ -806,7 +806,9 @@ PhospheneEditor::PhospheneEditor( PhospheneProcessor &p ) : juce::AudioProcessor
             m_content.addAndMakeVisible( box );
         };
         combo( m_style, cb + compose::STYLE, "The style the set starts in (Style Mix on the Set tab lets it walk)" );
-        combo( m_key, cb + compose::KEY, "The key the set starts in (it walks from track to track)" );
+        combo(
+            m_key, cb + compose::KEY,
+            "The key the set starts in (it walks from track to track; a new seed draws another, unless Keep Key is on)" );
         combo( m_scale, cb + compose::SCALE, "The scale the set starts in" );
         m_length.setSliderStyle( juce::Slider::LinearHorizontal );
         m_length.setTextBoxStyle( juce::Slider::TextBoxRight, false, 62, 20 );
@@ -833,7 +835,9 @@ PhospheneEditor::PhospheneEditor( PhospheneProcessor &p ) : juce::AudioProcessor
                        "a night of five -- and yours (the gallery's and your own). The one taken plays from its "
                        "start." );
     m_content.addAndMakeVisible( m_sets );
-    m_newSeed.setTooltip( "A new seed: another night from the same knobs" );
+    m_newSeed.setTooltip(
+        "A new seed: another night from the same knobs, in a key and a scale of its own (Keep Key on the Set tab "
+        "holds them)" );
     m_newSeed.onClick = [this]
     {
         m_proc.undoable( "New seed", [this] { m_proc.randomiseSeed(); } );

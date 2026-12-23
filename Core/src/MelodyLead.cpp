@@ -153,7 +153,7 @@ struct LeadArchetypeDef
 };
 
 /**
- * @brief The five archetypes of the brief, as bar offsets and cutoff arcs.
+ * @brief The five archetypes of the brief and the statement, as bar offsets and cutoff arcs.
  *
  * The offsets are scale steps the cell is transposed by, and each row sums to zero: the contour is a
  * *shape* around the cell's register, not a lift out of it. Written as lifts (0 0 0 0 1 1 2 0 for the
@@ -176,6 +176,9 @@ const LeadArchetypeDef LeadArchetypes[NumLeadArchetypes] = {
     { { -1, 0, -1, 0, 0, 1, 1, 0 },
       { 0.30f, 0.50f, 0.30f, 0.50f, 0.50f, 0.70f, 0.85f,
         0.30f } },   // Tension Call: calls that rise and do not resolve until the end
+    { { 0, 0, 0, 1, 0, 0, 0, -1 },
+      { 0.25f, 0.30f, 0.40f, 0.60f, 0.45f, 0.55f, 0.75f,
+        0.35f } },   // Statement: three bars that stay, a turn up in the fourth, home in the eighth
 };
 
 /**
@@ -610,7 +613,8 @@ struct LeadBar
  * override two of its entries. The rhythm, the operators, the archetype and every per-note coin are
  * drawn before the pitches, so a borrowed mode (ModeMaterial) gets the same design with other pitches.
  */
-constexpr int LeadCandidates = 24;   ///< cells drawn per phrase for the critic to choose from
+constexpr int   LeadCandidates = 24;        ///< cells drawn per phrase for the critic to choose from
+constexpr float SharedCellChance = 0.65f;   ///< chance that the second phrase plays the first one's rhythm
 
 void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperature, float colour, DrawSource src,
                const LeadStyle &ls, int densityKnob, int entropyKnob, unsigned bassMask, const SetMotif &motif )
@@ -620,6 +624,8 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     r.seed( seed ^ SaltLead );
     Rng cr;
     cr.seed( seed ^ SaltColour ^ 2u );
+    Rng sr;   // whether the phrases share their rhythm: a stream of its own, so the draws after it keep their place
+    sr.seed( seed ^ SaltLead ^ 0x5348415245ull );
     const CorpusRole &role = CorpusRoles[static_cast<int>( CorpusRoleIdE::LEAD )];
     const PitchModel &model = corpusPitchModel( CorpusRoleIdE::LEAD );
     const int         root = m.m_root[LeadI];
@@ -726,6 +732,13 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
             mask = motif.m_cell;
             fromCorpus = false;
         }
+        // 23.12.2026: the second phrase mostly answers in the first one's rhythm. Two cells taking turns every eight
+        // bars left the ear nothing to hold on to; one rhythm with two tunes is a question and its answer.
+        else if ( w == 1 && m.m_leadCell[0] != 0 && sr.uniform() < SharedCellChance )
+        {
+            mask = m.m_leadCell[0];
+            fromCorpus = m.m_leadCellFromCorpus[0];
+        }
         m.m_leadQuotesSet[w] = quote;
         m.m_leadCell[w] = mask;
         m.m_leadCellFromCorpus[w] = fromCorpus;
@@ -742,6 +755,8 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
                 op = static_cast<int>( CellOpE::END_CADENCE );
             else if ( b % 2 == 1 )
                 op = drawIndex( r, ls.m_cellOp, NumCellOps );
+            // The second half opens as the first did: bar 6 is bar 2 again, so four bars return before they turn.
+            if ( b == 5 ) op = m.m_leadOps[w][1];
             m.m_leadOps[w][b] = static_cast<int8_t>( op );
         }
         std::vector<int> cSteps;
@@ -1475,8 +1490,8 @@ bool expandContour( const std::vector<int> &parent, const std::vector<std::vecto
     return widened && out.size() == parent.size();
 }
 
-const char *const LeadArchetypeNames[NumLeadArchetypes] = { "Phrygian Surge", "Arch & Drop", "Pedal & Bounce",
-                                                            "Descending Cascade", "Tension Call" };
+const char *const LeadArchetypeNames[NumLeadArchetypes] = { "Phrygian Surge",     "Arch & Drop",  "Pedal & Bounce",
+                                                            "Descending Cascade", "Tension Call", "Statement" };
 const char *const CellOpNames[NumCellOps] = { "keep", "cadence", "up", "down", "invert", "shift", "thin" };
 
 double leadArc( int archetype, int barInPhrase )

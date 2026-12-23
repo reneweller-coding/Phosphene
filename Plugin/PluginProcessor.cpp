@@ -1233,7 +1233,21 @@ void PhospheneProcessor::randomiseSeed()
     x ^= x >> 33;
     x *= 0xff51afd7ed558ccdull;
     x ^= x >> 33;
-    setSeed( 1 + ( x % 1000000000ull ) );
+    const uint64_t seed = 1 + ( x % 1000000000ull );
+    // 23.12.2026: another key and mode with it, on the knobs where they show. The knobs decide the first track's, so
+    // every new set began in F# Phrygian until somebody turned them. Keep Key leaves both alone.
+    const int cb = params().base( ModuleE::COMPOSE );
+    if ( params().get( cb + compose::KEEP_KEY ) < 0.5f )
+    {
+        const auto drawn =
+            drawStartKey( static_cast<StyleIdE>( std::lround( params().get( cb + compose::STYLE ) ) ), seed );
+        const std::pair<int, int> values[] = { { cb + compose::KEY, drawn.first },
+                                               { cb + compose::SCALE, drawn.second } };
+        for ( const auto &[id, v] : values )
+            if ( StoreParameter *p = parameterFor( id ) )
+                p->setValueNotifyingHost( params().toNormalised( id, static_cast<float>( v ) ) );
+    }
+    setSeed( seed );
 }
 
 bool PhospheneProcessor::tryReadTrack( int index, TrackPlan &out ) const

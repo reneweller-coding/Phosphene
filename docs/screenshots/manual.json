@@ -559,6 +559,16 @@
       "curve": "linear"
     },
     {
+      "key": "compose.keep_key",
+      "module": "compose",
+      "name": "Keep Key",
+      "unit": "",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "curve": "toggle"
+    },
+    {
       "key": "kick.engine",
       "module": "kick",
       "name": "Engine",
@@ -21993,7 +22003,8 @@
             "compose.bpm",
             "compose.tempo_range",
             "compose.key",
-            "compose.scale"
+            "compose.scale",
+            "compose.keep_key"
           ]
         },
         {
@@ -24499,6 +24510,7 @@
     "compose.tempo_range",
     "compose.key",
     "compose.scale",
+    "compose.keep_key",
     "compose.arc",
     "compose.set_minutes",
     "compose.track_bars",

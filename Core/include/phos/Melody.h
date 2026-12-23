@@ -622,6 +622,15 @@ inline int counterWindowHi( const MelodyPlan &m )
 double leadArc( int archetype, int barInPhrase );
 
 /**
+ * @brief The voicing the pad plays in a bar, null where it is silent.
+ * @param[in] m           the melody's plan
+ * @param[in] bp          the bar's plan
+ * @param[in] barInTrack  the bar within the track
+ * @return the chord's MIDI notes, or null
+ */
+const std::vector<int> *padVoicingAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
+
+/**
  * @brief Whether the pad holds the key's minor sixth in a bar (10.11.2026; MelodyContext::m_droneBare): the tone a
  *        semitone over the drone's fifth, read from the voicing the bar really plays.
  * @param[in] m           the melody's plan
@@ -752,7 +761,8 @@ int voicingMovement( const std::vector<int> &a, const std::vector<int> &b );
  * @param[in]  fieldSemis  the Field notes' distance from middle C (10.11.2026: a place that carries a tone is
  *                         transposed into the key; 0 otherwise)
  */
-void composeSfxBar( const FormPlan &f, double trackBeat, int barInTrack, std::vector<NoteEvent> &out, int fieldSemis = 0 );
+void composeSfxBar( const FormPlan &f, double trackBeat, int barInTrack, std::vector<NoteEvent> &out,
+                    int fieldSemis = 0 );
 
 /**
  * @brief Semitones the bass moves under @p chord when it follows the chords (0 on the tonic).

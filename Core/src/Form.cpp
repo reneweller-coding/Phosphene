@@ -89,9 +89,9 @@ const StyleProfile Profiles[NumStyles] = {
         0.15f,
         0.35f,
         0.30f,
-        0.05f,
-        { 0.35, 0.25, 0.10, 0.20, 0.10 },   // archetypes: surge, arch, pedal, cascade, tension call
-        { 0.0, 0.25, 0.25, 0.15, 0.15, 0.10,
+        0.11f,
+        { 0.22, 0.16, 0.06, 0.13, 0.06, 0.36 },   // archetypes: surge, arch, pedal, cascade, tension call, statement
+        { 0.45, 0.25, 0.25, 0.15, 0.15, 0.10,
           0.10 },   // cell operators: keep, cadence, up, down, invert end, shift, thin
         7,
         { 0.5, 0.3, 0.0,
@@ -124,9 +124,9 @@ const StyleProfile Profiles[NumStyles] = {
         0.35f,
         0.40f,
         0.60f,
-        0.06f,
-        { 0.30, 0.30, 0.15, 0.10, 0.15 },   // archetypes: surge, arch, pedal, cascade, tension call
-        { 0.0, 0.30, 0.20, 0.10, 0.15, 0.15,
+        0.12f,
+        { 0.17, 0.17, 0.09, 0.06, 0.09, 0.42 },   // archetypes: surge, arch, pedal, cascade, tension call, statement
+        { 0.55, 0.30, 0.20, 0.10, 0.15, 0.15,
           0.10 },   // cell operators: keep, cadence, up, down, invert end, shift, thin
         5,
         { 0.4, 0.5, 0.1,
@@ -159,9 +159,9 @@ const StyleProfile Profiles[NumStyles] = {
         0.45f,
         0.20f,
         0.70f,
-        0.04f,
-        { 0.10, 0.25, 0.45, 0.15, 0.05 },   // archetypes: surge, arch, pedal, cascade, tension call
-        { 0.0, 0.25, 0.10, 0.10, 0.05, 0.20,
+        0.09f,
+        { 0.06, 0.15, 0.26, 0.09, 0.03, 0.42 },   // archetypes: surge, arch, pedal, cascade, tension call, statement
+        { 0.55, 0.25, 0.10, 0.10, 0.05, 0.20,
           0.30 },   // cell operators: keep, cadence, up, down, invert end, shift, thin
         4,
         { 0.3, 0.1, 0.6,
@@ -194,9 +194,9 @@ const StyleProfile Profiles[NumStyles] = {
         0.40f,
         0.35f,
         0.50f,
-        0.05f,
-        { 0.15, 0.10, 0.25, 0.15, 0.35 },   // archetypes: surge, arch, pedal, cascade, tension call
-        { 0.0, 0.20, 0.10, 0.10, 0.15, 0.25,
+        0.11f,
+        { 0.10, 0.07, 0.17, 0.10, 0.24, 0.32 },   // archetypes: surge, arch, pedal, cascade, tension call, statement
+        { 0.45, 0.20, 0.10, 0.10, 0.15, 0.25,
           0.20 },   // cell operators: keep, cadence, up, down, invert end, shift, thin
         4,
         { 0.2, 0.0, 0.5,
@@ -229,9 +229,9 @@ const StyleProfile Profiles[NumStyles] = {
         0.10f,
         0.50f,
         0.80f,
-        0.07f,
-        { 0.25, 0.10, 0.15, 0.20, 0.30 },   // archetypes: surge, arch, pedal, cascade, tension call
-        { 0.0, 0.05, 0.20, 0.20, 0.15, 0.30,
+        0.14f,
+        { 0.17, 0.07, 0.10, 0.14, 0.21, 0.30 },   // archetypes: surge, arch, pedal, cascade, tension call, statement
+        { 0.40, 0.05, 0.20, 0.20, 0.15, 0.30,
           0.10 },   // cell operators: keep, cadence, up, down, invert end, shift, thin
         7,
         { 0.3, 0.1, 0.0,
@@ -878,6 +878,18 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         layers = std::min( maxLayers, 1 + b / 4 );
         if ( useAcid ) parts |= bAcid;
         if ( useArp && b >= s.m_bars / 2 ) parts |= bArp;
+        // The hook before its drop (23.12.2026): in the buildup to drop 1 two tracks of three let the lead be heard
+        // for the first half, its filter nearly shut (voiceFilterRun) -- a tune met before it arrives is a tune known
+        // when it does. Its own stream, after every older draw.
+        {
+            bool first = true;
+            for ( int k = 0; k < si; ++k ) first = first && f.m_section[k].m_type != SectionTypeE::DROP;
+            Rng hint;
+            hint.seed( mixSeed( ss ^ SaltHint, 0 ) );
+            if ( first && s.m_bars >= 8 && b < s.m_bars / 2 && a.m_part[mpIndex( MelodyPartE::LEAD )] &&
+                 hint.uniform() < 0.66f )
+                parts |= bLead;
+        }
         bp.m_hatsDense = b >= s.m_bars / 2;
         if ( s.m_rollBars > 0 && b >= rollStart )
         {

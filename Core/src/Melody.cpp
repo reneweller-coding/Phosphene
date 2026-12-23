@@ -922,16 +922,24 @@ int bestShift( const std::vector<std::array<int, 3>> &events, const RegisterMap 
 
 }   // namespace mel
 
-bool padHoldsMinorSixth( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
+const std::vector<int> *padVoicingAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
 {
-    if ( !m.m_present[mpIndex( MelodyPartE::PAD )] || ( bp.m_parts & partBit( MelodyPartE::PAD ) ) == 0 ) return false;
+    if ( !m.m_present[mpIndex( MelodyPartE::PAD )] || ( bp.m_parts & partBit( MelodyPartE::PAD ) ) == 0 )
+        return nullptr;
     // The voicing composeMelodyBar plays in this bar: the section's mode has its own material.
     const ModeMaterial     *mat = materialOf( m, bp.m_scale );
     const PadChord          chord = padChordAt( m, bp, barInTrack );
-    const std::vector<int> *set = chord.m_inBreak ? ( mat != nullptr ? mat->m_breakVoicing : m.m_breakVoicing )
+    const std::vector<int> *set = chord.m_inBreak     ? ( mat != nullptr ? mat->m_breakVoicing : m.m_breakVoicing )
                                   : chord.m_secondSet ? ( mat != nullptr ? mat->m_padVoicing2 : m.m_padVoicing2 )
                                                       : ( mat != nullptr ? mat->m_padVoicing : m.m_padVoicing );
-    for ( const int pitch : set[std::clamp( chord.m_slot, 0, 3 )] )
+    return &set[std::clamp( chord.m_slot, 0, 3 )];
+}
+
+bool padHoldsMinorSixth( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
+{
+    const std::vector<int> *voicing = padVoicingAt( m, bp, barInTrack );
+    if ( voicing == nullptr ) return false;
+    for ( const int pitch : *voicing )
         if ( ( ( pitch - m.m_key ) % 12 + 12 ) % 12 == 8 ) return true;
     return false;
 }
@@ -1315,7 +1323,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         // and fifth as before.
         MelodyNote held;
         held.m_velocity = ctx.m_droneLow ? 110 : ( ctx.m_droneShaded ? 48 : 64 );
-        const int        root = m.m_root[DroneI] + ( ctx.m_droneLow ? 0 : 12 );
+        const int root = m.m_root[DroneI] + ( ctx.m_droneLow ? 0 : 12 );
         // 10.11.2026: where the pad holds the key's minor sixth during the run, the fifth would lie a semitone under
         // it (a minor ninth across the octaves; Melody.h, droneBare), and the drone holds the octave in its place.
         std::vector<int> pitches = { root };

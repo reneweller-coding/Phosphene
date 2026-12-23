@@ -596,7 +596,7 @@ void Composer::trackStartControls( const ParamStore &p, const TrackPlan &plan, d
         const int fp = fieldPresetOfTrack( p, plan );
         if ( fp >= 0 )
         {
-            const FieldPreset &preset = fieldPresets()[static_cast<size_t>( fp )];
+            const FieldPreset                 &preset = fieldPresets()[static_cast<size_t>( fp )];
             std::vector<std::pair<int, float>> values = fieldPresetValues( p, preset );
             // A recording that carries a tone plays it in the key (10.11.2026; FieldLibrary.h, fieldToneOf): a rain on
             // a roof that is a tone at D5 +50 cents sounded under an F# minor intro 32 dB over the pad in its band.
@@ -755,6 +755,47 @@ float Composer::leadCutoffValue( const ParamStore &params, const TrackPlan &plan
     return leadBase + 0.8f * ( 0.35f * ( bar.m_energy - 0.7f ) + 0.12f * mv * wobble ) + open;
 }
 
+float voiceFilterRun( const TrackPlan &plan, const BarPlan &bar, PolyInstanceE voice )
+{
+    const Section &s = plan.m_form.m_section[std::clamp( bar.m_index, 0, MaxSections - 1 )];
+    const int      n = std::max( 1, s.m_bars ), b = std::clamp( bar.m_barInSection, 0, n - 1 );
+    const float    t = static_cast<float>( b + 1 ) / static_cast<float>( n );   // the bar's end within the section
+    auto           between = [&]( float from, float to ) { return from + ( to - from ) * t * t * ( 3.0f - 2.0f * t ); };
+    const bool     pad = voice == PolyInstanceE::PAD;
+    switch ( s.m_type )
+    {
+    case SectionTypeE::INTRO: return between( pad ? -0.12f : -0.24f, 0.0f );
+    case SectionTypeE::BREAK: return pad ? between( -0.20f, 0.02f ) : between( -0.30f, -0.16f );
+    case SectionTypeE::BUILD: return pad ? 0.0f : between( voice == PolyInstanceE::LEAD ? -0.40f : -0.26f, 0.04f );
+    case SectionTypeE::DROP: break;
+    default: return 0.0f;
+    }
+    // A drop: a slow wave of the voice's own length, and in some blocks of sixteen bars one voice's run.
+    const int      vi = polyIndex( voice );
+    const uint64_t seed = plan.m_sectionSeed[std::clamp( bar.m_index, 0, MaxSections - 1 )] ^ SaltFilterRun;
+    Rng            r;
+    r.seed( mixSeed( seed, static_cast<uint64_t>( vi ) + 1 ) );
+    static const int   Period[PolyInstances] = { 24, 16, 12, 16, 32, 32 };
+    static const float Reach[PolyInstances] = { 0.03f, 0.06f, 0.08f, 0.08f, 0.06f, 0.0f };
+    const float        turn = static_cast<float>( b + 1 ) / static_cast<float>( Period[vi] ) + r.uniform();
+    const float        wave = Reach[vi] * std::sin( 6.2831853f * turn );
+    const int          block = b / 16, at = b % 16;
+    Rng                br;
+    br.seed( mixSeed( seed, 100ull + static_cast<uint64_t>( block ) ) );
+    static const PolyInstanceE Runners[4] = { PolyInstanceE::LEAD, PolyInstanceE::ARP, PolyInstanceE::STAB,
+                                              PolyInstanceE::LEAD };
+    const bool                 mine = Runners[br.below( 4 )] == voice && br.uniform() < 0.7f;
+    if ( !mine || ( block + 1 ) * 16 > n ) return wave;
+    // The hook is heard open first: no long opening in a drop's first block. Where the acid's ride is shut (the first
+    // half of its 32 bars) the opening runs, in the other half the last bar dives, and the next one stands open again.
+    if ( block % 2 == 0 && block > 0 )
+    {
+        const float u = static_cast<float>( at + 1 ) / 16.0f;
+        return -0.30f + 0.35f * u * u * ( 3.0f - 2.0f * u );
+    }
+    return at == 15 ? -0.26f : wave;
+}
+
 void Composer::leadArcControls( const ParamStore &p, const TrackPlan &plan, const BarPlan &bar, int inTrack,
                                 double beat, std::vector<ControlEvent> &out ) const
 {
@@ -762,20 +803,50 @@ void Composer::leadArcControls( const ParamStore &p, const TrackPlan &plan, cons
     // halbe Melodie ist Modulation" -- the archetype's contour gets a timbral carrier, a cutoff curve
     // over the eight bars of the phrase, written as one-bar ramps around the section's own value, so
     // the arc rides on the energy arc instead of replacing it. Only where the lead plays; the first
-    // section of the first track keeps the knobs.
+    // section of the first track keeps the knobs. Since 23.12.2026 with the runs of voiceFilterRun, for the counter, the
+    // arp, the stab and the pad as well: their filters stood still for whole sections.
     if ( plan.m_index == 0 && bar.m_index == 0 ) return;
     const MelodyPlan &m = plan.m_melody;
-    if ( !m.m_present[mpIndex( MelodyPartE::LEAD )] || ( bar.m_parts & partBit( MelodyPartE::LEAD ) ) == 0 ) return;
-    const int    window = ( inTrack / 8 ) % 2;
-    const float  depth = styleProfile( static_cast<StyleIdE>( plan.m_style ) ).m_lead.m_arcDepth;
-    ControlEvent c;
-    c.m_beat = beat;
-    c.m_param = static_cast<int16_t>( p.base( PolyInstanceE::LEAD ) + poly::CUTOFF );
-    c.m_kind = ControlEvent::KindE::OFFSET;
-    c.m_value = leadCutoffValue( p, plan, bar ) +
-                depth * static_cast<float>( leadArc( m.m_leadArchetype[window], inTrack % 8 ) );
-    c.m_length = static_cast<float>( BeatsPerBar );
-    out.push_back( c );
+    const float       sv = p.get( p.base( ModuleE::COMPOSE ) + compose::SOUND_VARIATION );
+    static const std::pair<MelodyPartE, PolyInstanceE> Voices[5] = { { MelodyPartE::LEAD, PolyInstanceE::LEAD },
+                                                                     { MelodyPartE::COUNTER, PolyInstanceE::COUNTER },
+                                                                     { MelodyPartE::ARP, PolyInstanceE::ARP },
+                                                                     { MelodyPartE::STAB, PolyInstanceE::STAB },
+                                                                     { MelodyPartE::PAD, PolyInstanceE::PAD } };
+    for ( const auto &[part, voice] : Voices )
+    {
+        const bool lead = part == MelodyPartE::LEAD;
+        if ( !m.m_present[mpIndex( part )] || ( lead && ( bar.m_parts & partBit( part ) ) == 0 ) ) continue;
+        float base = 0.0f;
+        if ( lead )
+        {
+            const int   window = ( inTrack / 8 ) % 2;
+            const float depth = styleProfile( static_cast<StyleIdE>( plan.m_style ) ).m_lead.m_arcDepth;
+            base = leadCutoffValue( p, plan, bar ) +
+                   depth * static_cast<float>( leadArc( m.m_leadArchetype[window], inTrack % 8 ) );
+        }
+        else
+        {
+            float off[poly::COUNT] = {};
+            voiceRecipeOffsets( voice, plan.m_voice[polyIndex( voice )],
+                                recipeAmount( p, plan, 3 + polyIndex( voice ), sv ), off );
+            base = off[poly::CUTOFF];
+        }
+        ControlEvent c;
+        c.m_beat = beat;
+        c.m_param = static_cast<int16_t>( p.base( voice ) + poly::CUTOFF );
+        c.m_kind = ControlEvent::KindE::OFFSET;
+        c.m_value = base + voiceFilterRun( plan, bar, voice );
+        // After a dive the filter stands open on the one: within a sixteenth, not over the bar.
+        c.m_length = static_cast<float>( BeatsPerBar );
+        if ( bar.m_barInSection > 0 )
+        {
+            BarPlan last = bar;
+            --last.m_barInSection;
+            if ( voiceFilterRun( plan, last, voice ) < voiceFilterRun( plan, bar, voice ) - 0.12f ) c.m_length = 0.1f;
+        }
+        out.push_back( c );
+    }
 }
 
 void Composer::sectionControls( const ParamStore &p, const TrackPlan &plan, const BarPlan &bar, double beat,
@@ -831,14 +902,18 @@ void Composer::sectionControls( const ParamStore &p, const TrackPlan &plan, cons
     acidVoicingOffsets( p, plan.m_acidVoicing, svAcid, voicing, disperseUnused );
     const float acidBase = 0.10f * svAcid * m.m_recipe[mpIndex( MelodyPartE::ACID )] + voicing[acid::CUTOFF];
     // The lead's cutoff and the pad's table position ride on their voice recipe's offset (19.09.2026).
-    float leadOff[poly::COUNT] = {}, padOff[poly::COUNT] = {};
-    voiceRecipeOffsets( PolyInstanceE::LEAD, plan.m_voice[polyIndex( PolyInstanceE::LEAD )], sv, leadOff );
+    // 23.12.2026: the lead's with the amount leadCutoffValue uses, which writes the bars after this one. With the knob's
+    // here and the preset's (0 while one plays) there, the filter slipped by up to a third of an octave at every
+    // section's first bar.
+    const float svLead = recipeAmount( p, plan, 3 + polyIndex( PolyInstanceE::LEAD ), sv );
+    float       leadOff[poly::COUNT] = {}, padOff[poly::COUNT] = {};
+    voiceRecipeOffsets( PolyInstanceE::LEAD, plan.m_voice[polyIndex( PolyInstanceE::LEAD )], svLead, leadOff );
     voiceRecipeOffsets( PolyInstanceE::PAD, plan.m_voice[polyIndex( PolyInstanceE::PAD )], sv, padOff );
     const bool     knobs = plan.m_index == 0 && bar.m_index == 0;
     const PhaseMix phase = phaseMix( s.m_type );
     const float    phaseRamp =
         s.m_type == SectionTypeE::BUILD ? length : phase.m_rampBars * static_cast<float>( BeatsPerBar );
-    const float leadBase = 0.10f * sv * m.m_recipe[mpIndex( MelodyPartE::LEAD )] + leadOff[poly::CUTOFF];
+    const float leadBase = 0.10f * svLead * m.m_recipe[mpIndex( MelodyPartE::LEAD )] + leadOff[poly::CUTOFF];
     const float padBase = 0.25f * sv * m.m_recipe[mpIndex( MelodyPartE::PAD )] + padOff[poly::POSITION];
     const float e0 = s.m_energy, e1 = s.m_energyTo;
     auto        cutoffAt = [&]( float base, float scale, float energy )

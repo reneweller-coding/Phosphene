@@ -35,7 +35,7 @@ Nutzer: „Bitte baue alles ein, die Tests erst am Ende.“ -- die GUI-Verbesser
 
 Phasen 0 bis 9 sind gebaut (Abschnitt 12), dazu Plugin, Quest-App, Release-Weg und die Runden danach.
 Was jede Runde gebaut, gemessen und entschieden hat, steht im Journal
-[docs/rounds/2026-09.md](rounds/2026-09.md) und ab November in [2026-11.md](rounds/2026-11.md), ein Block pro Runde mit Datum und Namen. Dieses Dokument ist
+[docs/rounds/2026-09.md](rounds/2026-09.md) ab November in [2026-11.md](rounds/2026-11.md) und im Dezember in [2026-12.md](rounds/2026-12.md), ein Block pro Runde mit Datum und Namen. Dieses Dokument ist
 die Spezifikation: es beschreibt den Zielzustand und die Gründe, das Journal den Weg.
 
 ## 0. Kurzfassung

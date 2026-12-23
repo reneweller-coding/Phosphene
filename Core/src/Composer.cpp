@@ -305,6 +305,15 @@ void phraseSlots( const BassPatternDef &pat, const uint16_t *masks, std::vector<
 
 }   // namespace
 
+std::pair<int, int> drawStartKey( StyleIdE style, uint64_t seed )
+{
+    static const double KeyWeights[12] = { 0.6, 0.7, 0.9, 1.1, 1.4, 1.5, 1.6, 1.4, 1.2, 1.2, 0.7, 0.7 };   // C .. B
+    Rng                 r;
+    r.seed( mixSeed( seed, 0x4b6579ull ) );
+    const int key = pick( r, KeyWeights, 12 );
+    return { key, pick( r, styleProfile( style ).m_scaleWeight, NumScales ) };
+}
+
 /**
  * @brief Fills a track's learned bass phrases, or leaves the plan on the pattern generator.
  *
@@ -821,7 +830,7 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                     const float e = static_cast<float>( arcEnergy( a, startBar / setBars ) );
                     const float en = eHigh - eLow > 0.05f ? ( e - eLow ) / ( eHigh - eLow )
                                                           : static_cast<float>( startBar / setBars );
-                    int at = std::clamp( static_cast<int>( 4.0f * en + 0.5f ), 0, 4 );
+                    int         at = std::clamp( static_cast<int>( 4.0f * en + 0.5f ), 0, 4 );
                     // As the walk: a style holds three tracks at the most, then the neighbour towards the middle.
                     if ( run >= 3 && static_cast<int>( ByTempo[at] ) == prev.m_style ) at += at >= 2 ? -1 : 1;
                     w.m_style = static_cast<int>( ByTempo[at] );
@@ -1639,6 +1648,103 @@ static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<No
     out.insert( out.end(), pieces.begin(), pieces.end() );
 }
 
+/**
+ * @brief The register a line voice may be moved in: the lead's and the counter's windows, the acid above the bass.
+ * @param[in] m     the track's melody plan
+ * @param[in] part  the voice
+ * @return its lowest and its highest MIDI note
+ */
+static std::pair<int, int> lineWindow( const MelodyPlan &m, PartE part )
+{
+    if ( part == PartE::ACID ) return { 50, 127 };
+    if ( part == PartE::COUNTER ) return { counterWindowLo( m ), counterWindowHi( m ) };
+    return { m.m_leadWindowLo, leadWindowHi( m ) };
+}
+
+/**
+ * @brief The line voices give way to what is held under them (23.12.2026).
+ *
+ * A note a semitone above a held tone -- the b2 over the tonic, the b6 over a fifth -- is the colour of this music in
+ * passing and stays: a sixteenth off the beat. Held for an eighth or more, or struck on the beat, it grinds: measured
+ * over 60 sets, 10 % of the time some voice did. Such a note moves to the nearest tone of the bar's mode that is
+ * clear of all that is held, a tone of the chord first, and not onto its neighbour's pitch where another will do, so
+ * the figure keeps its movement. A semitone under a tone of the pad's grinds as well (the tonic under a bII); the
+ * leading tone under the drone alone is the mode's own and stays. The line's rules hold for the new note: the tonic
+ * chord on the lead's heavy steps, the voice's window, RegisterGap semitones from another line voice.
+ *
+ * The tonic counts as held whether the drone sounds or not, so a bar of the hook is the same bar in every section;
+ * only another chord of the pad bends it, and the same chord always the same way. Decided from the bar's plan alone:
+ * the same bar gives the same notes however the set is cut into calls.
+ * @param[in]     plan     the track
+ * @param[in]     bp       the bar's plan
+ * @param[in]     inTrack  the bar within the track
+ * @param[in]     tonic    the bass's and the drone's tonic: its pitch class
+ * @param[in,out] out      the bar's notes
+ * @param[in]     from     the first note composeMelodyBar added
+ */
+static void easeHeldRubs( const TrackPlan &plan, const BarPlan &bp, int inTrack, int tonic, std::vector<NoteEvent> &out,
+                          size_t from )
+{
+    bool held[12] = {}, pad[12] = {};
+    held[( tonic % 12 + 12 ) % 12] = true;
+    if ( const std::vector<int> *voicing = padVoicingAt( plan.m_melody, bp, inTrack ) )
+        for ( const int p : *voicing ) held[p % 12] = pad[p % 12] = true;
+    // The tonic itself counts against a bII of the pad's: held by the drone, it is still the pad's major seventh.
+    auto rubs = [&]( int pitch )
+    { return !pad[pitch % 12] && ( pad[( pitch + 1 ) % 12] || ( !held[pitch % 12] && held[( pitch + 11 ) % 12] ) ); };
+    for ( size_t k = from; k < out.size(); ++k )
+    {
+        NoteEvent &n = out[k];
+        if ( n.m_part != PartE::LEAD && n.m_part != PartE::COUNTER && n.m_part != PartE::ACID ) continue;
+        const bool onBeat = std::fabs( n.m_beat - std::round( n.m_beat ) ) < 0.03;
+        if ( ( !onBeat && n.m_length < 0.45f ) || !rubs( n.m_pitch ) ) continue;
+        const bool heavy = n.m_part == PartE::LEAD && onBeat && static_cast<int>( std::lround( n.m_beat ) ) % 2 == 0;
+        int        before = -1, after = -1;
+        for ( size_t j = from; j < out.size(); ++j )
+        {
+            if ( out[j].m_part != n.m_part || j == k ) continue;
+            if ( out[j].m_beat < n.m_beat &&
+                 ( before < 0 || out[j].m_beat > out[static_cast<size_t>( before )].m_beat ) )
+                before = static_cast<int>( j );
+            if ( out[j].m_beat > n.m_beat && ( after < 0 || out[j].m_beat < out[static_cast<size_t>( after )].m_beat ) )
+                after = static_cast<int>( j );
+        }
+        // How near another line voice a pitch would stand while both sound.
+        auto crowded = [&]( int p )
+        {
+            for ( size_t j = from; j < out.size(); ++j )
+            {
+                const NoteEvent &o = out[j];
+                const bool line = o.m_part == PartE::LEAD || o.m_part == PartE::COUNTER || o.m_part == PartE::ACID ||
+                                  o.m_part == PartE::ARP || o.m_part == PartE::STAB;
+                if ( line && o.m_part != n.m_part && std::abs( o.m_pitch - p ) < RegisterGap &&
+                     o.m_beat < n.m_beat + n.m_length && o.m_beat + o.m_length > n.m_beat )
+                    return true;
+            }
+            return false;
+        };
+        const auto [lowest, highest] = lineWindow( plan.m_melody, n.m_part );
+        int    best = n.m_pitch;
+        double bestCost = 1e9;
+        for ( int d = -5; d <= 5; ++d )
+        {
+            const int p = n.m_pitch + d, pc = ( ( p - plan.m_key ) % 12 + 12 ) % 12;
+            if ( d == 0 || p < lowest || p > highest || rubs( p ) || !inScale( bp.m_scale, pc ) || crowded( p ) )
+                continue;
+            if ( heavy && pc != 0 && pc != 7 && pc != scaleDegree( bp.m_scale, 2 ) ) continue;
+            double cost = std::abs( d ) + ( held[p % 12] ? 0.0 : 0.7 );
+            for ( const int j : { before, after } )
+                if ( j >= 0 && out[static_cast<size_t>( j )].m_pitch == p ) cost += 1.2;
+            if ( cost < bestCost )
+            {
+                bestCost = cost;
+                best = p;
+            }
+        }
+        n.m_pitch = static_cast<uint8_t>( best );
+    }
+}
+
 void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::vector<NoteEvent> &out,
                             std::vector<ControlEvent> *controls ) const
 {
@@ -1974,6 +2080,12 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
         const size_t melodyFrom = out.size();
         composeMelodyBar( p, plan.m_melody, bar, inTrack, plan.m_scale, bp, out, melodyContext( plan, bp, inTrack ) );
         if ( follow ) followWithDrone( plan, baseRoot, out, melodyFrom );
+        {
+            const PadChord pcd = padChordAt( plan.m_melody, plan.m_form, inTrack );
+            const bool     along = follow && followsHere( plan, inTrack );
+            easeHeldRubs( plan, bp, inTrack, plan.m_key + ( along ? bassChordShift( pcd, plan.m_scale, baseRoot ) : 0 ),
+                          out, melodyFrom );
+        }
         composeSfxBar( plan.m_form, static_cast<double>( plan.m_firstBar ) * BeatsPerBar, inTrack, out,
                        fieldNoteSemis( p, plan ) );
         if ( incoming >= 0 )

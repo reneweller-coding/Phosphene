@@ -150,6 +150,8 @@ const ParamDesc ComposeParams[compose::COUNT] = {
     { "sound_presets", "Sound Presets", "", 0.0f, 1.0f, 1.0f, CurveE::TOGGLE },
     // 27.09.2026 (FormSfx.cpp, placeField): at the end, in the enum's order.
     { "field_density", "Field Density", "x", 0.0f, 2.0f, 1.0f, CurveE::LINEAR },
+    // 23.12.2026 (Composer.h, drawStartKey): at the end, in the enum's order.
+    { "keep_key", "Keep Key", "", 0.0f, 1.0f, 0.0f, CurveE::TOGGLE },
 };
 
 const char *const PercEngineNames[] = { "Noise", "Metal", "Modal", "Tone", "FM" };   ///< perc.engine (PercEngine)
@@ -1070,7 +1072,7 @@ const ParamDesc MasterParams[master::COUNT] = {
     { "tone_mid", "Tone Mid", "dB", -6.0f, 6.0f, 0.0f, CurveE::LINEAR },
     { "tone_presence", "Tone Presence", "dB", -6.0f, 6.0f, 0.0f, CurveE::LINEAR },
     { "tone_air", "Tone Air", "dB", -6.0f, 6.0f, 0.0f, CurveE::LINEAR },
-    { "image", "Image", "", 0.0f, 1.0f, 1.0f, CurveE::LINEAR },   // the width per band toward the references
+    { "image", "Image", "", 0.0f, 1.0f, 1.0f, CurveE::LINEAR },       // the width per band toward the references
     { "balance", "Balance", "", 0.0f, 1.0f, 1.0f, CurveE::LINEAR },   // 21.10.2026: the tonal balance toward them
 };
 

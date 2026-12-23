@@ -1,6 +1,19 @@
 # Phosphene release notes
 
-## Next (11.11.2026, not released)
+## Next (23.12.2026, not released)
+
+**Melodies that come back, and less friction** (23.12.2026). The lead now has a form that says its phrase three times
+and answers it, the second phrase often takes the rhythm of the first, and in two tracks of three the buildup to the
+first drop lets the hook be heard through a nearly shut filter. Lead, counter-lead and acid step aside where a held or
+stressed note would stand a semitone from the pad or the tonic; the passing b2 of the style stays. Over 60 sets the
+time in which two voices grind fell from 10.3 to 5.5 per cent.
+
+**Filters that move.** The lead, the counter-lead, the arp, the stab and the pad open over a whole intro, breakdown or
+buildup, sway through a drop at their own pace, and now and then one of them makes a run: an opening over sixteen bars,
+or a dive in the last bar that snaps open on the one.
+
+**A key for every seed.** New seed draws the start key and scale by the style; Keep Key on the Set page holds them.
+Sets saved before sound different with this version: the same seed is composed by the new rules.
 
 **The tonal balance, corrected** (11.11.2026). The master's Balance had aimed at ranges worked out from the reference
 recordings' third-octave curves read two thirds of an octave too high: a sub far under the records' (-30 to -23 dB of

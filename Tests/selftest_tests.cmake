@@ -70,6 +70,8 @@ set(PHOS_SELFTEST_SECONDS
     testHarmonyAudit.unisonCentre         0.3
     testHarmonyAudit.bank                 0.1
     testHarmonyAudit.jawHarp              1.3
+    testGenreRules.heldRubs               2.0
+    testGenreRules.filterRuns             2.0
     testGenreRules.bassAndDrone           2.0
     testGenreRules.heldNoFlat9            2.2
     testWanderingFx                       4.0

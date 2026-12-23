@@ -617,8 +617,10 @@ void testMotifOperators()
     // has to sit where a slide can (an adjacent note no more than a whole tone away).
     {
         ParamStore p;
-        p.parseText( "compose.track_bars=128 compose.lead_amount=1 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
+        p.parseText(
+            "compose.track_bars=128 compose.lead_amount=1 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
         int phrases = 0, archetypes[NumLeadArchetypes] = {}, ops[NumCellOps] = {};
+        int returnBars = 0, returned = 0, pairs = 0, sharedPairs = 0;
         int firstNotKeep = 0, lastNotCadence = 0, cadenceOff = 0, shiftBars = 0, shiftWrong = 0, thinBars = 0,
             thinWrong = 0;
         int shiftedBars = 0, shiftedWrongSide = 0, accents = 0, shorts = 0, slides = 0, slidesWrong = 0;
@@ -705,6 +707,17 @@ void testMotifOperators()
                         }
                     }
                     if ( ( ( m.m_root[1] + ph.back().m_rel - t.m_key ) % 12 + 12 ) % 12 != 0 ) ++cadenceOff;
+                    // 23.12.2026: four bars come back before they turn -- bars 5 .. 7 play bars 1 .. 3's rhythm.
+                    for ( int b = 0; b < 3; ++b )
+                    {
+                        ++returnBars;
+                        if ( barMask[b] == barMask[b + 4] ) ++returned;
+                    }
+                    if ( w == 1 && !m.m_lead[0].empty() )
+                    {
+                        ++pairs;
+                        if ( m.m_leadCell[0] == m.m_leadCell[1] ) ++sharedPairs;
+                    }
                 }
             }
         }
@@ -724,6 +737,22 @@ void testMotifOperators()
                 "%d shift bars (%d wrong), %d thin bars (%d wrong), %d transposed bars (%d on the wrong side); %d notes, %d out of the mode, %d under C4",
                 phrases, archetypesSeen, opsSeen, firstNotKeep, lastNotCadence, cadenceOff, shiftBars, shiftWrong,
                 thinBars, thinWrong, shiftedBars, shiftedWrongSide, notes, outside, tooLow ) );
+        // 23.12.2026: what "New seed" turns the start key and scale to: every key comes, no scale the style never plays.
+        int keys[12] = {}, foreign = 0;
+        for ( uint64_t s = 1; s <= 600; ++s )
+        {
+            const StyleIdE style = static_cast<StyleIdE>( s % 5 );
+            const auto     d = drawStartKey( style, s );
+            ++keys[std::clamp( d.first, 0, 11 )];
+            if ( styleProfile( style ).m_scaleWeight[std::clamp( d.second, 0, NumScales - 1 )] <= 0.0 ) ++foreign;
+        }
+        check( *std::min_element( keys, keys + 12 ) > 8 && foreign == 0,
+               "a new seed draws every key, and a scale its style plays",
+               fmt( "rarest key %d of 600, %d foreign scales", *std::min_element( keys, keys + 12 ), foreign ) );
+        check(
+            returned * 10 >= returnBars * 9 && sharedPairs * 2 > pairs && sharedPairs < pairs,
+            "the hook returns: bars 5 to 7 in the rhythm of bars 1 to 3, and the second phrase mostly in the first's",
+            fmt( "%d of %d bars, %d of %d pairs", returned, returnBars, sharedPairs, pairs ) );
         // 23.09.2026, round "Harmonie": beside the pendulum some tracks play a minor loop, and some change their
         // progression behind the main breakdown -- and most still play the pendulum: fuzziness, not a new rule.
         check(
@@ -2313,7 +2342,8 @@ void testSetArc()
     //    is the exception, and the second track never recalls.
     {
         ParamStore q;
-        q.parseText( "compose.set_minutes=60 compose.track_bars=256 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
+        q.parseText(
+            "compose.set_minutes=60 compose.track_bars=256 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
         Composer               c( 2026 );
         std::vector<TrackPlan> v;
         for ( int t = 0; t < 10; ++t ) v.push_back( c.track( q, t ) );
@@ -2532,7 +2562,8 @@ void testForm()
     for ( const char *bassModel : { "Pattern", "Neural" } )
     {
         ParamStore q;
-        q.parseText( "compose.track_bars=256 compose.bass_variation=0 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
+        q.parseText(
+            "compose.track_bars=256 compose.bass_variation=0 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
         q.parseText( fmt( "compose.bass_model=%s", bassModel ).c_str() );
         Composer c( 1234 );
         int      groups = 0, identical = 0, sameBass = 0;

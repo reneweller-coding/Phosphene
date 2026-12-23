@@ -127,7 +127,7 @@ void PhospheneEditor::buildSetPage()
     };
     using namespace compose;
     const std::vector<std::pair<const char *, std::vector<int>>> groups = {
-        { "Start & Style", ids( { STYLE, STYLE_MIX, STYLE_TEMPO, BPM, TEMPO_RANGE, KEY, SCALE } ) },
+        { "Start & Style", ids( { STYLE, STYLE_MIX, STYLE_TEMPO, BPM, TEMPO_RANGE, KEY, SCALE, KEEP_KEY } ) },
         { "Set Journey",
           ids( { compose::ARC, SET_MINUTES, TRACK_BARS, TRACK_VARIATION, SOUND_VARIATION, SOUND_PRESETS } ) },
         { "Kick & Bass", ids( { KICK_PATTERN, BASS_PATTERN, BASS_GATE, BASS_VARIATION, BASS_REGISTER,

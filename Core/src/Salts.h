@@ -34,11 +34,12 @@ constexpr uint64_t SaltRecipe =
     0x5245434950450002ull;   ///< the tracks' sound recipes (the best of the candidates against the last four)
 constexpr uint64_t SaltBlock =
     0x424C4F434B000003ull;   ///< the bass's pattern of a 16-bar block (the secondary one or not)
-constexpr uint64_t SaltPhrase = 0x5048524153450004ull;   ///< the bass's phrase figures of a four-bar phrase
-constexpr uint64_t SaltArc = 0x4152430000000005ull;      ///< a section's arc of the controls
-constexpr uint64_t SaltPerc = 0x5045524300000006ull;     ///< a track's percussion seed
-constexpr uint64_t SaltMelody = 0x4D454C4F44590007ull;   ///< a track's melody seed
-constexpr uint64_t SaltWalk = 0x57414C4B00000008ull;     ///< the set's walk through keys and tempi
+constexpr uint64_t SaltPhrase = 0x5048524153450004ull;    ///< the bass's phrase figures of a four-bar phrase
+constexpr uint64_t SaltArc = 0x4152430000000005ull;       ///< a section's arc of the controls
+constexpr uint64_t SaltFilterRun = 0x46494C5452554Eull;   ///< the voices' filter runs (23.12.2026)
+constexpr uint64_t SaltPerc = 0x5045524300000006ull;      ///< a track's percussion seed
+constexpr uint64_t SaltMelody = 0x4D454C4F44590007ull;    ///< a track's melody seed
+constexpr uint64_t SaltWalk = 0x57414C4B00000008ull;      ///< the set's walk through keys and tempi
 constexpr uint64_t SaltStyle =
     0x5354594C45000016ull;   ///< the style journey (22.09.2026): its own stream, so no older draw of the walk moves
 constexpr uint64_t SaltFormU = 0x464F524D55000009ull;    ///< a track's form seed (the form unit)
@@ -68,6 +69,7 @@ constexpr uint64_t SaltKickRoll =
     0x4B49434B524F4C0Eull;   ///< the kick's roll before the pre-drop break (23.09.2026, round "Set-Kurve")
 constexpr uint64_t SaltAbriss =
     0x41425249535300F0ull;   ///< the kick's Abriss before a sixteen-bar line of a drop (23.09.2026)
+constexpr uint64_t SaltHint = 0x48494E54000000F1ull;      ///< the lead heard shut before the first drop (23.12.2026)
 constexpr uint64_t SaltSection = 0x5345435449000002ull;   ///< the sections' details
 constexpr uint64_t SaltGroup = 0x47524F5550000003ull;     ///< a group of sections' draw
 constexpr uint64_t SaltSfx = 0x5346580000000004ull;       ///< the form's effects
@@ -116,6 +118,7 @@ inline constexpr uint64_t All[] = {
     composer::SaltBlock,
     composer::SaltPhrase,
     composer::SaltArc,
+    composer::SaltFilterRun,
     composer::SaltPerc,
     composer::SaltMelody,
     composer::SaltWalk,
@@ -134,6 +137,7 @@ inline constexpr uint64_t All[] = {
     form::SaltForm,
     form::SaltKickRoll,
     form::SaltAbriss,
+    form::SaltHint,
     form::SaltSection,
     form::SaltGroup,
     form::SaltSfx,

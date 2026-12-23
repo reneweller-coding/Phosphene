@@ -307,7 +307,7 @@ inline bool rubsTonic( int pcFromKey )
 /**
  * @brief Whether a pad may hold the chord: neither its root nor any of its tones rubs against the tonic
  *        (rubsTonic: the b2, a minor ninth over it, or the leading tone under its octave), and no tone is a
- *        minor ninth or a tritone over the chord's own root.
+ *        minor ninth, a tritone or (23.12.2026) a major seventh over the chord's own root.
  * @param[in] scale   the scale's index
  * @param[in] degree  the chord's degree
  * @param[in] type    the chord type
@@ -320,7 +320,7 @@ inline bool padAvoidsRubs( int scale, int degree, ChordTypeE type )
     const int root = scaleDegree( scale, degree ) % 12;
     if ( rubsTonic( root ) ) return false;
     for ( int i = 0; i < n; ++i )
-        if ( rubsTonic( root + iv[i] ) || iv[i] % 12 == 1 || iv[i] % 12 == 6 ) return false;
+        if ( rubsTonic( root + iv[i] ) || rubsTonic( iv[i] ) || iv[i] % 12 == 6 ) return false;
     return true;
 }
 
@@ -328,9 +328,10 @@ inline bool padAvoidsRubs( int scale, int degree, ChordTypeE type )
  * @brief What the pad plays for a chord of the progression: its root and its intervals, without a b9.
  *
  * Mostly the chord itself (chordIntervals). On the bII -- the Phrygian pendulum's other chord, whose root is
- * the minor ninth over the tonic -- the pad stays on the tonic and turns its colour instead: root, fifth,
- * octave and the minor sixth an octave up (E - B - E - C over E), the Phrygian pad the literature gives as the
- * safe alternative to the b9; the b2 itself sounds only as the lines' colour tone. The same holds for a root on
+ * the minor ninth over the tonic -- the pad stays on the tonic and turns its colour instead: the bVI over the
+ * tonic (E - G - C - E), or where the mode has no minor third the iv (E - A - C - E). Until 23.12.2026 it held the
+ * fifth and the minor sixth an octave up together (E - B - E - C), a minor ninth of its own through the whole chord,
+ * and by far the most frequent held rub of the pads. The b2 itself sounds only as the lines' colour tone. The same holds for a root on
  * the leading tone, and for a chord whose fifth would be one (a bIII of Aeolian borrowed into double harmonic
  * stands on the major third, and its fifth is the leading tone). Any other tone that would rub against the tonic
  * or the root (only a type chosen when nothing else fitted can have one) is left out.
@@ -349,15 +350,16 @@ inline int padChordIntervals( ChordTypeE type, int scale, int degree, int &root,
     if ( rubsTonic( root ) || rubsTonic( root + iv[0] ) || iv[0] % 12 == 6 )
     {
         root = 0;
-        out[0] = 7;
-        out[1] = 12;
-        out[2] = inScale( scale, 8 ) ? 20 : scaleDegree( scale, 2 ) + 12;
+        const bool sixth = inScale( scale, 8 );
+        out[0] = !sixth ? 7 : ( inScale( scale, 3 ) ? 3 : 5 );
+        out[1] = sixth ? 8 : 12;
+        out[2] = sixth ? 12 : scaleDegree( scale, 2 ) + 12;
         return 3;
     }
     int n = 0;
     for ( int i = 0; i < m; ++i )
     {
-        const bool rub = rubsTonic( root + iv[i] ) || iv[i] % 12 == 1 || iv[i] % 12 == 6;
+        const bool rub = rubsTonic( root + iv[i] ) || rubsTonic( iv[i] ) || iv[i] % 12 == 6;
         if ( !rub ) out[n++] = iv[i];
     }
     return n;

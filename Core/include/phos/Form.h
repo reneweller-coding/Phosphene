@@ -251,8 +251,8 @@ constexpr int TrackBarStep = 16;    ///< track lengths are multiples of this
 /**
  * @brief The macro contours a lead phrase may take (22.09.2026, round "Lead"; MelodyLead.cpp, makeLead).
  *
- * The user's brief names five archetypes. Each is eight *bar offsets* in scale steps that the cell
- * is transposed by, bar for bar -- centred on the cell, so the phrase keeps its register -- and a
+ * The user's brief names five archetypes; the statement joined them on 23.12.2026. Each is eight *bar offsets* in
+ * scale steps that the cell is transposed by, bar for bar -- centred on the cell, so the phrase keeps its register -- and a
  * matching filter arc (LeadArchetypes in Melody.cpp): contour lives on the two-to-eight-bar level,
  * where Margulis (*On Repeat*, Oxford 2014) puts the hook of riff music, and the cell itself stays
  * what it is -- the repetition is the point.
@@ -264,6 +264,7 @@ enum class LeadArchetypeE : int
     PEDAL_AND_BOUNCE,     ///< the cell held home; the operators alone move it
     DESCENDING_CASCADE,   ///< starts high and steps down over the phrase
     TENSION_CALL,         ///< rises in calls that do not resolve until the last bar
+    STATEMENT,            ///< said, said again, turned: four bars that return as they were, only their ends differ
     COUNT
 };
 constexpr int NumLeadArchetypes = static_cast<int>( LeadArchetypeE::COUNT );   ///< number of archetypes
@@ -326,11 +327,13 @@ struct LeadStyle
     float  m_slideChance = 0.3f;    ///< chance that a tension-to-resolution step slides (portamento)
     float  m_accentChance = 0.3f;   ///< chance that an onset after a rest is accented
     float  m_interlock = 0.5f;      ///< how much the bass pattern's holes attract the lead's onsets
-    float  m_arcDepth = 0.05f;      ///< depth of the phrase's cutoff arc, normalised
-    double m_archetype[NumLeadArchetypes] = { 0.2, 0.2, 0.2, 0.2, 0.2 };   ///< weight of each LeadArchetype
+    float  m_arcDepth = 0.11f;      ///< depth of the phrase's cutoff arc, normalised
+    double m_archetype[NumLeadArchetypes] = {
+        0.13, 0.13, 0.12, 0.12, 0.12, 0.38
+    };   ///< weight of each LeadArchetype (the statement most often)
     double m_cellOp[NumCellOps] = {
-        0.0, 0.2, 0.2, 0.1, 0.15, 0.15, 0.2
-    };   ///< weight of each CellOp for a variation bar (Keep is never drawn)
+        0.55, 0.2, 0.2, 0.1, 0.15, 0.15, 0.2
+    };   ///< weight of each CellOp for a variation bar; Keep a good third (23.12.2026: a hook is what comes back)
     /** @name 23.09.2026, round "Counter": the register and the counter's mode
      *  The literature puts psytrance leads at 250 Hz .. 2 kHz with the weight around 500 Hz .. 1 kHz
      *  (Psychedelic Island, "The science of frequency in psytrance"; Dance Midi Samples, "Making a
