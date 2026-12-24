@@ -23,7 +23,7 @@ const char *const KickPatternNames[] = { "Four", "Four + Fills", "Off" };
 const char *const StyleNames[] = { "Goa", "Full-On", "Progressive", "Dark Forest", "Hi-Tech" };
 const char *const StyleMixNames[] = { "Off", "Walk", "All" };   ///< compose.style_mix (22.10.2026: All)
 const char *const ArcNames[] = { "Warm-up", "Peak-Time", "Morning", "Closing", "Flat" };
-const char *const BassPatternNames[] = { "Rolling", "Gallop", "Skip", "Offbeat", "Triplet" };
+const char *const BassPatternNames[] = { "Rolling", "Gallop", "Skip", "Offbeat", "Triplet", "Auto" };
 // Phase 8: the predictive model behind the melodic lines. "Markov" is the measured order-2 model of
 // the corpus (Corpus.h), "Neural" the trained transformer (Model.h). Markov stays the default until
 // the trained model has been measured to be better -- and Neural falls back to it when no weight
@@ -73,7 +73,7 @@ const ParamDesc ComposeParams[compose::COUNT] = {
     { "key", "Start Key", "", 0.0f, 11.0f, 6.0f, CurveE::CHOICE, KeyNames },
     { "scale", "Start Scale", "", 0.0f, 5.0f, 1.0f, CurveE::CHOICE, ScaleNames },
     { "kick_pattern", "Kick Pattern", "", 0.0f, 2.0f, 1.0f, CurveE::CHOICE, KickPatternNames },
-    { "bass_pattern", "Bass Pattern", "", 0.0f, 4.0f, 0.0f, CurveE::CHOICE, BassPatternNames },
+    { "bass_pattern", "Bass Pattern", "", 0.0f, 5.0f, 5.0f, CurveE::CHOICE, BassPatternNames },
     { "bass_gate", "Bass Gate", "", 0.2f, 1.0f, 0.7f, CurveE::LINEAR },
     { "bass_variation", "Bass Variation", "", 0.0f, 1.0f, 0.4f, CurveE::LINEAR },
     // The bass's octave window in semitones (Harmony.h, bassRootNote): it moves where the root sits, never which note it is.

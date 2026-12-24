@@ -1057,7 +1057,8 @@ void testComposer()
     for ( int pat = 0; pat < 5; ++pat )
     {
         ParamStore q;
-        q.parseText( "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
+        // The families as they are: the track's own holes and figures are the bass variation's.
+        q.parseText( "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.bass_variation=0" );
         q.set( q.base( ModuleE::COMPOSE ) + compose::BASS_PATTERN, static_cast<float>( pat ) );
         Composer cp( 3 );
         // A bar of the first core: the intro has no bass yet.
@@ -1415,9 +1416,10 @@ void testVarietyPlans()
             float any = 0.0f;
             for ( float o : off ) any += std::fabs( o );
             allKnobs = allKnobs && t.m_key == q.getInt( cb + compose::KEY ) &&
-                       t.m_primaryPattern == q.getInt( cb + compose::BASS_PATTERN ) &&
-                       t.m_bpm == q.get( cb + compose::BPM ) && t.m_bars == q.getInt( cb + compose::TRACK_BARS ) &&
-                       t.m_kickEngine < 0 && any == 0.0f;
+                       ( t.m_primaryPattern == q.getInt( cb + compose::BASS_PATTERN ) ||
+                         q.getInt( cb + compose::BASS_PATTERN ) >= NumBassPatterns ) &&   // Auto draws
+                       t.m_bpm == q.get( cb + compose::BPM ) &&
+                       t.m_bars == q.getInt( cb + compose::TRACK_BARS ) && t.m_kickEngine < 0 && any == 0.0f;
         }
         check( allKnobs, "with Track and Sound Variation at 0 every track plays the knobs" );
     }

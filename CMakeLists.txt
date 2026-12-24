@@ -108,6 +108,8 @@ if(PHOS_BUILD_TOOLS)
     add_subdirectory(Tools/render)
     family_soundcheck(phos_render)   # the sound regression check (Tools/soundcheck.py, 02.10.2026)
     family_harmonycheck(phos_render)   # how much of the scores grates (Tools/harmonycheck.py, 23.12.2026)
+    family_melodycheck(phos_render)
+    family_varietycheck(phos_render)
     # The probe-written plan fields as bit patterns, and the planning benchmark (round "speed", 20.09.2026).
     add_subdirectory(Tools/plandump)
     # Every preset against the pitch of its note (the harmony audit of 10.11.2026, Tools/tuning_audit.py).

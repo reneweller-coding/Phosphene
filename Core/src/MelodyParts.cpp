@@ -46,13 +46,15 @@ namespace mel
  * included -- it slides across the barline into the cell's first note.
  *
  * **Pitches** (rules 1, 6, 7, 10): the tonic opens the cell; held notes rest on the tonic or the
- * fifth; every other note is drawn by the corpus model from 1, b3 (or 3), 5 and b7 (or 7), with the
- * fourth and the sixth as rarer passing notes, inside D3..D4 -- plus, on offbeat sixteenths, the
- * tonic, the fifth and the seventh an octave up, as far as D5. Colour tones stand only at colour
+ * fifth; every other note is drawn by the corpus model, the tonic first of all, then the fifth and,
+ * on offbeat sixteenths, the tonic's octave, as far as D5; the third, the seventh, the fourth and
+ * the sixth are the exceptions that make the line its own (24.12.2026: of 92 acid lines of the packs
+ * half the notes are the root and three in five intervals a fourth or more; ours were thirds and
+ * steps, half of them). What was played comes back: see `echo`. Colour tones stand only at colour
  * slots, resolving to the tonic. Then enforceLine keeps three to five pitch classes a bar and no
  * pitch three times in a row.
  *
- * **Variation** (rule 4): A' redraws one or two notes of A, A'' one or two of A' in its last beat;
+ * **Variation** (rule 4): A' redraws one or two notes in A's second half, A'' one or two of A' in its last beat;
  * the second set (after the first breakdown) redraws a third of A's free notes and varies that the
  * same way. The first two notes are never redrawn, so a run cannot form across a cell boundary.
  * @param[in,out] m            the melody's plan
@@ -72,18 +74,20 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     cr.seed( seed ^ SaltColour ^ 1u );
     const CorpusRole &role = CorpusRoles[static_cast<int>( CorpusRoleIdE::ACID )];
     const PitchModel &model = corpusPitchModel( CorpusRoleIdE::ACID );
-    m.m_acidSteps = r.uniform() < 0.7f ? 16 : 32;
+    m.m_acidSteps =
+        r.uniform() < 0.85f ? 16 : 32;   // (0.7 until 24.12.2026; of 92 acid lines of the packs nearly all are one bar)
     const int steps = m.m_acidSteps;
     const int bars = steps / 16;
     const int root = m.m_root[AcidI];
     const int rootOffset = ( ( root - key ) % 12 + 12 ) % 12;
 
     // ---- rhythm: 0 onset, 1 tie (the note before holds), 2 rest
+    const bool           echo = r.uniform() < 0.65f;   // two cells in three say their half bar twice
     std::vector<uint8_t> kind( static_cast<size_t>( steps ), 0 );
     for ( int b = 0; b < bars; ++b )
     {
-        const int        off = 2 + r.below( 4 );                      // 11..14 onsets
-        const int        rests = std::min( off, 1 + r.below( 3 ) );   // at most three deliberate rests
+        const int        off = echo ? 2 + 2 * r.below( 2 ) : 2 + r.below( 4 );   // 11..14 onsets
+        const int        rests = std::min( off, 1 + r.below( 3 ) );              // at most three deliberate rests
         const int        half1 = off / 2 + ( ( off % 2 ) != 0 && r.uniform() < 0.5f ? 1 : 0 );
         std::vector<int> chosen;
         for ( int h = 0; h < 2; ++h )
@@ -116,6 +120,16 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
             kind[static_cast<size_t>( b * 16 + chosen[k] )] =
                 static_cast<uint8_t>( static_cast<int>( k ) < rests ? 2 : 1 );
     }
+    // The rhythm loops (24.12.2026): the second bar of a two-bar cell is the first one's, and with `echo` the second half of
+    // the bar is the first half's (one rest in each at most, the third beat sounding).
+    if ( echo )
+        for ( int s = 0, rested = 0; s < 8; ++s )
+        {
+            uint8_t &k = kind[static_cast<size_t>( s )];
+            if ( k == 2 && rested++ > 0 ) k = 1;
+            kind[static_cast<size_t>( s + 8 )] = k;
+        }
+    for ( int s = 16; s < steps; ++s ) kind[static_cast<size_t>( s )] = kind[static_cast<size_t>( s - 16 )];
     std::vector<int> on, lens;
     for ( int s = 0; s < steps; ++s )
     {
@@ -198,20 +212,21 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     {
         int    m_degree;
         double m_w;
-    } Core[] = { { 0, 6.0 }, { 2, 3.0 }, { 4, 4.0 }, { 6, 3.0 }, { 3, 1.0 }, { 5, 1.0 } };
+    } Core[] = { { 0, 9.0 }, { 2, 0.8 }, { 4, 3.5 }, { 6, 0.8 }, { 3, 0.4 }, { 5, 0.3 } };
     for ( const auto &c : Core ) core[scaleDegree( scale, c.m_degree ) % 12] = c.m_w;
     rest[0] = 6.0;
     rest[7] = 4.0;
-    jump[0] = jump[7] = 1.0;
-    jump[scaleDegree( scale, 6 ) % 12] = 0.6;
+    jump[0] = 6.0;
+    jump[7] = 0.6;
+    jump[scaleDegree( scale, 6 ) % 12] = 0.3;
     // The Phrygian family's b2 is a degree of the acid's own (Harmony.h, isLineColourTone): the F of the E - F - E
     // riff, on any step and held too, a little less likely than the third. (The acid's colour slots no longer place
     // the b2 on top of that -- placeColour's `line` -- which with the neural model, whose Phrygian row lifts the b2
     // eightfold, put it on 29 % of the acid's notes.)
     if ( inScale( scale, 1 ) )
     {
-        core[1] = 2.0;
-        rest[1] = 1.0;
+        core[1] = 0.8;
+        rest[1] = 0.4;
     }
     for ( int pc = 0; pc < 12; ++pc )
         if ( isLineColourTone( scale, pc ) ) core[pc] = rest[pc] = jump[pc] = 0.0;
@@ -230,8 +245,8 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
                 rootOffset, lo, odd ? jumpHi : hi,
                 [&]( int rel )
                 {
-                    // Octave jumps are occasional: a quarter of the weight a note in the register gets.
-                    return rel <= hi ? core[pcOf( rel )] : 0.25 * jump[pcOf( rel )];
+                    // The octave over the tonic is the line's other pole (24.12.2026; a quarter of a note's weight before).
+                    return rel <= hi ? core[pcOf( rel )] : jump[pcOf( rel )];
                 },
                 t ) );
     }
@@ -257,13 +272,23 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     LineRules rules;
     rules.m_loop = true;
     rules.m_pcLo = 3;
-    rules.m_pcHi = 5;
+    rules.m_pcHi = 4;
     // The draw and its repair, repeated where a repair got stuck (a note whose set the rules empty):
-    // a fresh draw is a fresh start, and eight of them have never all failed in the self test.
+    // a fresh draw is a fresh start, and two dozen of them have never all failed in the self test; the last ones without the echo.
     std::vector<int> base;
-    for ( int attempt = 0; attempt < 8; ++attempt )
+    for ( int attempt = 0; attempt < 24; ++attempt )
     {
         base = drawPitches( model, CorpusRoleIdE::ACID, src, allowed, on, bars, 0, 0, temperature, r );
+        // What was played comes back: half a bar later in the same rhythm, a bar later in a two-bar cell.
+        for ( size_t i = 0; i < n && attempt < 16; ++i )
+        {
+            const int back = on[i] >= 16 ? 16 : ( echo && on[i] >= 8 ? 8 : 0 );
+            if ( back == 0 || fixed[i] || ( !echo && on[i] >= steps - 4 ) ) continue;
+            const auto it = std::find( on.begin(), on.end(), on[i] - back );
+            if ( it == on.end() ) continue;
+            const int was = base[static_cast<size_t>( it - on.begin() )];
+            if ( allowed[i][static_cast<size_t>( sym( was ) )] ) base[i] = was;
+        }
         enforceLine( model, CorpusRoleIdE::ACID, src, allowed, on, bars, fixed, rules, 0, 0, temperature, r, base );
         if ( lineKeeps( base, on, rules ) ) break;
     }
@@ -276,7 +301,7 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     auto vary = [&]( const std::vector<int> &from, int changes, int fromStep )
     {
         std::vector<int> out;
-        for ( int attempt = 0; attempt < 8; ++attempt )
+        for ( int attempt = 0; attempt < 24; ++attempt )
         {
             std::vector<int> cand;
             for ( size_t i = 0; i < n; ++i )
@@ -316,7 +341,8 @@ void makeAcid( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     cells[acidCell( 1, 0 )] = vary( base, std::max( 2, static_cast<int>( n ) / 3 ), 0 );
     for ( int set = 0; set < MaterialSets; ++set )
     {
-        cells[acidCell( set, 1 )] = vary( cells[acidCell( set, 0 )], 1 + r.below( 2 ), 0 );
+        // (In its second half: the loop stays the loop, its end moves. 24.12.2026.)
+        cells[acidCell( set, 1 )] = vary( cells[acidCell( set, 0 )], 1 + r.below( 2 ), steps - 8 );
         cells[acidCell( set, 2 )] = vary( cells[acidCell( set, 1 )], 1 + r.below( 2 ), steps - 4 );
     }
     for ( int k = 0; k < AcidCells; ++k )
@@ -380,7 +406,10 @@ int chordAtStep( const MelodyPlan &m, int window, int step )
  *
  * The low stream is the chord root between G3 and F#4 (the tonic where the chord root is itself a
  * colour tone -- the bII of the Phrygian pendulum then sounds over a tonic pedal rather than putting
- * the b2 on every other sixteenth); the high stream is sus2, sus4 or add9 material an octave up
+ * the b2 on every other sixteenth). It does not stand still (24.12.2026): where two or more low sixteenths follow each
+ * other the second takes the chord's low colour (arpLowTone: its second, third or fourth), and in every other track so
+ * does each fourth low one. 22 % of the arp's notes repeated the one before, 5 % in 245 arps of the style's packs, and it
+ * used 4.6 pitches where they use 7. The high stream is sus2, sus4 or add9 material an octave up
  * (arpHighTones), never above G5. A colour tone appears only as a glint: one weak sixteenth, over the
  * tonic chord, straight back to the anchor. A' moves the last beat's high notes one tone up, A''
  * also takes the bar's last high note to the top; the second set reverses the high stream.
@@ -473,6 +502,9 @@ void makeArp( MelodyPlan &m, int key, int scale, uint64_t seed, double temperatu
         high = 0;   // the three-sixteenth cell carries its own: one high note, two anchors
     }
     m.m_arpHigh = high;
+    Rng lowRng;                                        // its own stream: the draws above stay what they were
+    lowRng.seed( seed ^ SaltArp ^ 0x4C4F57ull );       // "LOW"
+    const bool   lowMoves = lowRng.uniform() < 0.5f;   // each fourth low sixteenth, not only the second of a run
     const int    lo = ArpLowest - root, hi = ArpHighest - root;
     const double target = colourTarget( CorpusRoleIdE::ARP, colour );
     for ( int c = 0; c < 4; ++c )
@@ -481,6 +513,7 @@ void makeArp( MelodyPlan &m, int key, int scale, uint64_t seed, double temperatu
         const std::vector<int> tones = arpHighTones( scale, m.m_chordDegree[c], key, m.m_arpTones, anchor );
         const int              t = static_cast<int>( tones.size() );
         const int              aRel = anchor - root;
+        const int              low2 = arpLowTone( scale, m.m_chordDegree[c], key, m.m_arpTones, anchor );
         const bool             tonicChord = ( ( anchor - key ) % 12 + 12 ) % 12 == 0;
         const int              cellSteps = m.m_arpPolymeter ? 3 : StepsPerBar;
         std::vector<int>       steps;
@@ -561,6 +594,22 @@ void makeArp( MelodyPlan &m, int key, int scale, uint64_t seed, double temperatu
                 for ( int s = 0; s < cellSteps; ++s )
                     pitch[static_cast<size_t>( s )] = isHigh( s ) ? seqAt( k++ ) : anchor;
                 for ( int s : glintAt ) pitch[static_cast<size_t>( s )] = root + glintRel;
+            }
+            // The low stream's second tone; a glint still falls back to the anchor.
+            auto isGlint = [&]( int s ) { return std::find( glintAt.begin(), glintAt.end(), s ) != glintAt.end(); };
+            for ( int s = 1, run = isHigh( 0 ) ? 0 : 1, count = run; s < cellSteps; ++s )
+            {
+                if ( isHigh( s ) || isGlint( s ) )
+                {
+                    run = 0;
+                    continue;
+                }
+                ++run;
+                ++count;
+                if ( isGlint( s - 1 ) )
+                    run = 1;
+                else if ( run % 2 == 0 || ( lowMoves && count % 4 == 0 && !m.m_arpPolymeter ) )
+                    pitch[static_cast<size_t>( s )] = low2;
             }
             for ( int v = 0; v < AcidVariants; ++v )
             {
@@ -831,8 +880,8 @@ std::vector<int> arpHighTones( int scale, int degree, int key, int tones, int &a
     // so that every high note is at least a fifth above the pedal), and the sus / add9 colour.
     std::vector<int> above = { 12, 12 + iv( 4 ) };
     if ( iv( 4 ) >= 7 ) above.push_back( iv( 4 ) );
-    if ( tones == 0 )
-        above.push_back( 12 + iv( 1 ) );   // sus2
+    if ( tones == 0 )   // sus2, or the third where the second is a colour tone (24.12.2026: Phrygian had two notes)
+        above.push_back( 12 + iv( isColourTone( scale, scaleDegree( scale, d + 1 ) % 12 ) ? 2 : 1 ) );
     else if ( tones == 1 )
         above.push_back( 12 + iv( 3 ) );   // sus4
     else
@@ -853,6 +902,17 @@ std::vector<int> arpHighTones( int scale, int degree, int key, int tones, int &a
     out.erase( std::unique( out.begin(), out.end() ), out.end() );
     if ( out.empty() ) out.push_back( anchor + 12 );
     return out;
+}
+
+int arpLowTone( int scale, int degree, int key, int tones, int anchor )
+{
+    const int d = isColourTone( scale, scaleDegree( scale, degree ) % 12 ) ? 0 : degree;
+    int       k = tones == 1 ? 3 : ( tones == 2 ? 2 : 1 );
+    if ( k == 1 && isColourTone( scale, scaleDegree( scale, d + 1 ) % 12 ) ) k = 2;
+    const int up = scaleDegree( scale, d + k ) - scaleDegree( scale, d );
+    // Below the high stream (a fifth up), never the tritone, never a colour tone.
+    if ( up > 5 || isColourTone( scale, ( ( anchor + up - key ) % 12 + 12 ) % 12 ) ) return anchor;
+    return anchor + up;
 }
 
 }   // namespace phos

@@ -113,7 +113,7 @@ footer { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #ccd2dc; colo
 <h3>Kick &amp; Bass</h3>
 <table><tr><th style="width:26%">Control</th><th style="width:24%">Key</th><th style="width:34%">Range</th><th style="width:16%">Default</th></tr>
 <tr><td>Kick Pattern</td><td class="key">compose.kick_pattern</td><td class="rng">Four | Four + Fills | Off</td><td class="rng">Four + Fills</td></tr>
-<tr><td>Bass Pattern</td><td class="key">compose.bass_pattern</td><td class="rng">Rolling | Gallop | Skip | Offbeat | Triplet</td><td class="rng">Rolling</td></tr>
+<tr><td>Bass Pattern</td><td class="key">compose.bass_pattern</td><td class="rng">Rolling | Gallop | Skip | Offbeat | Triplet | Auto</td><td class="rng">Auto</td></tr>
 <tr><td>Bass Gate</td><td class="key">compose.bass_gate</td><td class="rng">0.2 .. 1</td><td class="rng">0.7</td></tr>
 <tr><td>Bass Variation</td><td class="key">compose.bass_variation</td><td class="rng">0 .. 1</td><td class="rng">0.4</td></tr>
 <tr><td>Bass Register</td><td class="key">compose.bass_register</td><td class="rng">-12 .. 12 st</td><td class="rng">0</td></tr>
@@ -215,7 +215,7 @@ footer { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #ccd2dc; colo
 <h2>6. Bass</h2>
 <p>The rolling bass and the kick are one instrument with two halves. The oscillator is a PolyBLEP saw and pulse with a sine sub on the fundamental -- on the fundamental, not an octave down, because the octave-down sub fought the kick -- and the filter is a non-linear zero-delay ladder.</p>
 <p>Kick Lock decides which of the two gives way: Bass follows kick sets the bass start phase to the kick&#x27;s phase at that instant, Kick follows bass trims the kick&#x27;s decay by bisection until the two agree. Off leaves them where they fall, which at 145 BPM means anything between -157 and +165 degrees.</p>
-<p>Pattern and Gate are the note side: which of the five bass patterns the track prefers, and how long a note is as a fraction of its slot. The gate is never allowed to run shorter than half a period of the fundamental.</p>
+<p>Pattern and Gate are the note side: which of the five bass patterns the track prefers (Auto lets the seed choose), and how long a note is as a fraction of its slot. The gate is never allowed to run shorter than half a period of the fundamental.</p>
 <p>The bass is a pedal on the root. Its figures at the phrase ends may touch the b2 or the leading tone only as a pickup -- at most two sixteenths, at the end of the bar, into the next downbeat; anywhere else the figure takes the fifth, because under the drone&#x27;s tonic those notes are a minor ninth in the low register. Bass Follows Chords (Set tab) moves the bass to the root the pad holds, and only where the pad plays; the drone moves with it.</p>
 <p>The Bass Scope renders one eighth note of the bass on the key&#x27;s root with the values that play right now (the knobs plus the track&#x27;s recipe; stopped, the knobs): its waveform, the filter&#x27;s cutoff over the note as the synth computes it, its spectrum, and the note and the filter&#x27;s travel in figures.</p>
 <figure><img src="../screenshots/tab-3-bass.png" alt=""><figcaption>The Bass tab.</figcaption></figure>

@@ -1178,7 +1178,13 @@ void testGenreRulesRules()
             const int rootPc = ( key + RuleRef::chordRoot( scale, degree ) ) % 12;
             // The chord's tone material, from the scale table: sus2 = 1 2 5, sus4 = 1 4 5, add9 = 1 3 5 9.
             std::set<int> material = { rootPc, ( key + RuleRef::deg( scale, degree + 4 ) ) % 12 };
-            if ( m.m_arpTones == 0 ) material.insert( ( key + RuleRef::deg( scale, degree + 1 ) ) % 12 );
+            // (24.12.2026: the third for a second that is a colour tone.)
+            if ( m.m_arpTones == 0 )
+                material.insert(
+                    ( key +
+                      RuleRef::deg(
+                          scale, degree + ( RuleRef::colour( scale, RuleRef::deg( scale, degree + 1 ) ) ? 2 : 1 ) ) ) %
+                    12 );
             if ( m.m_arpTones == 1 ) material.insert( ( key + RuleRef::deg( scale, degree + 3 ) ) % 12 );
             if ( m.m_arpTones == 2 )
             {
@@ -3087,6 +3093,11 @@ void testDialogueScore()
             const int       from = handoverBar( plan ), to = plan.m_firstBar + plan.m_bars - plan.m_form.m_overlapTail;
             const int       lo = plan.m_melody.m_leadWindowLo, hi = leadWindowHi( plan.m_melody );
             int             leadHi = 0, cLo = 127;
+            // The lead's jump of an octave (24.12.2026) is the lead's alone: only in bars without the counter.
+            std::set<int> withCounter;
+            for ( const NoteEvent &e : ev )
+                if ( e.m_part == PartE::COUNTER )
+                    withCounter.insert( static_cast<int>( std::floor( e.m_beat / BeatsPerBar + 1e-9 ) ) );
             for ( const NoteEvent &e : ev )
             {
                 const int b = static_cast<int>( std::floor( e.m_beat / BeatsPerBar + 1e-9 ) );
@@ -3094,6 +3105,9 @@ void testDialogueScore()
                 if ( e.m_part == PartE::LEAD )
                 {
                     ++leadN;
+                    if ( withCounter.count( b ) == 0 && plan.m_melody.m_leadJumpStep >= 0 &&
+                         static_cast<int>( std::lround( e.m_beat * 4.0 ) ) % 16 == plan.m_melody.m_leadJumpStep )
+                        continue;
                     if ( e.m_pitch < lo || e.m_pitch > hi ) ++leadOut;
                     leadHi = std::max<int>( leadHi, e.m_pitch );
                 }

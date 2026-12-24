@@ -121,7 +121,7 @@ kick's phase at that instant, Kick follows bass trims the kick's decay by bisect
 agree. Off leaves them where they fall, which at 145 BPM means anything between -157 and +165
 degrees.
 
-Pattern and Gate are the note side: which of the five bass patterns the track prefers, and how long a
+Pattern and Gate are the note side: which of the five bass patterns the track prefers (Auto lets the seed choose), and how long a
 note is as a fraction of its slot. The gate is never allowed to run shorter than half a period of the
 fundamental.
 

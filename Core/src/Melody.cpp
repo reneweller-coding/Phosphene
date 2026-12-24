@@ -1076,9 +1076,14 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         {
             // (A passing sixteenth keeps its tone: the line runs on through it.)
             const int written = m.m_root[LeadI] + n.m_rel + shift;
-            const int pitch = n.m_len >= 2 || n.m_step % 4 == 0
+            int       pitch = n.m_len >= 2 || n.m_step % 4 == 0
                                   ? giveWay( padHeld, written, m.m_leadWindowLo, leadWindowHi( m ), n.m_step % 8 == 0 )
                                   : written;
+            // The jump (makeLead): this sixteenth an octave up, not over B5 and not onto something it grinds on; the
+            // octave above is the counter-lead's in the bars it plays in.
+            if ( n.m_step % 16 == m.m_leadJumpStep && n.m_len <= 2 && pitch + 12 <= CounterHighest &&
+                 !has( MelodyPartE::COUNTER ) && !grates( padHeld, pitch + 12 ) )
+                pitch += 12;
             // A note that started in the bar before and still holds here keeps its place in the guard.
             if ( n.m_step + n.m_len > stepBase && n.m_step < stepBase + 16 )
             {
@@ -1091,7 +1096,8 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
                   n.m_len * 0.25 * 0.92 * ( ( n.m_flags & NOTE_SHORT ) ? 0.5 : 1.0 ) );
         }
     }
-    // The acid gives way to both: to the lead's notes sounding with it, and to the pad.
+    // The acid gives way to both: to the lead's held notes sounding with it, and to the pad. (Not to the lead's passing
+    // sixteenths, 24.12.2026: they bent a note in every other half bar, and the loop was no loop any more.)
     for ( size_t i = acidFrom; i < acidTo; ++i )
     {
         NoteEvent       &e = out[i];
@@ -1099,7 +1105,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         const int        last = first + std::max( 1, static_cast<int>( std::ceil( e.m_length * 4.0 - 0.2 ) ) );
         std::vector<int> held = padHeld;
         for ( const std::array<int, 3> &n : leadHeld )
-            if ( n[0] < last && n[0] + n[1] > first ) held.push_back( n[2] );
+            if ( n[1] >= 2 && n[0] < last && n[0] + n[1] > first ) held.push_back( n[2] );
         e.m_pitch = static_cast<uint8_t>( giveWay( held, e.m_pitch, AcidLowest, 127, false ) );
     }
     if ( has( MelodyPartE::COUNTER ) )

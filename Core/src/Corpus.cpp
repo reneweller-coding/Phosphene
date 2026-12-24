@@ -163,7 +163,7 @@ double chordTransition( int fromRel, int toRel )
 
 unsigned BassRhythm::familyMask( int pattern )
 {
-    const int             p = pattern < 0 ? 0 : ( pattern >= NumBassPatterns ? NumBassPatterns - 1 : pattern );
+    const int             p = pattern < 0 || pattern >= NumBassPatterns ? 0 : pattern;
     const BassPatternDef &d = BassPatterns[p];
     unsigned              mask = 0;
     for ( int beat = 0; beat < 4; ++beat )

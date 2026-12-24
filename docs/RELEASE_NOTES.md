@@ -1,6 +1,6 @@
 # Phosphene release notes
 
-## Next (23.12.2026, not released)
+## Next (24.12.2026, not released)
 
 **Melodies that come back, and less friction** (23.12.2026). The lead now has a form that says its phrase three times
 and answers it, the second phrase often takes the rhythm of the first, and in two tracks of three the buildup to the
@@ -8,6 +8,21 @@ first drop lets the hook be heard through a nearly shut filter. Lead, counter-le
 stressed note would stand a semitone from the pad or the tonic; the passing b2 of the style stays. Over 60 sets the
 time in which two voices grind fell from 10.3 to 5.5 per cent; since the pad keeps its place against the lead and the
 acid as well, it is 4.2, most of it the passing b2.
+
+**Acid that loops, leads that jump** (24.12.2026). The acid line stands on its root, the octave over it and the fifth, with
+a third or a seventh as the exception, and says its bar again before it changes the end of it: half its intervals are leaps
+of a fourth or more now, a quarter before (three in five in 92 acid lines of sample packs). In two tracks of three one
+sixteenth of the lead jumps an octave, always the same one; a phrase spans eleven semitones instead of eight.
+
+**Basses that differ** (24.12.2026). Every single track rolled the same three sixteenths on one note. Bass Pattern now stands
+on Auto, which draws one for the first track as for every other, and each track has gaps, a turn and now and then an octave
+of its own, in the same place every bar: sixteen tracks have thirteen rhythms. Bass Variation decides how much of it there
+is; at zero the bass is the plain pattern. A set saved with Rolling, the old default, opens on Auto: a set file holds only
+what differs from the defaults. Another pattern stays as it was.
+
+**Percussion that loops** (24.12.2026). The hats' and the shaker's sixteenths are a loop of the track's own now, where they
+were thrown anew every phrase, and the congas and toms have eight figures in sixteen tracks where they had three. The last
+bar of four turns, and now and then a soft clap leads into the next eight.
 
 **The first drop comes when it wants to** (23.12.2026). It used to fall on bar 80 or close by in nearly every track. Two
 tracks of three now have a shape of their own: an early first drop that lasts longer, a long way to it, a long breakdown,

@@ -1050,6 +1050,24 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
         }
         move.m_rel = static_cast<int8_t>( best );
     }
+    // One note of the bar an octave up, in two tracks of three (24.12.2026): the jump that makes a sixteenth line a hook. The
+    // window keeps the line itself within an octave; 288 lead lines of the packs span fourteen semitones, ours spanned
+    // eight. Always the same sixteenth, never an anchor or a held note, the tonic or the fifth where the line has one there.
+    {
+        Rng jr;
+        jr.seed( seed ^ SaltLead ^ 0x4a554d50ull );
+        double w[16] = {};
+        for ( const std::vector<MelodyNote> &ph : m.m_lead )
+            for ( const MelodyNote &n : ph )
+            {
+                const int pc = pcOf( n.m_rel ), at = n.m_step % 16;
+                if ( at % 8 == 0 || n.m_len > 2 || isLineColourTone( scale, pc ) || pc == 1 ) continue;
+                w[at] += pc == 0 ? 3.0 : ( pc == 7 ? 2.0 : 0.5 );
+            }
+        double any = 0.0;
+        for ( const double v : w ) any += v;
+        m.m_leadJumpStep = jr.uniform() < 0.67f && any > 0.0 ? drawIndex( jr, w, 16 ) : -1;
+    }
     // ---- 5. slides, on the final pitches: a tension degree stepping onto a stable one, adjacent
     // notes no more than a whole tone apart, by the cell note's coin (so the modes agree).
     for ( int w = 0; w < 2; ++w )

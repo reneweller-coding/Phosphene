@@ -211,13 +211,38 @@ PercPlan makePercPlan( const ParamStore &p, uint64_t seed, bool firstTrack, cons
     {
         const int       b = p.base( ModuleE::PERC, l );
         const PercRoleE role = static_cast<PercRoleE>( p.getInt( b + perc::ROLE ) );
+        // The hats' and the shaker's steps beside the off-beat are a loop of the lane's own (24.12.2026): drawn anew every
+        // phrase they were no pattern anybody could recognise. Of sixteen of fifty trance drum kits fifteen have a closed
+        // hat of their own; here sixteen tracks had three.
+        if ( role == PercRoleE::CLOSED_HAT || role == PercRoleE::SHAKER )
+        {
+            Rng hr;
+            hr.seed(
+                mixSeed( laneSeeds != nullptr ? laneSeeds[l] : mixSeed( seed ^ SaltLane, static_cast<uint64_t>( l ) ),
+                         0x4C4F4F50ull ) );   // "LOOP"
+            const float prob = std::clamp( p.get( b + perc::DENSITY ) * density * 2.0f, 0.0f, 1.0f );
+            const float u = hr.uniform();
+            const int   cell = u < 0.3f ? 4 : ( u < 0.7f ? 8 : 16 );
+            // The lane that carries the sixteenths of its hat mode is a dense one.
+            const bool  carries = role == PercRoleE::CLOSED_HAT ? plan.m_hatMode == 1 : plan.m_hatMode == 2;
+            const float chance = carries ? 0.6f + 0.35f * prob : prob;
+            unsigned    loop = 0;
+            for ( int tries = 0; tries < 8 && loop == 0; ++tries )
+                for ( int s = 1; s < cell; s += 2 )
+                    if ( hr.uniform() < chance )
+                        for ( int k = s; k < 16; k += cell ) loop |= 1u << k;
+            plan.m_loop[l] = static_cast<uint16_t>( loop );
+            if ( hr.uniform() < 0.6f * pv ) plan.m_turn[l] = static_cast<uint16_t>( 1u << ( 9 + 2 * hr.below( 4 ) ) );
+            continue;
+        }
         if ( !isEuclidRole( role ) ) continue;
         static const int Choices[NumPercRoles][2] = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
                                                       { 3, 5 }, { 0, 0 }, { 3, 5 }, { 5, 7 }, { 2, 3 }, { 3, 5 } };
         // Each lane draws from its own stream, so that one lane can be rerolled or locked on its own.
         Rng lr;
         lr.seed( laneSeeds != nullptr ? laneSeeds[l] : mixSeed( seed ^ SaltLane, static_cast<uint64_t>( l ) ) );
-        const int pulses = Choices[static_cast<int>( role )][lr.below( 2 )];
+        const int fewest = Choices[static_cast<int>( role )][0], most = Choices[static_cast<int>( role )][1];
+        const int pulses = fewest + lr.below( most - fewest + 1 );
         int       lo = 1000, hi = -1000;
         int       syn[16] = {};
         for ( int rot = 0; rot < 16; ++rot )
@@ -229,14 +254,37 @@ PercPlan makePercPlan( const ParamStore &p, uint64_t seed, bool firstTrack, cons
             lo = std::min( lo, syn[rot] );
             hi = std::max( hi, syn[rot] );
         }
-        const double target = lo + ( hi - lo ) * std::clamp( 0.5 + ( 2.0 * lr.uniform() - 1.0 ) * 0.25 * pv, 0.0, 1.0 );
-        int          best = 0;
-        for ( int rot = 1; rot < 16; ++rot )
-            if ( std::fabs( syn[rot] - target ) < std::fabs( syn[best] - target ) ) best = rot;
+        // Any rotation of a middling syncopation (24.12.2026; the one nearest a target until then, and that was nearly
+        // always the same one: sixteen tracks had three congas).
+        const double reach = ( 0.1 + 0.35 * pv ) * ( hi - lo ), middle = 0.5 * ( lo + hi );
+        int          best = 0, fits = 0;
+        for ( int rot = 0; rot < 16; ++rot )
+        {
+            if ( std::fabs( syn[rot] - middle ) > reach && !( fits == 0 && rot == 15 ) ) continue;
+            if ( lr.below( ++fits ) == 0 ) best = rot;
+        }
         plan.m_pulses[l] = pulses;
         plan.m_rotation[l] = best;
+        const std::vector<bool> e = euclid( pulses, 16, best );
+        unsigned                loop = 0;
+        for ( int s = 0; s < 16; ++s )
+            if ( e[static_cast<size_t>( s )] && s % 4 != 0 ) loop |= 1u << s;   // never on the kick
+        // Half a bar said twice, in two tracks of five; and a turn in the last bar of four.
+        if ( lr.uniform() < 0.4f && ( loop & 0xFFu ) != 0 ) loop = ( loop & 0xFFu ) | ( ( loop & 0xFFu ) << 8 );
+        plan.m_loop[l] = static_cast<uint16_t>( loop );
+        if ( lr.uniform() < 0.9f * pv )
+        {
+            const int s = 9 + lr.below( 7 );
+            plan.m_turn[l] = static_cast<uint16_t>( 1u << ( s == 12 ? 13 : s ) );
+        }
     }
 
+    {
+        Rng cr;
+        cr.seed( mixSeed( seed ^ SaltLane, 0x434C4150ull ) );   // "CLAP"
+        static const uint16_t Pickups[4] = { 0x8000, 0x4000, 0xA000, 0x0800 };
+        if ( cr.uniform() < 0.8f * pv ) plan.m_clapPickup = Pickups[cr.below( 4 )];
+    }
     if ( !firstTrack )
     {
         for ( float &m : plan.m_macro )
@@ -348,6 +396,8 @@ void composePercBar( const ParamStore &p, const PercPlan &plan, uint64_t trackSe
         bool keep[16];
         for ( bool &k : keep ) k = phrase.uniform() < prob;
         const bool hatsDropped = fill == FillTypeE::HAT_DROP;
+        // The lane's loop, with its turn in the last bar of four.
+        const unsigned loop = plan.m_loop[l] ^ ( barInTrack % 4 == 3 ? plan.m_turn[l] : 0u );
 
         // 19.09.2026, round "arrangement": lanes the form asks for by name, whether or not they are among
         // the layers -- the intro's quiet sixteenth hat and its shaker, the off-beat hat that the intro,
@@ -391,29 +441,29 @@ void composePercBar( const ParamStore &p, const PercPlan &plan, uint64_t trackSe
                     if ( spec.m_hatsDense )
                         vel = pos == 2 ? 1.0f : 0.55f;
                     else if ( plan.m_hatMode == 1 )
-                        vel = ( pos == 1 || pos == 3 ) ? 0.55f : 0.0f;
+                        vel = ( ( loop >> s ) & 1u ) != 0 ? 0.55f : 0.0f;
                     else
-                        vel = pos == 2 ? 1.0f
-                                       : ( ( pos == 1 || pos == 3 ) && plan.m_hatMode == 0 && keep[s] ? 0.5f : 0.0f );
+                        vel = pos == 2 ? 1.0f : ( plan.m_hatMode == 0 && ( ( loop >> s ) & 1u ) != 0 ? 0.5f : 0.0f );
                     break;
                 case PercRoleE::OPEN_HAT:
                     vel = plan.m_hatMode == 1 ? ( pos == 2 ? 0.9f : 0.0f )
                                               : ( s == 14 && barInTrack % 2 == 1 ? 0.8f : 0.0f );
                     break;
-                case PercRoleE::SHAKER:
-                    vel = pos == 2 ? 0.8f
-                                   : ( ( pos == 1 || pos == 3 ) && ( plan.m_hatMode == 2 || keep[s] ) ? 0.45f : 0.0f );
-                    break;
+                case PercRoleE::SHAKER: vel = pos == 2 ? 0.8f : ( ( ( loop >> s ) & 1u ) != 0 ? 0.45f : 0.0f ); break;
                 case PercRoleE::RIDE: vel = pos == 0 ? 0.6f : ( pos == 2 ? 0.8f : 0.0f ); break;
-                case PercRoleE::CLAP: vel = plan.m_clapBackbeat && ( s == 4 || s == 12 ) ? 1.0f : 0.0f; break;
+                case PercRoleE::CLAP:
+                    vel = plan.m_clapBackbeat && ( s == 4 || s == 12 ) ? 1.0f : 0.0f;
+                    if ( vel == 0.0f && plan.m_clapBackbeat && barInTrack % 8 == 7 && fill == FillTypeE::NONE &&
+                         ( ( plan.m_clapPickup >> s ) & 1u ) != 0 )
+                        vel = 0.4f;
+                    break;
                 case PercRoleE::RIM:
                 case PercRoleE::TOM:
                 case PercRoleE::CONGA:
                 case PercRoleE::ZAP:
                 case PercRoleE::BLIP:
                 {
-                    const std::vector<bool> e = euclid( plan.m_pulses[l], 16, plan.m_rotation[l] );
-                    if ( e[static_cast<size_t>( s )] && pos != 0 ) vel = pos == 2 ? 0.9f : 0.65f;
+                    if ( ( ( loop >> s ) & 1u ) != 0 && pos != 0 ) vel = pos == 2 ? 0.9f : 0.65f;
                     break;
                 }
                 default: break;

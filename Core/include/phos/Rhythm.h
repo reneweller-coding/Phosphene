@@ -87,15 +87,20 @@ enum class FillTypeE : int
 /** @brief Percussion decisions that hold for a whole track. */
 struct PercPlan
 {
-    int   m_layerOrder[PercLanes] = {};   ///< lanes in the order they enter the groove
-    int   m_layers = 0;                   ///< how many of them take part at most
-    int   m_hatMode = 0;           ///< 0 closed offbeat, 1 open offbeat + closed sixteenths, 2 closed offbeat + shaker
-    bool  m_clapBackbeat = true;   ///< clap on 2 and 4
-    int   m_pulses[PercLanes] = {};            ///< Euclidean onsets per bar for the Euclidean roles
-    int   m_rotation[PercLanes] = {};          ///< and their rotation
-    float m_macro[3] = {};                     ///< sound recipe: brightness, tightness, grit (-1..1)
-    int   m_engineOverride[PercLanes] = {};    ///< -1 = the knob
-    int   m_modeSetOverride[PercLanes] = {};   ///< -1 = the knob
+    int  m_layerOrder[PercLanes] = {};   ///< lanes in the order they enter the groove
+    int  m_layers = 0;                   ///< how many of them take part at most
+    int  m_hatMode = 0;           ///< 0 closed offbeat, 1 open offbeat + closed sixteenths, 2 closed offbeat + shaker
+    bool m_clapBackbeat = true;   ///< clap on 2 and 4
+    int  m_pulses[PercLanes] = {};     ///< Euclidean onsets per bar for the Euclidean roles
+    int  m_rotation[PercLanes] = {};   ///< and their rotation
+    /// The lane's own loop (24.12.2026), bit 0 the bar's first step: a Euclidean lane's strokes, and of the closed hat and
+    /// the shaker the steps beside the off-beat.
+    uint16_t m_loop[PercLanes] = {};
+    uint16_t m_turn[PercLanes] = {};              ///< the steps of the loop that change in the last bar of every four
+    uint16_t m_clapPickup = 0;                    ///< soft claps in the last bar of every eight
+    float    m_macro[3] = {};                     ///< sound recipe: brightness, tightness, grit (-1..1)
+    int      m_engineOverride[PercLanes] = {};    ///< -1 = the knob
+    int      m_modeSetOverride[PercLanes] = {};   ///< -1 = the knob
     /**
      * @brief How many lanes at the head of layerOrder are hats (the closed hat, and the open hat or the
      *        shaker its hat mode leans on) -- 19.09.2026, round "arrangement".

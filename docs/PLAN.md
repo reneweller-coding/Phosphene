@@ -584,6 +584,33 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   Acid dem Lead und dem Pad. Die kurze b2 über der Drone bleibt, sie ist die Farbe des Stils. Zeit mit Reibung über 24 Seeds:
   Median 5,2 -> 4,2 %, schlimmster Seed 8,7 -> 6,2 %; davon rund 3,4 Punkte b2 von Lead und Acid über der Drone, meist
   kürzer als eine Sechzehntel.
+- **Acid als Schleife, Lead mit Oktavsprung (24.12.2026).** Gemessen an 92 Acid-Linien und 288 Leads aus Packs (nur
+  Statistik): Dort ist das Acid Grundton, Oktave und Quinte (59 % der Intervalle ab einer Quarte, 4 % Schritte und Terzen,
+  Umfang 14 Halbtöne), hier waren es 26 % und 45 % bei 11 Halbtönen; der Lead spannte 8 statt 14. Jetzt hat der Grundton
+  das größte Gewicht, seine Oktave auf den ungeraden Sechzehnteln steht gleichauf, Terz und Septime sind Ausnahmen
+  (`Core[]`, `jump[]` in `makeAcid`); 85 % der Zellen sind eintaktig, zwei von drei sagen ihren halben Takt zweimal (`echo`),
+  A' ändert nur die zweite Takthälfte. Dem Lead weicht das Acid nur noch aus, wo der einen Ton hält: Vor seinen Sechzehnteln
+  bog es jede zweite Takthälfte, und die Schleife war keine mehr. Der Lead spielt in zwei von drei Tracks ein Sechzehntel des
+  Takts eine Oktave höher (`m_leadJumpStep`), immer dasselbe, nie einen Anker, nie über B5 und nur in Takten ohne Gegenstimme, der die Oktave
+  darüber gehört. Danach: Acid 50 % Sprünge, 20 %
+  Schritte und Terzen, Umfang 14; Lead Umfang 11, Sprünge 33 % (vorher 8 und 27, Packs 14 und 43). Reibung 4,1 % (4,2). Feste Prüfung:
+  `melodycheck` (Tools/melodycheck.py).
+- **Der Bass hat eine eigene Figur (24.12.2026).** Der erste Track jedes Sets, also jeder Einzeltrack, rollte `.xxx`: Der
+  Regler Bass Pattern stand auf Rolling, und der erste Track nimmt die Regler, wie sie sind. 99 % der Töne waren der
+  Grundton. In 1239 Basslinien aus Packs (nur Statistik) haben sechzehn Linien zwölf Rhythmen, `.xxx` stellt 23 %, jede
+  fünfte Bewegung ist eine Oktave. Jetzt steht der Regler auf Auto (der erste Track zieht wie alle), jeder Track hat Lücken
+  an festen Stellen im Muster (`ownHoles`), eine wiederkehrende Wendung (`ownFigure`) und manchmal eine feste Oktave
+  (`octaveSlot`), alles nach Bass Variation. Eine Lücke verlängert nur den Weg vom Kick zum nächsten Ton, das Ausklingen
+  des Kicks bleibt also richtig bemessen. Danach: dreizehn Rhythmen auf sechzehn Stücke, `.xxx` in 20 % der Takte, Oktaven
+  8 % (vorher 2). Ein fest gewähltes Muster gilt wie bisher, mit den Lücken und der Wendung.
+- **Percussion als Schleife (24.12.2026).** Sechzehn Tracks hatten drei Congas: Aus den sechzehn Drehungen eines euklidischen
+  Rhythmus gewann die mit der gewünschten Synkopierung, und das war fast immer dieselbe. Die Sechzehntel von Hi-Hat und
+  Shaker wurden je Phrase neu gewürfelt, eine Schleife zum Wiedererkennen gab es nicht. In 50 Trance-Kits (MIDI, nur
+  Statistik) haben von sechzehn 14,6 eine eigene Hi-Hat. Jetzt hat jede Spur eine Schleife (`PercPlan::m_loop`): aus den
+  Drehungen mittlerer Synkopierung irgendeine, zwei von fünf sagen den halben Takt zweimal; Hi-Hat und Shaker als Zelle aus
+  einem Viertel-, halben oder ganzen Takt; eine Wendung im vierten Takt (`m_turn`), leise Claps im achten. Danach: elf
+  Hi-Hats, zwölf Shaker, acht Congas. Feste Prüfung für alle Stimmen: `varietycheck` (Tools/varietycheck.py) zählt, wie
+  viele verschiedene Rhythmen zwölf Seeds untereinander haben.
 
 ### 6.6 Rhythmus und Groove
 Euklid (Toussaint 2005) + Wahrscheinlichkeiten + Synkopenmaß (Longuet-Higgins und Lee 1984;

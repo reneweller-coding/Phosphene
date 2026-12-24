@@ -12,7 +12,7 @@
 namespace phos
 {
 
-constexpr int NumBassPatterns = 5;   ///< entries of BassPatternNames (Params.h)
+constexpr int NumBassPatterns = 5;   ///< entries of BassPatternNames (Params.h), without its last, Auto
 
 /** @brief Slots of a bass pattern within one beat, in beats after the kick. */
 struct BassPatternDef
@@ -37,7 +37,7 @@ inline constexpr BassPatternDef BassPatterns[NumBassPatterns] = {
  */
 inline double firstBassSlot( int pattern )
 {
-    const int p = pattern < 0 ? 0 : ( pattern >= NumBassPatterns ? NumBassPatterns - 1 : pattern );
+    const int p = pattern < 0 || pattern >= NumBassPatterns ? 0 : pattern;   // Auto: until the composer says which
     return BassPatterns[p].m_pos[0];
 }
 
@@ -49,7 +49,7 @@ inline double firstBassSlot( int pattern )
  */
 inline double shortestBassSlot( int pattern )
 {
-    const int             p = pattern < 0 ? 0 : ( pattern >= NumBassPatterns ? NumBassPatterns - 1 : pattern );
+    const int             p = pattern < 0 || pattern >= NumBassPatterns ? 0 : pattern;
     const BassPatternDef &d = BassPatterns[p];
     double                best = 1.0 - d.m_pos[d.m_count - 1];
     for ( int i = 0; i + 1 < d.m_count; ++i )

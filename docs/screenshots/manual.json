@@ -77,15 +77,16 @@
       "name": "Bass Pattern",
       "unit": "",
       "min": 0.0,
-      "max": 4.0,
-      "default": 0.0,
+      "max": 5.0,
+      "default": 5.0,
       "curve": "choice",
       "choices": [
         "Rolling",
         "Gallop",
         "Skip",
         "Offbeat",
-        "Triplet"
+        "Triplet",
+        "Auto"
       ]
     },
     {

@@ -490,6 +490,7 @@ struct MelodyPlan
     int m_leadWindowLo =
         LeadLowest;          ///< MIDI note of the lead window's bottom (one octave wide; the counter's an octave above)
     int m_counterMode = 1;   ///< CounterMode of the track (Form.h)
+    int m_leadJumpStep = -1;   ///< the sixteenth of the bar whose lead note plays an octave up (24.12.2026; -1: none)
     /** @} */
     bool m_arpPolymeter = false;   ///< the arp runs a 3/16 cell against the 4/4 bar
     int  m_arpPulses = 0;          ///< Euclidean arps: onsets per bar (E(pulses, 16))
@@ -675,6 +676,18 @@ std::vector<int> foundationVoicing( const std::vector<int> &voicing );
  * @return the high stream's MIDI notes, ascending, all in [ArpLowest, ArpHighest]
  */
 std::vector<int> arpHighTones( int scale, int degree, int key, int tones, int &anchor );
+
+/**
+ * @brief The low stream's second tone (24.12.2026): the chord's second, fourth or third by the arp's material, straight
+ *        above the anchor and under the high stream; the third where the second is a colour tone.
+ * @param[in] scale   index into ScaleSteps
+ * @param[in] degree  the chord's scale degree
+ * @param[in] key     pitch class of the track's key
+ * @param[in] tones   0 sus2, 1 sus4, 2 add9, as arpHighTones
+ * @param[in] anchor  the anchor arpHighTones gave
+ * @return the MIDI note, or the anchor itself where the chord has none that fits
+ */
+int arpLowTone( int scale, int degree, int key, int tones, int anchor );
 
 /**
  * @brief The stab's chord over a chord of the track, in root position (19.09.2026): the arp's anchor
