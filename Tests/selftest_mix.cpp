@@ -2164,7 +2164,9 @@ void testMixBalance()
                                "mix.acid_mute=On mix.lead_mute=On mix.arp_mute=On mix.pad_mute=On mix.sfx_mute=On "
                                "mix.texture_mute=On mix.vocal_mute=On "
                                // 19.09.2026: the three new voices
-                               "mix.counter_mute=On mix.stab_mute=On mix.drone_mute=On" );
+                               "mix.counter_mute=On mix.stab_mute=On mix.drone_mute=On "
+                               // 25.12.2026: and the field recordings, which this seed plays since the forms moved
+                               "mix.field_mute=On" );
         Composer       c( 3 );
         const TempoMap tm = c.tempoMap( e->params(), 8 );
         e->setTempoMap( tm );
@@ -2182,7 +2184,7 @@ void testMixBalance()
                                                    std::fabs( static_cast<double>( R[i] ) ) ) );
         }
         check( worst == 0.0,
-               "with all thirteen parts muted the engine writes exact zeros, so a solo render really is one part alone",
+               "with all fourteen parts muted the engine writes exact zeros, so a solo render really is one part alone",
                fmt( "largest sample %.3g over %llu samples", worst, static_cast<unsigned long long>( total ) ) );
     }
 

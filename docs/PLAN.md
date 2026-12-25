@@ -621,6 +621,17 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   reitet als Versatz auf dem Level-Regler (`presetTrim`), und der endet bei +6 dB: 97 Leads (die 64 der Gruppe 17 alle) und
   sechs Arps blieben bis 12 dB zu leise, 19 davon schon in 1.6.0. Der Bereich des Reglers gehört der Hand; der Versatz geht
   jetzt oben darüber hinaus. Selbsttest in `testPresetBank` (17 dB hinauf sind 17 dB).
+- **Der Pegelabgleich hört wieder, was gespielt wird (25.12.2026, `Composer::probeLoudness`, `drawOwnBass`).** Kick, Bass
+  und Percussion eines Tracks werden vorab an ein paar Takten gemessen und auf den ersten Track gebracht. Diese Takte kannten
+  die Lücken und Oktaven des Basses (24.12.), die Akzente des Stils und den Shaker im Drop nicht: `testVariety` meldete 1,91
+  LU Abstand zwischen vier Tracks statt höchstens 0,8. Die Sonde spielt jetzt Takt fünf bis acht des ersten Drops mit dem
+  eigenen Bass des Tracks: 0,39 LU; über drei Seeds zu drei Tracks höchstens 0,35 im Groove und 0,51 im Drop. Ein Teil war
+  der Test: mit stummen Melodiestimmen hob die Balance im Master den ersten Groove um 2,7 dB (im vollen Set 0,6 bis 0,8 dB,
+  vier Takte lang); er schaltet sie jetzt ab wie die übrigen Automatiken. Die Noten sind dieselben.
+- **Offen: die Höhen (25.12.2026).** `testMixBalance` liest über 6 kHz −13,9 dB gegen das Kickband, 1.6.1 las −12,8; die
+  Vorbilder haben −14,0 bis −11,2 (Median −12,6), die Prüfung erlaubt 1 dB um den Median und schlägt an. Es ist kein leiser
+  Hi-Hat-Bus: Über 2,5 kHz fehlt ebenso viel, und `mix.perc_level` +1 dB ändert 0,1 dB, weil Pegelabgleich und Balance
+  nachregeln. Der Stand stammt aus den neuen Klängen und Schleifen vom 24. und 25.12. Ob man es hört, entscheidet das Ohr.
 - **Percussion als Schleife (24.12.2026).** Sechzehn Tracks hatten drei Congas: Aus den sechzehn Drehungen eines euklidischen
   Rhythmus gewann die mit der gewünschten Synkopierung, und das war fast immer dieselbe. Die Sechzehntel von Hi-Hat und
   Shaker wurden je Phrase neu gewürfelt, eine Schleife zum Wiedererkennen gab es nicht. In 50 Trance-Kits (MIDI, nur

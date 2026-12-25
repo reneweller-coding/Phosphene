@@ -121,8 +121,8 @@ struct RestoreProbeSettings
     }
 };
 
-/** @brief How many probes one plan of the first track renders: foundation, seven parts, lines, rest, mix twice. */
-constexpr uint64_t ProbesFirstTrack = 1 + MelodyParts + 2 + 2;
+/** @brief The probes of one plan of the first track: foundation and seven parts, twice, lines, rest, mix twice. */
+constexpr uint64_t ProbesFirstTrack = 2 * ( 1 + MelodyParts ) + 2 + 2;
 
 }   // namespace
 
@@ -219,7 +219,8 @@ void testProbeSchedule()
  * @brief The probe cache: a hit returns exactly what the render returns, and nothing stale is ever served.
  *
  * Expected counts are derived from the plan's structure, not read off the implementation: the first track
- * renders 1 foundation + 7 parts + 2 presence + 2 mix = 12 probes, all with different inputs.
+ * renders 1 foundation + 7 parts + 2 presence + 2 mix = 12 probes, all with different inputs, and since it plays presets
+ * (26.09.2026) the foundation and the parts once more with the recipes' sounds, its reference: 20.
  */
 void testProbeCache()
 {
@@ -242,7 +243,7 @@ void testProbeCache()
     probe::CacheStats            s = probe::cacheStats();
     check( s.m_hits == 0 && s.m_misses == ProbesFirstTrack && s.m_stores == ProbesFirstTrack,
            "cold: every probe of the first track misses and is stored",
-           fmt( "%llu hits, %llu misses, %llu stores (12 probes)", static_cast<unsigned long long>( s.m_hits ),
+           fmt( "%llu hits, %llu misses, %llu stores (20 probes)", static_cast<unsigned long long>( s.m_hits ),
                 static_cast<unsigned long long>( s.m_misses ), static_cast<unsigned long long>( s.m_stores ) ) );
     checkSame( cold, reference, "cold: the plan equals the uncached plan" );
     size_t files = 0, strays = 0;
@@ -253,7 +254,7 @@ void testProbeCache()
         else
             ++strays;
     }
-    check( files == ProbesFirstTrack && strays == 0, "twelve entries of 56 bytes, no temporary file left behind",
+    check( files == ProbesFirstTrack && strays == 0, "twenty entries of 56 bytes, no temporary file left behind",
            fmt( "%d entries, %d other files", static_cast<int>( files ), static_cast<int>( strays ) ) );
 
     probe::resetCacheStats();

@@ -1675,6 +1675,8 @@ void testWaveTable()
  * with the section's own energy gain taken out -- the decomposition of 16.09.2026 that showed most of
  * what the bound used to see was the form, not the probe. Runs only when named.
  * PHOS_PROBE_LEVELS sweeps mix.perc_level on one seed instead, to see how the spread moves with the kit.
+ * PHOS_PROBE_SEED takes one seed and three tracks, PHOS_PROBE_KNOBS adds settings (one stem alone: the others' levels
+ * down), so that the error can be put down to the kick, the bass or the kit.
  */
 void testProbeAudit()
 {
@@ -1682,17 +1684,18 @@ void testProbeAudit()
     const bool     levelSweep = std::getenv( "PHOS_PROBE_LEVELS" ) != nullptr;
     const uint64_t seedsWide[] = { 31, 7, 2026 };
     const char    *levelsOne[] = { "1", "2", "3" };
-    const int      cases = 3;
+    const char    *oneSeed = std::getenv( "PHOS_PROBE_SEED" ), *more = std::getenv( "PHOS_PROBE_KNOBS" );
+    const int      cases = oneSeed ? 1 : 3;
     for ( int c = 0; c < cases; ++c )
     {
-        const uint64_t    seed = levelSweep ? 31 : seedsWide[c];
+        const uint64_t    seed = oneSeed ? std::strtoull( oneSeed, nullptr, 10 ) : ( levelSweep ? 31 : seedsWide[c] );
         const char       *lv = levelSweep ? levelsOne[c] : "3";
-        const int         tracksN = levelSweep ? 4 : 6;
+        const int         tracksN = oneSeed ? 3 : ( levelSweep ? 4 : 6 );
         const std::string knobs = fmt(
-            "compose.track_bars=128 compose.sound_variation=1 compose.track_variation=1 master.auto_gain=Off master.auto_tone=Off master.limiter=Off master.clipper=Off master.clip=Off master.comp_ratio=1 "
+            "compose.track_bars=128 compose.sound_variation=1 compose.track_variation=1 master.auto_gain=Off master.auto_tone=Off master.balance=0 master.limiter=Off master.clipper=Off master.clip=Off master.comp_ratio=1 "
             "compose.acid_amount=0 compose.lead_amount=0 compose.arp_amount=0 compose.pad_amount=0 compose.sfx_amount=0 "
-            "mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.perc_level=%s ",
-            lv );
+            "mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.perc_level=%s %s ",
+            lv, more ? more : "" );
         // The probes, with the level match on.
         auto pe = std::make_unique<Engine>();
         pe->prepare( 48000.0, 512 );
@@ -1700,80 +1703,57 @@ void testProbeAudit()
         Composer            pc( seed );
         std::vector<double> probe( static_cast<size_t>( tracksN ) );
         for ( int t = 0; t < tracksN; ++t ) probe[static_cast<size_t>( t )] = pc.track( pe->params(), t ).m_loudness;
-        // The real tracks, measured in their first core, with the match off.
+        // The real tracks, with the match off: the first groove's bars 3 to 26 and the first drop's, each without the
+        // gain the form gives the section (its energy, sectionTrimDb of Form.h).
         auto e = std::make_unique<Engine>();
         e->prepare( 48000.0, 512 );
         e->params().parseText( ( knobs + "compose.level_match=Off" ).c_str() );
         Composer       ce( seed );
         const TempoMap tm = ce.tempoMap( e->params(), tracksN * 128 );
         e->setTempoMap( tm );
-        Conductor           cond( *e, ce );
-        std::vector<float>  L( 512 ), R( 512 );
-        std::vector<double> real( static_cast<size_t>( tracksN ) );
-        for ( int t = 0; t < tracksN; ++t )
+        Conductor          cond( *e, ce );
+        std::vector<float> L( 512 ), R( 512 );
+        const auto         playTo = [&]( double beat, LoudnessMeter *m )
         {
-            const TrackPlan tp = ce.track( e->params(), t );
-            int             coreBar = 0, coreBars = 16;
-            for ( int i = 0; i < tp.m_form.m_count; ++i )
-                if ( tp.m_form.m_section[i].m_type == SectionTypeE::GROOVE ||
-                     tp.m_form.m_section[i].m_type == SectionTypeE::DROP )
-                {
-                    coreBar = tp.m_form.m_section[i].m_startBar;
-                    coreBars = tp.m_form.m_section[i].m_bars;
-                    break;
-                }
-            const int      window = std::min( 24, coreBars - 4 );
-            const uint64_t a = static_cast<uint64_t>( tm.secondsAt( ( tp.m_firstBar + coreBar + 2 ) * 4.0 ) * 48000.0 );
-            const uint64_t b =
-                static_cast<uint64_t>( tm.secondsAt( ( tp.m_firstBar + coreBar + 2 + window ) * 4.0 ) * 48000.0 );
-            LoudnessMeter m;
-            m.prepare( 48000.0 );
-            while ( e->samplePosition() < b )
+            const uint64_t to = static_cast<uint64_t>( tm.secondsAt( beat ) * 48000.0 );
+            while ( e->samplePosition() < to )
             {
                 cond.pump( e->params(), 32.0 );
-                const int n = static_cast<int>( std::min<uint64_t>( 512, b - e->samplePosition() ) );
+                const int n = static_cast<int>( std::min<uint64_t>( 512, to - e->samplePosition() ) );
                 e->process( L.data(), R.data(), n );
-                if ( e->samplePosition() > a ) m.process( L.data(), R.data(), n );
+                if ( m != nullptr ) m->process( L.data(), R.data(), n );
             }
-            real[static_cast<size_t>( t )] = m.read().m_integrated;
-            const uint64_t next = static_cast<uint64_t>(
-                tm.secondsAt( static_cast<double>( tp.m_firstBar + tp.m_bars ) * 4.0 ) * 48000.0 );
-            while ( e->samplePosition() < next )
-            {
-                cond.pump( e->params(), 32.0 );
-                e->process( L.data(), R.data(),
-                            static_cast<int>( std::min<uint64_t>( 512, next - e->samplePosition() ) ) );
-            }
-        }
-        double      lo = 1e9, hi = -1e9, nlo = 1e9, nhi = -1e9;
-        std::string line;
+        };
+        const SectionTypeE kinds[2] = { SectionTypeE::GROOVE, SectionTypeE::DROP };
+        double             lo[2] = { 1e9, 1e9 }, hi[2] = { -1e9, -1e9 };
+        std::string        line;
         for ( int t = 0; t < tracksN; ++t )
         {
-            const double err = probe[static_cast<size_t>( t )] - real[static_cast<size_t>( t )];
-            lo = std::min( lo, err );
-            hi = std::max( hi, err );
-            // The loudness side of the energy arc: the real render adds energyGainDb(core energy) to the
-            // track gain, the foundation probe does not. Taking it back out shows what is left.
             const TrackPlan tp = ce.track( e->params(), t );
-            float           energy = 0.5f;
-            int             coreType = 0;
-            for ( int i = 0; i < tp.m_form.m_count; ++i )
-                if ( tp.m_form.m_section[i].m_type == SectionTypeE::GROOVE ||
-                     tp.m_form.m_section[i].m_type == SectionTypeE::DROP )
+            line += fmt( "  t%d %7.2f", t, probe[static_cast<size_t>( t )] );
+            for ( int k = 0; k < 2; ++k )
+                for ( int i = 0; i < tp.m_form.m_count; ++i )
                 {
-                    energy = 0.5f * ( tp.m_form.m_section[i].m_energy + tp.m_form.m_section[i].m_energyTo );
-                    coreType = static_cast<int>( tp.m_form.m_section[i].m_type );
+                    const Section &sec = tp.m_form.m_section[i];
+                    if ( sec.m_type != kinds[k] || sec.m_bars < 8 ) continue;
+                    const double from = tp.m_firstBar + sec.m_startBar + 2, bars = std::min( 24, sec.m_bars - 4 );
+                    playTo( from * 4.0, nullptr );
+                    LoudnessMeter m;
+                    m.prepare( 48000.0 );
+                    playTo( ( from + bars ) * 4.0, &m );
+                    const double energy = 0.5 * static_cast<double>( sec.m_energy + sec.m_energyTo );
+                    const double gain = std::clamp( ( energy - 0.7 ) * 5.0, -2.0, 2.0 ) +
+                                        static_cast<double>( sectionTrimDb( tp.m_form, i, 0.5 ) );
+                    const double err = probe[static_cast<size_t>( t )] - ( m.read().m_integrated - gain );
+                    lo[k] = std::min( lo[k], err );
+                    hi[k] = std::max( hi[k], err );
+                    line += fmt( "  %s %+5.2f (gain %+.2f)", k == 0 ? "groove" : "drop", err, gain );
                     break;
                 }
-            const double arc = std::clamp( ( static_cast<double>( energy ) - 0.7 ) * 5.0, -2.0, 2.0 );
-            nlo = std::min( nlo, err + arc );
-            nhi = std::max( nhi, err + arc );
-            line += fmt( "  t%d %7.2f/%7.2f e%+6.2f ty%d en%.2f arc%+5.2f", t, probe[static_cast<size_t>( t )],
-                         real[static_cast<size_t>( t )], err, coreType, static_cast<double>( energy ), arc );
+            playTo( ( tp.m_firstBar + tp.m_bars ) * 4.0, nullptr );
         }
-        std::printf( "      spread without the energy arc: %.3f LU\n", nhi - nlo );
-        std::printf( "  seed %4llu perc_level %s dB:%s   spread %.3f LU\n", static_cast<unsigned long long>( seed ), lv,
-                     line.c_str(), hi - lo );
+        std::printf( "  seed %4llu perc_level %s dB:%s   spread groove %.2f drop %.2f LU\n",
+                     static_cast<unsigned long long>( seed ), lv, line.c_str(), hi[0] - lo[0], hi[1] - lo[1] );
     }
 }
 

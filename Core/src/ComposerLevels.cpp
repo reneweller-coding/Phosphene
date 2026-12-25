@@ -577,12 +577,13 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
                mp == MelodyPartE::STAB;
     };
     constexpr double sr = 48000.0;
-    // Two bars for the foundation and the parts. For the whole mix eight bars spread evenly over the track,
+    // Four bars for the foundation, a phrase of the first drop as it is played (25.12.2026), and two for the parts. For
+    // the whole mix eight bars spread evenly over the track,
     // as its blocks really play -- intro and outro included, since the gated integrated loudness counts
     // them: the densest block alone over-read a track by 0.8 LU, four bars from its middle by 0.6 LU.
     // The audibility probe: 8 contiguous bars of drop 1 and 16 of drop 2 (sourceBar) -- lead and counter trade
     // phrases there, and the presence probe's one bar per group heard whichever of them its bar fell on.
-    const int bars = part == -2 ? 16 : ( part == ProbeAudible ? 24 : ( presence ? 8 : 2 ) );
+    const int bars = part == -2 ? 16 : ( part == ProbeAudible ? 24 : ( presence ? 8 : ( part == -1 ? 4 : 2 ) ) );
     // The probe's inputs are collected first -- the parameter values, the controls, the notes -- and the
     // engine is built only when they have to be rendered (20.09.2026, round "speed"): with the probe cache
     // on (Probe.h) the same inputs may already have been rendered, by this process or another. The engine
@@ -644,6 +645,9 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
                                     plan.m_bassLine.on( bassStyle( static_cast<StyleIdE>( plan.m_style ) ),
                                                         p.get( p.base( ModuleE::COMPOSE ) +
                                                                compose::BASS_VARIATION ) );   // the line most bars play
+    const StyleProfile    &style = styleProfile( static_cast<StyleIdE>( plan.m_style ) );
+    const OwnBass          own = drawOwnBass( trackSeed( plan.m_index ), pat.m_count,
+                                              p.get( p.base( ModuleE::COMPOSE ) + compose::BASS_VARIATION ) );
     std::vector<NoteEvent> notes;
     for ( int beat = 0; beat < bars * BeatsPerBar; ++beat )
     {
@@ -654,10 +658,16 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
         notes.push_back( k );
         for ( int s = 0; s < pat.m_count; ++s )
         {
+            // The holes and the style's accents count (25.12.2026): with the family's figure alone the probe read kick and
+            // bass 0.3 to 1.8 LU over the track, by other amounts in every track.
+            const int inBar = beat % BeatsPerBar;
+            if ( !plan.m_bassRhythm && ( ( own.m_holes >> ( inBar * 3 + s ) ) & 1u ) != 0 ) continue;
+            if ( !plan.m_bassRhythm && own.m_rest && pat.m_count == 3 && s == 0 && beat % 16 == 15 ) continue;
+            const int    slot = std::min( s, BassSlots - 1 );
             const double next = s + 1 < pat.m_count ? pat.m_pos[s + 1] : 1.0;
             NoteEvent    n;
             n.m_beat = beat + pat.m_pos[s];
-            n.m_length = static_cast<float>( ( next - pat.m_pos[s] ) * plan.m_gate );
+            n.m_length = static_cast<float>( ( next - pat.m_pos[s] ) * plan.m_gate * style.m_slotGate[slot] );
             n.m_part = PartE::BASS;
             // The probe plays the track's own bass line, because a learned phrase is not the root
             // over and over: a bar of octaves is measurably quieter through the same ladder than a
@@ -670,17 +680,21 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
                                         s]
                 : lineOn ? plan.m_bassLine.semitones( beat / BeatsPerBar, beat % BeatsPerBar,
                                                       BassSlots - pat.m_count + s, false )
-                         : 0;   // beat runs over the whole probe, so beat/4 is its bar
+                : !plan.m_bassRhythm && inBar % 2 == 1 && s == own.m_octaveSlot
+                    ? 12
+                    : 0;   // beat runs over the whole probe, so beat/4 is its bar
             n.m_pitch = static_cast<uint8_t>( std::clamp( root + rel, 0, 127 ) );
-            n.m_velocity = 110;
+            n.m_velocity = static_cast<uint8_t>(
+                std::clamp( static_cast<int>( std::lround( 110.0f * style.m_slotVel[slot] ) ), 1, 127 ) );
             notes.push_back( n );
         }
     }
-    // Which bar of the track each probe bar is: 49 and 50 (the percussion's layers are in) for the foundation
-    // and the parts, the middle bar of the block at each fifth of the track for the whole mix.
+    // Which bar of the track each probe bar is: the first drop's fifth to eighth for the foundation (below), 49 and 50
+    // for the parts, the middle bar of the block at each fifth of the track for the whole mix.
     // Four contiguous windows of four bars, spread evenly over the track. Contiguous, because a pad
     // holds its chord over several bars and a reverb tail runs on: single bars cut from the middle of a
     // breakdown read far quieter than the same bar does in the track.
+    int  coreAt = -1;   // the foundation's first bar in the track, set below
     auto sourceBar = [&]( int b )
     {
         if ( part == ProbeAudible )
@@ -713,7 +727,7 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
             const Section &s = plan.m_form.m_section[std::max( 0, b < 4 ? d1 : d2 )];
             return s.m_startBar + std::min( s.m_bars - 1, 8 * ( b % 4 ) + 4 );
         }
-        if ( part != -2 ) return 49 + b;
+        if ( part != -2 ) return ( part == -1 && coreAt >= 0 ? coreAt : 49 ) + b;
         // The first window starts on bar 0 and the last ends on the last bar, so that the intro and
         // the outro count: they are a tenth of the track and quieter than everything else, and a probe
         // that skipped them aimed about 1 LU too high.
@@ -724,7 +738,7 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
     // track has for a single part or the foundation (those measure a sound, not an arrangement).
     auto probeBar = [&]( int source )
     {
-        if ( !mixLike )
+        if ( !mixLike && !( part == -1 && coreAt >= 0 ) )
         {
             BarPlan bp = allPartsBar( plan.m_melody );
             bp.m_percLayers = plan.m_perc.m_layers;
@@ -751,25 +765,23 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
     // track 1's (rendered, master dynamics off: -11.8 against -11.5 LUFS unmatched, -9.8 matched). The
     // gain acts on kick, bass and percussion only, so the drop stood 1.7 dB hot and the level match of
     // its melodic parts, which takes the track gain back out, could not see it.
-    int coreLayers = plan.m_perc.m_layers;
-    int coreAt = -1;
-    for ( int pass = 0; pass < 2 && coreAt < 0; ++pass )
-        for ( int i = 0; i < plan.m_form.m_count && coreAt < 0; ++i )
-        {
-            const SectionTypeE st = plan.m_form.m_section[i].m_type;
-            if ( st == SectionTypeE::DROP || ( pass == 1 && st == SectionTypeE::GROOVE ) ) coreAt = i;
-        }
-    if ( coreAt >= 0 )
-    {
-        const Section &core = plan.m_form.m_section[coreAt];
-        coreLayers = planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed,
-                              core.m_startBar + std::min( 4, core.m_bars - 1 ) )
-                         .m_percLayers;
-    }
+    //
+    // 25.12.2026: and the drop's bars as the form plans them, not a bar of layers. The shaker plays in every drop, layer
+    // or not, and the loops of 24.12.2026 differ from track to track: the kit stood up to 1.8 LU over what the probe
+    // had heard. Bars 5 to 8 of the drop, without their fill and their crash.
+    if ( part == -1 )
+        for ( int pass = 0; pass < 2 && coreAt < 0; ++pass )
+            for ( int i = 0; i < plan.m_form.m_count && coreAt < 0; ++i )
+            {
+                const Section &sec = plan.m_form.m_section[i];
+                if ( sec.m_bars >= 8 &&
+                     ( sec.m_type == SectionTypeE::DROP || ( pass == 1 && sec.m_type == SectionTypeE::GROOVE ) ) )
+                    coreAt = sec.m_startBar + 4;
+            }
     for ( int b = 0; b < bars; ++b )
     {
         BarPlan bp = probeBar( sourceBar( b ) );
-        if ( part == -1 ) bp.m_percLayers = std::min( bp.m_percLayers, coreLayers );
+        if ( part == -1 ) bp.m_cutBeats = 0.0f;
         // The whole-mix probe has to hear the loudness side of the energy arc as well, or Auto Gain
         // would aim at a track that is louder than the one the form really plays (measured: 1.3 LU).
         if ( part == -2 )

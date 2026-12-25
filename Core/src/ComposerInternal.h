@@ -238,4 +238,23 @@ int fieldPresetOfTrack( const ParamStore &p, const TrackPlan &plan );
  */
 int fieldNoteSemis( const ParamStore &p, const TrackPlan &plan );
 
+/** @brief The habits of a track's bass beside its pattern and its line: the same turn, the same holes in every bar. */
+struct OwnBass
+{
+    bool     m_figureOn = false;   ///< whether the track has a turn of its own
+    int      m_figure = 0;         ///< which one (FigureDegrees in Composer.cpp)
+    int      m_every = 1;          ///< it closes every bar, every second or every fourth
+    int      m_octaveSlot = -1;    ///< the slot that jumps an octave on every second beat, -1 for none
+    bool     m_rest = false;       ///< the first note of a phrase's last beat is left out
+    unsigned m_holes = 0;          ///< the slots left out, bit beat * 3 + slot
+};
+/**
+ * @brief Draws the habits of a track's bass, for the bars it plays and for the probe that measures it.
+ * @param[in] trackSeed  the track's seed
+ * @param[in] slots      notes a beat of the pattern family
+ * @param[in] bassVar    compose.bass_variation, 0..1
+ * @return the habits
+ */
+OwnBass drawOwnBass( uint64_t trackSeed, int slots, float bassVar );
+
 }   // namespace phos

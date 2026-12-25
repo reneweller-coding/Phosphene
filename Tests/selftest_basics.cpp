@@ -1460,6 +1460,10 @@ void testVarietyLevelMatch()
     // kit -- 0.15 / 0.20 / 0.26 LU at mix.perc_level +1 / +2 / +3 dB -- at 0.056 LU per dB. The bound
     // is 0.8 LU: three times what this check reads at the default kit level, and above the 0.62 LU
     // worst case over the three seeds.
+    //
+    // 25.12.2026: it read 1.91. The probe did not know the bass's own holes, the style's accents and the drop's shaker
+    // (Composer::probeLoudness), and the master's Balance had come in after this check was written: with the melodic
+    // parts mute it lifted the first groove by 2.7 dB, which it does by 0.8 for four bars where the parts play.
     {
         auto trackLoudness = [&]( bool match, double &spread )
         {
@@ -1467,7 +1471,7 @@ void testVarietyLevelMatch()
             e->prepare( 48000.0, 512 );
             e->params().parseText(
                 fmt(
-                    "compose.track_bars=128 compose.sound_variation=1 compose.track_variation=1 master.auto_gain=Off master.auto_tone=Off master.limiter=Off master.clipper=Off master.clip=Off master.comp_ratio=1 "
+                    "compose.track_bars=128 compose.sound_variation=1 compose.track_variation=1 master.auto_gain=Off master.auto_tone=Off master.balance=0 master.limiter=Off master.clipper=Off master.clip=Off master.comp_ratio=1 "
                     "compose.acid_amount=0 compose.lead_amount=0 compose.arp_amount=0 compose.pad_amount=0 compose.sfx_amount=0 "
                     "mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 compose.level_match=%s",
                     match ? "On" : "Off" )

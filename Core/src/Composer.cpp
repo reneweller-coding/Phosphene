@@ -1603,6 +1603,41 @@ static bool followsHere( const TrackPlan &plan, int inTrack )
     return ( bp.m_parts & partBit( MelodyPartE::PAD ) ) != 0 && plan.m_melody.m_present[mpIndex( MelodyPartE::PAD )];
 }
 
+/* Documented at its declaration (ComposerInternal.h). */
+OwnBass drawOwnBass( uint64_t trackSeed, int slots, float bassVar )
+{
+    OwnBass o;
+    // The track's own figure (24.12.2026): the same turn at the same place, every bar, every second or every fourth,
+    // where until now a phrase in three drew one of seven and none came back. 99 % of the notes stood on the root;
+    // in 1239 bass lines of the style's packs it is 70 %, and every fifth move is an octave.
+    Rng own;
+    own.seed( mixSeed( trackSeed ^ SaltPhrase, 0x4F574Eull ) );   // "OWN"
+    static const double OwnFigure[7] = { 0.34, 0.16, 0.1, 0.0, 0.12, 0.14, 0.14 }, OwnEvery[3] = { 0.25, 0.4, 0.35 },
+                        OwnSlot[3] = { 0.0, 0.4, 0.6 };
+    o.m_figureOn = own.uniform() < 1.6f * bassVar;
+    o.m_figure = pick( own, OwnFigure, 7 );
+    o.m_every = 1 << pick( own, OwnEvery, 3 );
+    // ... and in some tracks an octave on one slot of every second beat, or the last beat's first note left out.
+    o.m_octaveSlot = own.uniform() < 0.5f * bassVar ? pick( own, OwnSlot, 3 ) : -1;
+    o.m_rest = own.uniform() < 0.7f * bassVar;
+    // ... and the track's own holes in the family's figure, the same in every bar: one slot of every second beat, of the
+    // last or of the second, now and then a second one. Four figures were all the basses there were; sixteen lines of
+    // the packs have twelve. A hole only ever lengthens the way from the kick to the next note, so the kick's tail
+    // stays as it was measured for the family.
+    const bool ownHole = own.uniform() < 1.9f * bassVar;
+    for ( int hole = 0; hole < 2; ++hole )
+    {
+        static const double HoleBeats[4] = { 0.4, 0.25, 0.2, 0.15 };   // beats 2 and 4, 4, 2, 3
+        static const int    HoleMask[4] = { 0b1010, 0b1000, 0b0010, 0b0100 };
+        const int           beats = HoleMask[pick( own, HoleBeats, 4 )];
+        const int           slot = own.below( std::max( slots, 1 ) );
+        const bool          on = ownHole && slots > 1 && ( hole == 0 || ( slots == 3 && own.uniform() < 0.35f ) );
+        for ( int b = 0; on && b < BeatsPerBar; ++b )
+            if ( ( beats >> b ) & 1 ) o.m_holes |= 1u << ( b * 3 + slot );
+    }
+    return o;
+}
+
 /**
  * @brief The bar the bass line starts in (BassLine.h): sixteen bars into the first groove, or with the first drop.
  * @param[in] form  the track's form
@@ -1961,36 +1996,10 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                                                  { -1, 0, 0 }, { 0, 0, 0 }, { 0, 1, 0 } };
         const int        figure2 = phrase.below( 7 ), figure4 = phrase.below( 7 );
         const int        barInPhrase = inTrack % 4;
-        // The track's own figure (24.12.2026): the same turn at the same place, every bar, every second or every fourth,
-        // where until now a phrase in three drew one of seven and none came back. 99 % of the notes stood on the root;
-        // in 1239 bass lines of the style's packs it is 70 %, and every fifth move is an octave.
-        Rng own;
-        own.seed( mixSeed( trackSeed( ti ) ^ SaltPhrase, 0x4F574Eull ) );   // "OWN"
-        static const double OwnFigure[7] = { 0.34, 0.16, 0.1, 0.0, 0.12, 0.14, 0.14 },
-                            OwnEvery[3] = { 0.25, 0.4, 0.35 }, OwnSlot[3] = { 0.0, 0.4, 0.6 };
-        const bool          ownOn = own.uniform() < 1.6f * bassVar;
-        const int           ownFigure = pick( own, OwnFigure, 7 );
-        const int           ownEvery = 1 << pick( own, OwnEvery, 3 );
-        // ... and in some tracks an octave on one slot of every second beat, or the last beat's first note left out.
-        const int  octaveSlot = own.uniform() < 0.5f * bassVar ? pick( own, OwnSlot, 3 ) : -1;
-        const bool ownRest = own.uniform() < 0.7f * bassVar;
-        // ... and the track's own holes in the family's figure, the same in every bar: one slot of every second beat, of the
-        // last or of the second, now and then a second one. Four figures were all the basses there were; sixteen lines of
-        // the packs have twelve. A hole only ever lengthens the way from the kick to the next note, so the kick's tail
-        // stays as it was measured for the family.
-        unsigned   ownHoles = 0;
-        const int  slots = BassPatterns[secondary ? plan.m_secondaryPattern : plan.m_primaryPattern].m_count;
-        const bool ownHole = own.uniform() < 1.9f * bassVar;
-        for ( int hole = 0; hole < 2; ++hole )
-        {
-            static const double HoleBeats[4] = { 0.4, 0.25, 0.2, 0.15 };   // beats 2 and 4, 4, 2, 3
-            static const int    HoleMask[4] = { 0b1010, 0b1000, 0b0010, 0b0100 };
-            const int           beats = HoleMask[pick( own, HoleBeats, 4 )];
-            const int           slot = own.below( std::max( slots, 1 ) );
-            const bool          on = ownHole && slots > 1 && ( hole == 0 || ( slots == 3 && own.uniform() < 0.35f ) );
-            for ( int b = 0; on && b < BeatsPerBar; ++b )
-                if ( ( beats >> b ) & 1 ) ownHoles |= 1u << ( b * 3 + slot );
-        }
+        // The track's own turn, octave, rest and holes (drawOwnBass), the same in every bar.
+        const OwnBass own =
+            drawOwnBass( trackSeed( ti ),
+                         BassPatterns[secondary ? plan.m_secondaryPattern : plan.m_primaryPattern].m_count, bassVar );
         // The two-bar line (BassLine.h, 25.12.2026) from the groove's second half to the outro: the root alone first, so
         // that its coming in is an event, and alone again where the next track takes over. A turn then only closes every
         // eighth bar, always the same one.
@@ -2068,12 +2077,13 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             int phraseFigure = -1;
             if ( lineHere )
             {
-                if ( beat == 3 && ownOn && inTrack % 8 == 7 ) phraseFigure = ownFigure;
+                if ( beat == 3 && own.m_figureOn && inTrack % 8 == 7 ) phraseFigure = own.m_figure;
             }
             else
             {
-                if ( beat == 3 && ownOn && ( barInPhrase + 1 ) % ownEvery == 0 ) phraseFigure = ownFigure;
-                if ( beat == 3 && barInPhrase == 1 && varyBar2 && !ownOn ) phraseFigure = figure2;
+                if ( beat == 3 && own.m_figureOn && ( barInPhrase + 1 ) % own.m_every == 0 )
+                    phraseFigure = own.m_figure;
+                if ( beat == 3 && barInPhrase == 1 && varyBar2 && !own.m_figureOn ) phraseFigure = figure2;
                 if ( beat == 3 && barInPhrase == 3 && varyBar4 ) phraseFigure = figure4;
             }
             if ( !plan.m_bassNeural ) figure = phraseFigure;
@@ -2085,8 +2095,9 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             const bool holes = !plan.m_bassRhythm && phraseFigure < 0 && figure < 0;
             for ( int s = 0; s < onsets; ++s )
             {
-                if ( !plan.m_bassRhythm && ownRest && onsets == 3 && s == 0 && beat == 3 && barInPhrase == 3 ) continue;
-                if ( holes && ( ( ownHoles >> ( beat * 3 + s ) ) & 1u ) != 0 ) continue;
+                if ( !plan.m_bassRhythm && own.m_rest && onsets == 3 && s == 0 && beat == 3 && barInPhrase == 3 )
+                    continue;
+                if ( holes && ( ( own.m_holes >> ( beat * 3 + s ) ) & 1u ) != 0 ) continue;
                 // Where the note starts and what ends it. The pattern families read their own table;
                 // a drawn bar reads its mask, and its note ends at the next onset or at the next kick,
                 // whichever comes first (Corpus.h, noteSpan) -- the same rule the families follow,
@@ -2104,7 +2115,7 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                 if ( plan.m_bassNeural )
                     pitch =
                         baseRoot + plan.m_bassRel[secondary ? 1 : 0][( barInBassPhrase * BeatsPerBar + beat ) * 3 + s];
-                if ( family && !lineHere && figure < 0 && beat % 2 == 1 && s == octaveSlot ) pitch += 12;
+                if ( family && !lineHere && figure < 0 && beat % 2 == 1 && s == own.m_octaveSlot ) pitch += 12;
                 if ( lineHere && figure < 0 )
                 {
                     const int over = plan.m_bassLine.semitones( inTrack, beat, BassSlots - onsets + s, bp.m_climax );
