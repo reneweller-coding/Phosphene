@@ -35,10 +35,11 @@ namespace
  * @param[in] notes     the notes
  * @param[in] seconds   the seconds rendered
  * @param[in] block     the block size
+ * @param[in] controls  the score's control events, none
  * @return the left channel
  */
 std::vector<float> renderBlocks( const std::string &settings, const std::vector<NoteEvent> &notes, double seconds,
-                                 int block )
+                                 int block, const std::vector<ControlEvent> &controls = {} )
 {
     auto e = std::make_unique<Engine>();
     e->prepare( 48000.0, block );
@@ -49,6 +50,7 @@ std::vector<float> renderBlocks( const std::string &settings, const std::vector<
     std::vector<NoteEvent> sorted = notes;
     std::stable_sort( sorted.begin(), sorted.end(),
                       []( const NoteEvent &x, const NoteEvent &y ) { return x.m_beat < y.m_beat; } );
+    for ( const ControlEvent &c : controls ) e->pushControl( c );
     for ( const NoteEvent &n : sorted ) e->pushEvent( n );
     std::vector<float> L( static_cast<size_t>( 48000.0 * seconds ) ), R( L.size() );
     for ( size_t done = 0; done < L.size(); )
@@ -562,6 +564,25 @@ void testPresetBank()
         }
     }
     if ( features != nullptr ) std::fclose( features );
+    // A soft preset's trim goes past the top of its fader (Engine.cpp, applyParams): 97 leads and 6 arps need more than
+    // the fader has left and played up to 12 dB too softly (25.12.2026).
+    {
+        const ParamStore             ps;
+        const int                    id = ps.base( ModuleE::POLY, 0 ) + poly::LEVEL;
+        const std::vector<NoteEvent> one{ note( PartE::LEAD, 0.0, 4.0f, 62 ) };
+        const auto                   played = [&]( float db )
+        {
+            ControlEvent c;
+            c.m_param = static_cast<int16_t>( id );
+            c.m_value = db / ( ps.desc( id ).m_maxValue - ps.desc( id ).m_minValue );
+            const std::vector<float> y = renderBlocks( "", one, 1.5, 512, { c } );
+            return rmsDb( y, 0.0, static_cast<double>( y.size() ) );
+        };
+        const double most = played( 17.0f ) - played( 0.0f ), least = played( -17.0f ) - played( 0.0f );
+        check( std::fabs( most - 17.0 ) < 0.5 && std::fabs( least + 17.0 ) < 0.5,
+               "a preset's trim reaches past the top of its fader",
+               fmt( "17 dB up: %+.1f, 17 dB down: %+.1f", most, least ) );
+    }
     // The composer's draw keeps the counter off the lead's oscillator (26.09.2026, Composer.cpp walkAt), as the recipes do.
     {
         ParamStore ps;

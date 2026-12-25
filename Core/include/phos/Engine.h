@@ -575,6 +575,8 @@ private:
         m_meterSum[part] += 0.5 * ( static_cast<double>( l ) * l + static_cast<double>( r ) * r );
     }
     std::vector<int8_t> m_ownOf;   ///< per parameter: which own-sound switch governs it (0 kick .. 8 drone), -1 none
+    std::vector<uint8_t>
+             m_soundLevel;   ///< per parameter: 1 for a synth's Level, which a preset's trim may lift past its end
     int      m_liveTarget[128];    ///< per pitch: the voice a played note went to (0 acid, 1.. poly, 7 bass), -1 none
     bool     m_live = false;       ///< setLive: the keyboard's Replace and the composer switch act
     unsigned m_livePlayed = 0;     ///< voices the keyboard has played ("By channel" replaces from the first note)

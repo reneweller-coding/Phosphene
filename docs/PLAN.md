@@ -617,6 +617,10 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   zum 0,45-Fachen seiner Rate, und dort trägt die Trapezregel nicht mehr. Die Geschwister haben den Deckel seit dem
   23.12.2026, Phosphene fehlte er. Die Stimmen (22 kHz) und die 303 (18 kHz) kamen nie dorthin. Die Bassbank ist danach ganz
   neu gemessen.
+- **Die Lautheitskorrektur eines Presets darf über den Regler hinaus (25.12.2026, `m_soundLevel` in `Engine.h`).** Sie
+  reitet als Versatz auf dem Level-Regler (`presetTrim`), und der endet bei +6 dB: 97 Leads (die 64 der Gruppe 17 alle) und
+  sechs Arps blieben bis 12 dB zu leise, 19 davon schon in 1.6.0. Der Bereich des Reglers gehört der Hand; der Versatz geht
+  jetzt oben darüber hinaus. Selbsttest in `testPresetBank` (17 dB hinauf sind 17 dB).
 - **Percussion als Schleife (24.12.2026).** Sechzehn Tracks hatten drei Congas: Aus den sechzehn Drehungen eines euklidischen
   Rhythmus gewann die mit der gewünschten Synkopierung, und das war fast immer dieselbe. Die Sechzehntel von Hi-Hat und
   Shaker wurden je Phrase neu gewürfelt, eine Schleife zum Wiedererkennen gab es nicht. In 50 Trance-Kits (MIDI, nur

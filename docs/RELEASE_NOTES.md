@@ -4,7 +4,8 @@
 
 **Many more sounds** (25.12.2026). 136 new preset groups of 64 behind the ones that were there, 17,920 presets instead of
 9,216, and twelve new wavetables (an organ, a bell, a reed, a soprano, a growl, a folded sine, an overtone singer and more). The composer draws from all of them, and
-two tracks in a row share a kind of sound about half as often as before.
+two tracks in a row share a kind of sound about half as often as before. The softest leads and arps are as loud as
+the others now: their correction stopped at the end of the level fader.
 
 **A sitar for the Goa side.** The melodic voices have a fifth oscillator, a plucked string over a jawari: its overtones are
 thrown up and swept down while it rings, two sympathetic strings answer it left and right, and the glide is the meend.

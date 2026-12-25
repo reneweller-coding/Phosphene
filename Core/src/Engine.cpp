@@ -83,6 +83,12 @@ Engine::Engine() : m_notes( 16384 ), m_controls( 16384 ), m_immediate( 256 )
         for ( int k = 0; k < ParamStore::moduleCount( m ); ++k )
             m_ownOf[static_cast<size_t>( b + k )] = static_cast<int8_t>( owner );
     };
+    m_soundLevel.assign( static_cast<size_t>( m_params.count() ), 0 );
+    m_soundLevel[static_cast<size_t>( m_params.base( ModuleE::KICK ) + kick::LEVEL )] = 1;
+    m_soundLevel[static_cast<size_t>( m_params.base( ModuleE::BASS ) + bass::LEVEL )] = 1;
+    m_soundLevel[static_cast<size_t>( m_params.base( ModuleE::ACID ) + acid::LEVEL )] = 1;
+    for ( int v = 0; v < PolyInstances; ++v )
+        m_soundLevel[static_cast<size_t>( m_params.base( ModuleE::POLY, v ) + poly::LEVEL )] = 1;
     mark( ModuleE::KICK, 0, 0 );
     mark( ModuleE::BASS, 0, 1 );
     mark( ModuleE::ACID, 0, 2 );
@@ -653,7 +659,16 @@ void Engine::applyParams()
         {
             // A base value (a preset of the composer's, 26.09.2026) stands in for the knob; the offset rides on it.
             const float basis = std::isnan( v.m_base ) ? knob : v.m_base;
-            value = v.m_offset != 0.0f ? p.fromNormalised( i, p.toNormalised( i, basis ) + v.m_offset ) : basis;
+            value = basis;
+            if ( v.m_offset != 0.0f )
+            {
+                const float norm = p.toNormalised( i, basis ) + v.m_offset;
+                value = p.fromNormalised( i, norm );
+                // A soft preset's trim (ComposerControls.cpp: presetTrim) goes past the top of the fader, whose range is
+                // the hand's: cut there, the softest presets played too softly (25.12.2026).
+                if ( norm > 1.0f && v.m_offset > 0.0f && m_soundLevel[si] )
+                    value += ( std::min( norm, 1.5f ) - 1.0f ) * ( p.desc( i ).m_maxValue - p.desc( i ).m_minValue );
+            }
         }
         store( i, value );
     }
