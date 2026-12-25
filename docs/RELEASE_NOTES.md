@@ -59,6 +59,13 @@ comes from the tool that measures the recordings (Family/tools/mix_audit.py --ba
 22 Hz as theirs does (35.6 Hz before). In the five demos the sub stands 2 dB higher and the low mids 1 dB lower than in
 1.6.0, nearer the records' middle half; loudness and peaks are as they were.
 
+## 1.6.1 (25.12.2026): faults put right
+
+**The bass filter wide open.** With its envelope and resonance up, the bass could drive its filter past what the model can
+hold, and single notes jumped to a multiple of their level. Its models now stop at 34 kHz, the diode ladder, the Polivoks
+and the Wasp at 28 (half of that where the bass runs without oversampling). Nothing else has changed since 1.6.0; every
+track keeps its notes.
+
 ## 1.6.0 (10.11.2026): sets to begin with, a master by reference, in tune
 
 **256 sets to begin with.** The Sets button in the header opens the browser on the factory's sets and on your own
