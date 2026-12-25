@@ -12,6 +12,8 @@
  * **Tempo.** The delay time in samples follows the tempo at every call of set(). Tempo ramps between
  * tracks move it by a fraction of a sample per chunk; the read position is interpolated linearly,
  * so the change neither clicks nor steps. A jump of the time setting glides over about 50 ms.
+ * @note Copied from Phosphene `Core/include/phos/TempoDelay.h` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

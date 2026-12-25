@@ -1,6 +1,7 @@
 /**
  * @file Frame.cpp
  * @brief The frame the generators share (Frame.h).
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "Frame.h"

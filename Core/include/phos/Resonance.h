@@ -32,7 +32,8 @@
  *
  * Amount 0 is a true bypass (the bells are not run once they are back at 0 dB). At 0.5 the threshold is 9 dB and a
  * peak loses half its excess over it, at most 3 dB; at 1 the threshold is 6 dB, the share 0.8, at most 6 dB.
- * @note Copied from Totality `Core/include/tot/fx/Resonance.h` (20.10.2026); namespace phos.
+ * @note Copied from Totality `Core/include/tot/fx/Resonance.h` (20.10.2026); namespace parh.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

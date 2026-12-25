@@ -1,6 +1,7 @@
 /**
  * @file Jam.cpp
  * @brief The family jam's bus (Jam.h): the OSC it speaks, its thread, and the state a follower reads.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "Jam.h"

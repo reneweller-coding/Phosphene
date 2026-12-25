@@ -19,7 +19,7 @@
  * bank of our own rather than the standard's table: seven points between every pair of samples (8x),
  * each from a Kaiser-windowed sinc of twenty-four taps.
  *
- * *Why these numbers, and why the previous ones were wrong* (measured 16.09.2026, docs/rounds/2026-09.md). This
+ * *Why these numbers, and why the previous ones were wrong* (measured 16.09.2026, docs/PLAN.md). This
  * is a fractional-delay filter bank, not an interpolating low-pass, and for a fractional-delay filter
  * evaluated at a single point only the **passband** deviation |H(f)| - 1 over 0 .. 0.5 fs is an error:
  * the input is already band-limited, so there is no image for a stopband to suppress (Laakso,
@@ -45,6 +45,8 @@
  * gain, and every value in it is at most that -- and moves smoothly, without overshoot; the recovery
  * afterwards is exponential. The audio is delayed by the window (plus the interpolator's half length),
  * which the engine reports as its latency.
+ * @note Copied from Phosphene `Core/include/phos/Dynamics.h` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once
@@ -207,8 +209,8 @@ public:
     }
 
 private:
-    double m_h[Phases - 1][Taps] = {};   ///< the polyphase interpolation filters
-    double m_bound = 1.0;   ///< the largest absolute tap sum: how far an interpolated peak can exceed the samples
+    double m_h[Phases - 1][Taps] = {};   ///< the fractional-delay filters, one per interpolated phase
+    double m_bound = 1.0;                ///< gainBound()
 };
 
 /** @brief Stereo lookahead true-peak limiter. */
@@ -248,32 +250,32 @@ public:
     float reduction() const { return m_reduction; }
 
 private:
-    TruePeakInterpolator m_interp;             ///< reads the peaks between the samples
-    double               m_sr = 48000.0;       ///< sample rate
-    int                  m_window = 72;        ///< the lookahead, samples
+    TruePeakInterpolator m_interp;             ///< the true-peak interpolator
+    double               m_sr = 48000.0;       ///< the sample rate, Hz
+    int                  m_window = 72;        ///< the lookahead window, samples
     float                m_ceiling = 0.891f;   ///< the ceiling, linear
-    double               m_release = 0.999;    ///< the release coefficient
+    double               m_release = 0.999;    ///< the gain's per-sample recovery factor
     // Input history for the interpolator (both channels): 2 * Taps slots, every sample written into
     // both halves, so the Taps the filter needs are always contiguous (see process()).
-    std::vector<float> m_histL;               ///< the interpolator's input history, left
-    std::vector<float> m_histR;               ///< ... right
-    int                m_histPos = 0;         ///< its position
-    double             m_prevBetween = 0.0;   ///< the last inter-sample peak
-    // Required gains, the sliding-minimum deque and the moving average.
-    std::vector<double> m_req;                  ///< the gain each sample requires
-    std::vector<int>    m_dq;                   ///< the sliding-minimum deque over m_req
+    std::vector<float> m_histL;         ///< the interpolator's input history, left
+    std::vector<float> m_histR;         ///< ... right
+    int                m_histPos = 0;   ///< where the history is written
+    double m_prevBetween = 0.0;   ///< the last sample's interpolated peak (a peak between two samples counts for both)
+    /// Required gains, the sliding-minimum deque and the moving average.
+    std::vector<double> m_req;
+    std::vector<int>    m_dq;                   ///< the sliding minimum's deque: positions of required gains
     int                 m_dqHead = 0;           ///< the deque's head
     int                 m_dqTail = 0;           ///< the deque's tail
-    std::vector<double> m_minRing;              ///< the window's minima, for the moving average
-    double              m_minSum = 0.0;         ///< their sum
+    std::vector<double> m_minRing;              ///< the sliding minima of the last window
+    double              m_minSum = 0.0;         ///< their sum: the moving average times the window
     long long           m_t = 0;                ///< samples processed
-    int                 m_sinceRecompute = 0;   ///< samples since m_minSum was summed afresh (against drift)
+    int                 m_sinceRecompute = 0;   ///< samples since m_minSum was summed afresh (rounding)
     double              m_gain = 1.0;           ///< the gain applied
     // The audio delay.
     std::vector<float> m_delayL;             ///< the audio delay, left
     std::vector<float> m_delayR;             ///< the audio delay, right
-    int                m_delayPos = 0;       ///< its position
-    float              m_reduction = 0.0f;   ///< the last gain reduction, dB
+    int                m_delayPos = 0;       ///< where the delay is written
+    float              m_reduction = 0.0f;   ///< the reduction of the last sample, dB
 };
 
 }   // namespace phos

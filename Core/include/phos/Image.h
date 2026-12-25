@@ -23,7 +23,8 @@
  * **The cut** is a shelf and three bells on the side alone (ToneEq), the mid untouched: the centre -- kick, bass, a
  * lead's fundamental -- stays where it was; only how far the rest reaches out changes. Feed-forward from the input,
  * so nothing in the loop can swing. Amount 0 with every trim back at 0 dB is a true bypass.
- * @note Copied from Totality `Core/include/tot/fx/Image.h` (20.10.2026); namespace phos.
+ * @note Copied from Totality `Core/include/tot/fx/Image.h` (20.10.2026); namespace eph.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

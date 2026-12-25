@@ -25,6 +25,7 @@
  * **Threads.** The audio thread posts (lead) and reads (follow) through wait-free rings and atomics; the bus's own
  * thread owns the socket, sends what was posted and decodes what arrives. Nothing here allocates or locks on the
  * audio thread, and a network that is down only means that nobody is heard.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "Frame.h"

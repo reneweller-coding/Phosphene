@@ -1,6 +1,7 @@
 /**
  * @file RenderWindow.cpp
  * @brief The render app's window and its length thread.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "RenderWindow.h"

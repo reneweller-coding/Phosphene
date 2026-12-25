@@ -11,11 +11,13 @@
  *       analysis are the same in substance. What is left behind: FLAC, Surge's `.wt` container, the
  *       `-WT512` file-name convention and the WaveEdit 64x256 ambiguity of `detectCycleLength()`,
  *       none of which any file of this library needs.
+ * @note Copied from Phosphene `Core/src/WaveTableFile.cpp` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  *
  * @par Compile Flags:
- *   @arg @c PHOS_SOURCE_DATA_DIR - the source tree's data directory (Core/CMakeLists.txt sets it), searched after the
- *                                  search path
+ *   @arg @c PHOS_SOURCE_DATA_DIR - a directory searched for the wavetable library after the search path (the build does
+ *                                  not set it)
  */
 #include "phos/WaveTableFile.h"
 #include "phos/Util.h"

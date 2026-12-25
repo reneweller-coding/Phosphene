@@ -7,6 +7,8 @@
  * coefficients, Model, Vocal and WaveTableFile each read files and reported errors in their own way). The copies that
  * were the same are this one now, to the character, so every render is the same to the bit; where they differed
  * (reading a file, reporting a format error) the stricter version is the one that stayed.
+ * @note Copied from Phosphene `Core/include/phos/Util.h` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

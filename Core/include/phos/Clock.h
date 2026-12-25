@@ -10,6 +10,8 @@
  *
  * @note SyncDiv copied from Noctuary `Core/include/ambient/Clock.h` at b60a2fe (15.09.2026); the
  *       tempo map is new.
+ * @note Copied from Phosphene `Core/include/phos/Clock.h` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once
@@ -46,7 +48,7 @@ constexpr int            NumSyncDivs = static_cast<int>( SyncDivE::COUNT );   //
 extern const char *const SyncDivNames[NumSyncDivs];                           ///< display names
 extern const double      SyncBeats[NumSyncDivs];                              ///< length in beats, 0 for Free
 
-/** @brief Beats per bar; Phosphene is 4/4 throughout. */
+/** @brief Beats per bar; Ephemeris is 4/4 throughout; the rows of the rack are polymetric inside it. */
 constexpr int BeatsPerBar = 4;
 
 /** @brief One point of a tempo map. */
@@ -106,10 +108,10 @@ public:
     double beatAt( double seconds ) const;
 
 private:
-    /** @brief Recomputes the seconds at every tempo point after the points changed. */
+    /** @brief Computes m_seconds from the points. */
     void rebuild();
     /**
-     * @brief The index of the tempo segment @p beat falls in (0 before the first point).
+     * @brief The index of the point whose segment holds @p beat.
      * @param[in] beat  the position in beats
      * @return the index of the tempo point whose segment holds it
      */

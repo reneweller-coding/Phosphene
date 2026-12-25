@@ -3,6 +3,7 @@
  * @brief The MP3 file through Media Foundation's sink writer: an MP3 container (MFTranscodeContainerType_MP3), the
  *        encoder's output type MFAudioFormat_MP3 at the bit rate asked, 16-bit PCM in. Elsewhere than on Windows every
  *        call says no.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "Mp3Writer.h"

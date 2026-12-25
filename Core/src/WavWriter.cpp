@@ -6,6 +6,8 @@
  * and the final one at close(). Both are 'RIFF' with a 'JUNK' chunk of 28 bytes after 'WAVE'; if
  * the data turned out larger than a 32-bit size allows, close() rewrites 'RIFF' as 'RF64' and the
  * 'JUNK' chunk as the 'ds64' chunk that carries the 64-bit sizes (EBU Tech 3306).
+ * @note Copied from Phosphene `Core/src/WavWriter.cpp` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/WavWriter.h"

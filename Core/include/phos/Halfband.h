@@ -11,6 +11,8 @@
  * (designHalfband()), using the closed-form design of Valenzuela and Constantinides, "Digital signal
  * processing schemes for efficient interpolation and decimation", IEE Proc. G, 1983, in the
  * formulation of Laurent de Soras' HIIR library.
+ * @note Copied from Phosphene `Core/include/phos/Halfband.h` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once
@@ -97,8 +99,8 @@ template <class VT>
 struct HalfbandUp
 {
     HalfbandDesign m_d;                     ///< the coefficients
-    VT             m_x[HalfbandMaxCoefs];   ///< the all-pass inputs, one sample back
-    VT             m_y[HalfbandMaxCoefs];   ///< their outputs, one sample back
+    VT             m_x[HalfbandMaxCoefs];   ///< all-pass input states
+    VT             m_y[HalfbandMaxCoefs];   ///< all-pass output states
 
     /**
      * @brief Takes a design and clears the states.

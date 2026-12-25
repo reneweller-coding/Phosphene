@@ -42,6 +42,10 @@
  * bit, which is why a kit with the auto-pan off renders bit-identically to the state before it.
  *
  * Subnormal floats are prevented by the caller's DenormalGuard, not by clamps in the loop.
+ * @note Copied from Phosphene `Core/include/phos/PercKernel.h` at 76f7100 (27.09.2026); namespace parh. Unchanged: the
+ *       909 metal table of Totality (Kit.h) reaches the kernel through the noise input, which is scalar anyway.
+ * @note Copied from Totality `Core/include/tot/synth/PercKernel.h` at 4d3c0d2 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

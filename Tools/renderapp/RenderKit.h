@@ -20,6 +20,7 @@
  *     <App> --shot FILE [--choose NAME]              the window as a PNG, a row chosen (the manual's picture)
  *
  * MP3 goes through Windows' own encoder (Media Foundation, Mp3Writer.h); elsewhere the format is not offered.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

@@ -2,6 +2,7 @@
  * @file LinkClock.cpp
  * @brief Ableton Link for the standalone (02.10.2026): LinkClock.h. Without the library (FAMILY_HAS_LINK unset) every
  *        call is a quiet no-op, so a build without it still runs.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  *
  * @par Compile Flags:

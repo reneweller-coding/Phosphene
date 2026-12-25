@@ -30,6 +30,8 @@
  *       scheme, the guards, the Catmull-Rom read, the level hysteresis and buildFromHarmonics() are
  *       unchanged; file reading and cycle-length detection are left behind, the frame count is capped
  *       at 64 and the built-in tables are new.
+ * @note Copied from Phosphene `Core/include/phos/WaveTable.h` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

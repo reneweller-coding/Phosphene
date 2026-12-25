@@ -45,6 +45,8 @@
  *
  * The chain is scalar and runs per channel, outside every lane kernel, so it takes no part in the
  * bit-identity of the vector paths. With @p stages 0 it is a bypass that copies its input.
+ * @note Copied from Phosphene `Core/include/phos/Disperser.h` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

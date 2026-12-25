@@ -26,20 +26,23 @@
  *
  * @note Written for Phosphene (15.09.2026) after the pattern of Noctuary's Simd.h, whose NEON test
  *       shim it extends.
+ * @note Copied from Phosphene `Core/include/phos/Vec.h` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  *
  * @par Compile Flags:
  *   @arg @c PHOS_FORCE_SCALAR - the scalar path whatever the target can do (the vector tests' reference)
- *   @arg @c PHOS_NEON_SHIM - the NEON path on x86 through Tests/neonshim, so the four-lane code is tested on the
- *                            desktop
+ *   @arg @c PHOS_NEON_SHIM - the NEON path on x86 through Tests/neonshim, so the four-lane code is tested on the desktop
  */
 #pragma once
 #include <cmath>
 #include <cstddef>
 
+/** @def PHOS_VEC_PATH
+ *  @brief The vector path this translation unit is built for: 0 scalar, 1 AVX2, 2 NEON. */
 #if defined( PHOS_FORCE_SCALAR )
   #define PHOS_VEC_PATH 0
-#elif defined( PHOS_NEON_SHIM ) || defined( __aarch64__ ) || defined( _M_ARM64 ) || defined( __ARM_NEON ) ||           \
+#elif defined( PHOS_NEON_SHIM ) || defined( __aarch64__ ) || defined( _M_ARM64 ) || defined( __ARM_NEON ) ||            \
     defined( __ARM_NEON__ )
   #define PHOS_VEC_PATH 2
   #include <arm_neon.h>
@@ -47,7 +50,6 @@
   #define PHOS_VEC_PATH 1
   #include <immintrin.h>
 #else
-  /** @brief The vector path compiled: 0 scalar, 1 AVX2, 2 NEON. */
   #define PHOS_VEC_PATH 0
 #endif
 
@@ -333,7 +335,6 @@ inline float laneOf( VecF a, int i )
     _mm256_store_ps( t, a.m_v );
     return t[i];
 }
-/** @brief The lanes' sum, added in lane order so that every vector path gives the scalar path's result. */
 inline float sumOrdered( VecF a )
 {
     alignas( 32 ) float t[8];
@@ -458,7 +459,6 @@ inline float laneOf( VecF a, int i )
     vst1q_f32( t, a.m_v );
     return t[i];
 }
-/** @brief The lanes' sum, added in lane order so that every vector path gives the scalar path's result. */
 inline float sumOrdered( VecF a )
 {
     float t[4];

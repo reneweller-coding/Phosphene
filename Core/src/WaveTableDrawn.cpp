@@ -9,6 +9,7 @@
  * folder, a stack of two modulators, a saw in stairs, two saws that drift apart, a plucked string and an overtone singer.
  *
  * Every frame has unit RMS and phases that agree with its neighbours', so the position knob walks without a dip.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/WaveTable.h"

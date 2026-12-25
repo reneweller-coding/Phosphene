@@ -1,7 +1,8 @@
 /**
  * @file Resonance.cpp
  * @brief The master's resonance suppressor (see Resonance.h).
- * @note Copied from Totality `Core/src/fx/Resonance.cpp` (20.10.2026); namespace phos.
+ * @note Copied from Totality `Core/src/fx/Resonance.cpp` (20.10.2026); namespace parh.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/Resonance.h"

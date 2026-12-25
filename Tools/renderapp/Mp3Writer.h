@@ -3,6 +3,7 @@
  * @brief An MP3 file written through Windows' Media Foundation (its MPEG layer 3 encoder, Windows 8 and later): no
  *        encoder of our own to license, 16-bit PCM in (dithered from float), 320 kbit/s out. On other systems there is
  *        none (available() says so, and the render app does not offer the format).
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

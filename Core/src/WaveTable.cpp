@@ -1,6 +1,8 @@
 /**
  * @file WaveTable.cpp
  * @brief Table building from spectra, level choice, and the built-in psytrance pad tables.
+ * @note Copied from Phosphene `Core/src/WaveTable.cpp` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/WaveTable.h"

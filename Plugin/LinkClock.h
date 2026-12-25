@@ -11,6 +11,7 @@
  *
  * For tests and diagnostics: FAMILY_LINK=1 switches it on without touching the settings, FAMILY_LINK_REPORT=\<file\>
  * appends a line a second with what the session says (tick()).
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

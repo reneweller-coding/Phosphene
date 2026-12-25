@@ -1,6 +1,8 @@
 /**
  * @file Clock.cpp
  * @brief Note divisions and the tempo map.
+ * @note Copied from Phosphene `Core/src/Clock.cpp` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/Clock.h"

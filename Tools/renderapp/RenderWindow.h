@@ -6,6 +6,7 @@
  *
  * The lengths are worked out on a thread of their own (LengthWorker): a journey's in a moment, a composed set's in a
  * fraction of a second each; the table shows them as they come.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once

@@ -1,6 +1,8 @@
 /**
  * @file Dynamics.cpp
  * @brief True-peak interpolator and lookahead limiter.
+ * @note Copied from Phosphene `Core/src/Dynamics.cpp` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #include "phos/Dynamics.h"

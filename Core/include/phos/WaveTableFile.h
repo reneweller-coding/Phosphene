@@ -86,6 +86,8 @@
  *       file-name convention and the WaveEdit ambiguity of `detectCycleLength` are left behind
  *       because no file of this library needs them. It exists so the self test can prove the pack
  *       against the source files it was made from, and so a user can drop a table in.
+ * @note Copied from Phosphene `Core/include/phos/WaveTableFile.h` at 76f7100 (29.09.2026); namespace parh, prefix PARH_.
+ * @note Shared by the generators; its home is in Parhelion: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once
@@ -111,7 +113,7 @@ constexpr int NumWaveTables = FirstDrawnWaveTable + NumDrawnWaveTables;
  *       fundamental, dark). `Counter` appended 22.09.2026: the counter-lead had no lane and drew
  *       from three built-ins, which is why it was the one voice that sounded the same in every
  *       track. Never stored (no Params/.phosset concern), but no longer display-only: the recipe
- *       draw asks for a voice's candidates *by lane* now (ComposerInternal.h, VoicePalettes), so the
+ *       draw asks for a voice's candidates *by lane* now (ComposerInternal.h, kVoicePalette), so the
  *       palettes grow with the pack instead of naming table indices by hand.
  */
 enum class WaveTableLaneE : int
@@ -274,7 +276,7 @@ void setWaveTableBudgetBytes( size_t bytes );
 /**
  * @brief The parameter indices (6 ..) of every library table the selection chose for @p lane.
  *
- * The voice palettes (ComposerInternal.h, VoicePalettes) name lanes, not tables, so that widening the
+ * The voice palettes (ComposerInternal.h, kVoicePalette) name lanes, not tables, so that widening the
  * pack widens what a voice can sound like without a line of C++ changing. Built once, from
  * LibraryTables, and safe to call from several threads.
  * @param[in] lane  the lane

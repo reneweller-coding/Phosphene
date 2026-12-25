@@ -25,6 +25,8 @@
  * u = (x - k Q) / (1 + k P). The integrator states update as s_i <- 2 y_i - s_i.
  *
  * @tparam V lane type (float or VecF)
+ * @note Copied from Phosphene `Core/include/phos/Ladder.h` at 9a2f615 (24.09.2026); namespace eph, prefix EPH_.
+ * @note Shared by the generators; its home is in Ephemeris: change it there, then run Tools/family/sync_shared.py.
  * @author Rene Weller
  */
 #pragma once
@@ -33,8 +35,8 @@
 namespace phos
 {
 
+/** @brief The ladder, one filter per lane of @p V (see the file comment). */
 template <class VT>
-/** @brief The four-pole transistor ladder, one instance per SIMD lane type @p V. */
 struct LadderT
 {
     VT m_s[4];   ///< trapezoidal integrator states
