@@ -1,4 +1,6 @@
 {
+ "Core/include/@/ScoreNotes.h": "5f5f34745f3535de93b9d7db8407874ae7e575b09043662fee05e91e74cacce1",
+ "Core/include/@/NoteSheet.h": "778a8f69737cddf33df2d9c9a41b1bd5a4d844f9f120e960b46f20f72176560f",
  "Core/include/@/Adaa.h": "174142ac16356255b4e57be4f6f51f37461f0d4a575a5447f2aa82b73c674926",
  "Core/include/@/Clock.h": "de12f5acae21969a82cc8ae307362d575331785d7d63d28ad8f141400693d8b4",
  "Core/src/Clock.cpp": "9083ac6cb8bdfe5acea575f594eaa99785cedef2a79b9bf97ae157b3d5cf4106",
@@ -34,8 +36,9 @@
  "Plugin/LinkClock.cpp": "24e5330441ad0c1b9e08df75691c10f0dd0f33de7e41a3f7cc787ac289f27f20",
  "Tools/renderapp/Mp3Writer.h": "c18c801f1841951cb7fae1884296b064e5ef7068f4ab3415d3a3a8bbe5f81ca0",
  "Tools/renderapp/Mp3Writer.cpp": "4870ff14a10db655c3c559a4f3152eb4d558da42e8a612144545d760ccadeaf2",
- "Tools/renderapp/RenderKit.h": "f9a4ff9320262f0111ae02f674ed6416be45722a96eb7936839c701604db267b",
+ "Tools/renderapp/RenderKit.h": "71d386da521228aa1e919d2c73259faebf425bc2b4fee796a26f5e6394b013b1",
+ "Tools/renderapp/RenderKit.cpp": "3d66be0459994f1f70ab4a7a71edaa5d52e202231005553b30b1da5251ad6a27",
  "Tools/renderapp/RenderWindow.h": "b05ff16de6558574be2e74adf2aefe9b61c90a08b2d9c253724156769f9ed510",
  "Tools/renderapp/RenderWindow.cpp": "effdde47172db4f1331ec485583ee7c4f1868d5e147791a3785c328bcfb55d91",
- "Tools/family/sync_shared.py": "711d6cdcb28cd75c4b3ce55ebdf692fed315d509e0128f38a3238fd91940e702"
+ "Tools/family/sync_shared.py": "2f6c4ea823bfd96813a3dcb0b79e7dc4e8f3dc40b745e2407d3a728c4071f7bb"
 }
