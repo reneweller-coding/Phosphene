@@ -46,6 +46,7 @@ void testMelodyModelWiring();                 ///< selftest_lowend.cpp
 void testDiodeLadder();                       ///< selftest_synths.cpp
 void testAcid();                              ///< selftest_synths.cpp
 void testPoly();                              ///< selftest_synths.cpp
+void testFilterTop();                         ///< selftest_synths.cpp
 void testAcidColour();                        ///< selftest_synths.cpp
 void testMelodyScore();                       ///< selftest_synths.cpp
 void testMelodyVariety();                     ///< selftest_synths.cpp

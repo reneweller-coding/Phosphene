@@ -221,6 +221,7 @@ int main( int argc, char **argv )
     };
     if ( optIn( "testMeasure" ) ) testMeasure();
     if ( optIn( "testProbeAudit" ) ) testProbeAudit();
+    run( "testFilterTop", testFilterTop );
     run( "testSampler", testSampler );
     run( "testModelKernel", testModelKernel );
     run( "testModelFile", testModelFile );

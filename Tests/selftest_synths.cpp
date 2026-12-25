@@ -2508,4 +2508,40 @@ void testPads()
         fmt( "%d of %d off", off, pads ) );
 }
 
+/**
+ * Wide open none of the filter models runs away (25.12.2026): a square wave through each at the bass's highest cutoff
+ * (0.45 of its rate), at an ordinary level and at twice full scale, with the cutoff swept down from there and back.
+ */
+void testFilterTop()
+{
+    section( "the filter models wide open" );
+    constexpr double Sr2 = 96000.0;
+    float            loudest = 0.0f;
+    std::string      peaks;
+    for ( int m = 0; m < static_cast<int>( FilterModelE::COMB ); ++m )
+    {
+        const auto model = static_cast<FilterModelE>( m );
+        float      peak = 0.0f;
+        for ( const float res : { 0.35f, 0.6f, 0.9f } )
+            for ( const float in : { 0.8f, 2.0f } )
+                for ( const float mode : { 0.0f, 0.57f, 1.0f } )
+                {
+                    FilterLane  lane;
+                    const float k = FilterVoicing::feedback( model, res );
+                    for ( int i = 0; i < 48000; ++i )
+                    {
+                        const double t = i / Sr2;
+                        const double fc = 0.45 * Sr2 * std::pow( 2.0, -1.5 * std::fabs( std::sin( 25.0 * t ) ) );
+                        const float  x = std::fmod( 110.0 * t, 1.0 ) < 0.5 ? in : -in;
+                        const float  y =
+                            lane.tick( model, x, static_cast<float>( std::tan( PiD * fc / Sr2 ) ), k, mode );
+                        peak = std::max( peak, std::isfinite( y ) ? std::fabs( y ) / in : 1e9f );
+                    }
+                }
+        loudest = std::max( loudest, peak );
+        peaks += fmt( " %d:%.1f", m, static_cast<double>( peak ) );
+    }
+    check( loudest < 7.0f, "no filter model runs away at the highest cutoff", "peak over the input" + peaks );
+}
+
 }   // namespace phostest
