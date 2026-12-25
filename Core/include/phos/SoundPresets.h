@@ -2,9 +2,10 @@
  * @file SoundPresets.h
  * @brief Sound presets for every synth, in groups (23.09.2026, round "Presets"; the bank since 26.09.2026).
  *
- * Since 26.09.2026 the factory presets are a bank (PresetBank.cpp, from Tools/presets/bank_spec.py): sixteen groups
- * of sixty-four for each of nine synths -- kick, bass, acid and the six voices -- on the BerlinSchoolGenerator's
- * scheme, a group an eight by eight grid of the synth's adjectives (dark to bright) and the group's nouns, each
+ * Since 26.09.2026 the factory presets are a bank (PresetBank.cpp, from Tools/presets/bank_spec.py and, since
+ * 25.12.2026, bank_more.py): groups of sixty-four for each of nine synths -- kick, bass, acid and the six voices -- on
+ * the BerlinSchoolGenerator's scheme, a group an eight by eight grid of the synth's adjectives (dark to bright) and the
+ * group's nouns, each
  * preset with its filter model and its modulation drawn from the group's recipes. The composer plays them: a track
  * chooses one per synth by its style (Composer::presetOf) and sends it absolute (ControlEvent::Kind::Base). Until
  * then the presets were the composer's own recipes laid out on purpose (24.09.2026).
@@ -24,6 +25,8 @@
 namespace phos
 {
 
+constexpr int PresetsPerGroup = 64;   ///< a group's presets: eight adjectives by eight nouns
+
 /** @brief One preset: where it is listed and what it sets. */
 struct SoundPreset
 {
@@ -32,7 +35,7 @@ struct SoundPreset
     std::string m_text;    ///< `key=value` lines of the module's knobs that differ from their defaults
     /** @name A bank preset's place and sound (26.09.2026; empty for a user preset)
      *  @{ */
-    int   m_groupIndex = -1;                               ///< its group within the synth's sixteen
+    int   m_groupIndex = -1;                               ///< its group within the synth's
     float m_style[5] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };   ///< its group's weight in each style (StyleId order)
     std::vector<std::pair<int, float>>
           m_values;   ///< every knob the preset sets (all but presetLeaves), by index in the module
@@ -51,13 +54,21 @@ struct SoundPreset
 const std::vector<SoundPreset> &factoryPresets( ModuleE module, int instance = 0 );
 
 /**
- * @brief The bank's presets of a synth, built afresh (PresetBank.cpp; 26.09.2026): 16 groups x 64, the names adjective +
+ * @brief The bank's presets of a synth, built afresh (PresetBank.cpp; 26.09.2026): its groups x 64, the names adjective +
  *        noun. factoryPresets() caches them; empty for a module without a bank.
  * @param[in] module    the module
  * @param[in] instance  its instance
  * @return the presets, empty without a bank
  */
 std::vector<SoundPreset> bankPresets( ModuleE module, int instance = 0 );
+constexpr int FirstTableSource = 100;   ///< presetSource() of wavetable 0
+
+/**
+ * @brief What a polyphonic voice's preset makes its sound from, the measure by which the counter differs from the lead.
+ * @param[in] preset  the preset
+ * @return its first oscillator's engine (poly.osc), a wavetable as FirstTableSource + its table; -1 without one
+ */
+int presetSource( const SoundPreset &preset );
 /**
  * @brief How many keys the bank's table names that no module has (tests); @p first gets the first.
  * @param[out] first  receives the first unknown key, or null

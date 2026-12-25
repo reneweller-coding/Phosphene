@@ -11,7 +11,8 @@ Long note: the spectrum of the sounding part -> centroid and spread of the energ
 shares further than 15/25/50/100 cents, and the share of the energy between 0.45 f0 and 6.5 f0 that no harmonic of the
 note or of its second oscillator explains (+-70 cents: a supersaw at 0.85 spreads +-61, and how wide a unison is
 is the question of the shares above, not of this one). Short note: the instantaneous frequency of the fundamental
-band, weighted by energy -> the pitch a short note is really heard at.
+band -- since 25.12.2026 the strongest of the first three partials' --, weighted by energy -> the pitch a short note is
+really heard at.
 
 Traps the audit ran into: the spread around the fundamental takes a wobbling filter or a gate (amplitude modulation,
 sidebands) for mistuning -- only the instantaneous frequency (if_*) tells them apart; and a bass note of 70 ms at 52 Hz
@@ -132,12 +133,14 @@ def long_stats(x, f0, par):
 
 
 def short_stats(x, f0):
-    """x: (n, 2). The fundamental band's instantaneous frequency, energy-weighted."""
+    """x: (n, 2). The instantaneous frequency of the strongest of the first three partials, energy-weighted."""
     mid = x.mean(axis=1)
     nfft = 1 << 17
     X = np.fft.fft(mid, nfft)
     f = np.fft.fftfreq(nfft, 1 / SR)
-    lo, hi = f0 * 2 ** (-5 / 12), f0 * 2 ** (5 / 12)
+    power = [(np.abs(X[(f >= h * f0 * 2 ** (-1 / 12)) & (f <= h * f0 * 2 ** (1 / 12))]) ** 2).sum() for h in (1, 2, 3)]
+    f0 = f0 * (1 + int(np.argmax(power)))
+    lo, hi = f0 * 2 ** (-3 / 12), f0 * 2 ** (3 / 12)   # the fourth partial is five semitones over the third
     X[~((f >= lo) & (f <= hi))] = 0
     z = np.fft.ifft(X)[: len(mid)]
     w = np.abs(z[1:]) ** 2
@@ -259,7 +262,9 @@ def main():
     ap.add_argument("--exe", default=os.path.join(root, "build", "msvc", "Tools", "tunebench", "Release", "phos_tunebench.exe"))
     ap.add_argument("--work", default=os.path.join(root, "work", "tuning"))
     ap.add_argument("--synths", default=",".join(SYNTHS))
-    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--step", type=int, default=1, help="every nth preset only (a sample)")
+    ap.add_argument("--first", type=int, default=0, help="from this preset on (1024: the groups of bank_more.py)")
     ap.add_argument("--keep", action="store_true", help="keep the audio (1.4 GB a synth, in chunks)")
     ap.add_argument("--list", type=int, default=12, help="how many presets over a limit to name per synth")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a preset is over a limit")
@@ -274,7 +279,7 @@ def main():
     def one(job):
         synth, first = job
         base = os.path.join(a.work, "%s.%04d" % (synth, first))
-        subprocess.run([a.exe, str(SYNTHS.index(synth) + 1), base + ".f32", base + ".tsv", str(first), str(CHUNK)], check=True)
+        subprocess.run([a.exe, str(SYNTHS.index(synth) + 1), base + ".f32", base + ".tsv", str(first), str(CHUNK), str(a.step)], check=True)
         rows = analyse(base)
         os.remove(base + ".tsv")
         os.remove(base + ".res.tsv")
@@ -282,7 +287,13 @@ def main():
             os.remove(base + ".f32")
         return rows
 
-    jobs = [(s, f) for s in synths for f in range(0, 1024, CHUNK)]
+    sys.path.insert(0, os.path.join(root, "Tools", "presets"))
+    import bank_more  # noqa: E402  (how many presets a bank has)
+    import bank_spec  # noqa: E402
+
+    groups = {**{k: v["groups"] for k, v in bank_spec.VOICE_SYNTHS.items()}, "bass": bank_spec.BASS_SYNTH["groups"],
+              "acid": bank_spec.ACID_SYNTH["groups"]}
+    jobs = [(s, f) for s in synths for f in range(a.first, 64 * (len(groups[s]) + len(bank_more.MORE.get(s, []))), CHUNK)]
     with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
         parts = list(pool.map(one, jobs))
     results = []

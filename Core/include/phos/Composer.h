@@ -95,6 +95,7 @@
  * @author Rene Weller
  */
 #pragma once
+#include "phos/BassLine.h"
 #include "phos/Clock.h"
 #include "phos/Form.h"
 #include "phos/Melody.h"
@@ -245,21 +246,22 @@ struct TrackWalk
 /** @brief Everything that is decided once per track. */
 struct TrackPlan
 {
-    int    m_index = 0;                       ///< track number in the set
-    int    m_firstBar = 0;                    ///< bar the track starts on
-    int    m_bars = 256;                      ///< length in bars (a multiple of 32)
-    int    m_key = 6;                         ///< pitch class of the key
-    int    m_scale = 1;                       ///< index into ScaleNames
-    double m_bpm = 145.0;                     ///< tempo the track settles on
-    int    m_style = 1;                       ///< StyleId the track plays in (from the walk)
-    int    m_primaryPattern = 0;              ///< bass pattern most of the time
-    int    m_secondaryPattern = 1;            ///< bass pattern for variations
-    float  m_gate = 0.7f;                     ///< bass note length as a fraction of the slot
-    int    m_kickEngine = -1;                 ///< override of kick.engine, -1 = the knob
-    int    m_kickClip = -1;                   ///< override of kick.clip, -1 = the knob
-    float  m_kickMacro[NumKickMacros] = {};   ///< recipe, each -1..1
-    float  m_bassMacro[NumBassMacros] = {};   ///< recipe, each -1..1
-    float  m_acidVoicing[NumAcidVoicings] = {
+    int      m_index = 0;                       ///< track number in the set
+    int      m_firstBar = 0;                    ///< bar the track starts on
+    int      m_bars = 256;                      ///< length in bars (a multiple of 32)
+    int      m_key = 6;                         ///< pitch class of the key
+    int      m_scale = 1;                       ///< index into ScaleNames
+    double   m_bpm = 145.0;                     ///< tempo the track settles on
+    int      m_style = 1;                       ///< StyleId the track plays in (from the walk)
+    int      m_primaryPattern = 0;              ///< bass pattern most of the time
+    int      m_secondaryPattern = 1;            ///< bass pattern for variations
+    BassLine m_bassLine;                        ///< the two-bar line of the pattern bass (BassLine.h, 25.12.2026)
+    float    m_gate = 0.7f;                     ///< bass note length as a fraction of the slot
+    int      m_kickEngine = -1;                 ///< override of kick.engine, -1 = the knob
+    int      m_kickClip = -1;                   ///< override of kick.clip, -1 = the knob
+    float    m_kickMacro[NumKickMacros] = {};   ///< recipe, each -1..1
+    float    m_bassMacro[NumBassMacros] = {};   ///< recipe, each -1..1
+    float    m_acidVoicing[NumAcidVoicings] = {
         0.0f, 1.0f, 0.0f
     };   ///< barycentric weights of the acid voicings (clean, driven, liquid)
     VoiceRecipe m_voice[PolyInstances];   ///< the sound of each polyphonic voice (PolyInstance order; 19.09.2026)

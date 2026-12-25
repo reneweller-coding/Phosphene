@@ -10,8 +10,10 @@ add_library(PhospheneCore STATIC
     src/Bass.cpp
     src/Perc.cpp
     src/Acid.cpp
+    src/JawariString.cpp
     src/Poly.cpp
     src/WaveTable.cpp
+    src/WaveTableDrawn.cpp
     src/WaveTableFile.cpp
     src/Reverb.cpp
     src/Dynamics.cpp
@@ -36,6 +38,7 @@ add_library(PhospheneCore STATIC
     src/Corpus.cpp
     src/CorpusTables.cpp
     src/Model.cpp
+    src/BassLine.cpp
     src/Composer.cpp
     src/ComposerControls.cpp
     src/ComposerLevels.cpp

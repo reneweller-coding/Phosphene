@@ -133,7 +133,8 @@ Sektionslängen, Bass-Onsets, Kick-Spektrum), nicht nur behauptet. Werkzeug: `To
   nicht über Voicings. maj7 nur selten und nur auf bVI/bIII. Dieselbe Regel zwischen den beiden Flächen
   (10.11.2026): hält das Pad in einem Drone-Abschnitt die kleine Sexte (iv, bVI, das phrygische Pad auf der
   Tonika), lässt die Drone ihre Quinte weg und hält die Oktave -- die Sexte läge einen Halbton darüber.
-- **Bass ist Orgelpunkt:** b2 und Leitton im Bass nur als Auftakt (höchstens zwei Sechzehntel am Taktende).
+- **Bass ist Orgelpunkt mit eigener Linie** (6.5, 25.12.2026): Terz, Quarte, Quinte, Sexte, Septime darunter und Sekunde als
+  feste Töne einer Zwei-Takt-Linie; b2 und Leitton im Bass nur als Auftakt (höchstens zwei Sechzehntel am Taktende).
   "Bass Follows Chords" folgt dem Grundton, den das Pad hält, nur wo das Pad spielt, und die Drone geht mit.
 - **Die b2 ist in Phrygisch eine Stufe** für Acid und Lead (E–F–E), auch betont (Lead: Zählzeit 2 und 4) und
   gehalten, höchstens ein Viertel der Noten; übrige Farbtöne bleiben Nachbartöne. Lead und Counter schlagen auf
@@ -268,7 +269,7 @@ Literatur pro Baustein steht dabei, wie in der Feedback-Regel "Literatur statt K
 
 **Preset-Bank und Preset-Wahl des Komponisten (26.09.2026, vom Nutzer gewünscht):**
 
-- **Bank (`PresetBank.cpp`, erzeugt aus `Tools/presets/bank_spec.py` über `gen_bank.py`):** je Synth (Kick, Bass, Acid, Lead, Counter, Arp, Stab, Pad, Drone) 16 Gruppen × 64 = 1024 Presets.
+- **Bank (`PresetBank.cpp`, erzeugt aus `Tools/presets/bank_spec.py` über `gen_bank.py`):** je Synth (Kick, Bass, Acid, Lead, Counter, Arp, Stab, Pad, Drone) 16 Gruppen × 64 = 1024 Presets; seit 25.12.2026 dahinter 136 weitere Gruppen (`bank_more.py`), 17.920 Presets im Ganzen, und zwölf gezeichnete Wavetables (`WaveTableDrawn.cpp`: Orgel, Glocke, digitale Stufen, Rohrblatt, Sopran, Growl, gefaltet, FM-Stapel, Treppe, Sägepaar, Saite, Obertongesang) sowie ein fünfter Oszillator der Stimmen, die gezupfte Saite über dem Jawari (`JawariString.h`, nach Skybreaks Sitar; `testString`), die „Sitar Lead“, „Plucked Answer“ und „Plucked Arp“ spielen. Die alten Nummern klingen wie zuvor.
   - Namensschema wie im BerlinSchoolGenerator: Gruppe = Klangart ("Hoover", "Rolling", "Classic 303"), Name = Adjektiv (8, dunkel → hell) + Nomen der Gruppe (8).
   - Die Adjektiv-Achse und die Nomen-Achse spannen die Knopfbereiche der Gruppe auf (Achsen A/B), der Rest streut (R) oder steht fest (C).
   - Jede Gruppe wählt ihr Filtermodell und Modulationsrezepte (LFO auf Cutoff, Wavetable-Position über LFO/Mod-Hüllkurve, Pitch-Dive, einblendendes Vibrato).
@@ -603,6 +604,19 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   (`octaveSlot`), alles nach Bass Variation. Eine Lücke verlängert nur den Weg vom Kick zum nächsten Ton, das Ausklingen
   des Kicks bleibt also richtig bemessen. Danach: dreizehn Rhythmen auf sechzehn Stücke, `.xxx` in 20 % der Takte, Oktaven
   8 % (vorher 2). Ein fest gewähltes Muster gilt wie bisher, mit den Lücken und der Wendung.
+- **Die Basslinie über zwei Takte (25.12.2026, `BassLine.h`).** Gemessen an 60 Bässen zu acht und 250 Schleifen zu zwei
+  Takten aus Psytrance-Packs (nur Statistik): Der Bass sind zwei Takte im Wechsel, gleich im Rhythmus, verschieden in den
+  Tönen; drei bis vier Tonklassen, 67 bis 75 % Tonika, 30 bis 41 % Tonwiederholungen, jeder dritte Schritt ein Sprung ab
+  einer Quarte. Hier waren es 98 % Tonika und 91 % Wiederholungen, in allen fünf Stilen gleich. Jetzt zieht der Track eine
+  Linie aus Rollen (Tonika, Oktave, erster und zweiter fremder Ton) über zwei Takte, in einem Teil der Tracks steht der
+  zweite Takt auf einem anderen Grundton. Je Stil eigene Gewichte für die Figur (rollend, Galopp, Lücke, Offbeat, Triole)
+  und die Linie: Goa bewegt sich am meisten, Progressive lässt am meisten Luft, Dark Forest bleibt am ehesten stehen. Diese
+  Gewichte sind ein Urteil, keine Messung: Die Packs nennen keine Stile. b2, Leitton und Tritonus zieht die Linie nie.
+- **Filterstufen des Basses gedeckelt (25.12.2026, `MaxStageGain`, `MaxGain` in `Filters.h`, `testFilterTop`).** Beim Messen
+  der neuen Bank stand ein Bass („Gritty Fringe“, SEM) beim 21-Fachen seines Eingangs: Der Bass öffnet die Filtermodelle bis
+  zum 0,45-Fachen seiner Rate, und dort trägt die Trapezregel nicht mehr. Die Geschwister haben den Deckel seit dem
+  23.12.2026, Phosphene fehlte er. Die Stimmen (22 kHz) und die 303 (18 kHz) kamen nie dorthin. Die Bassbank ist danach ganz
+  neu gemessen.
 - **Percussion als Schleife (24.12.2026).** Sechzehn Tracks hatten drei Congas: Aus den sechzehn Drehungen eines euklidischen
   Rhythmus gewann die mit der gewünschten Synkopierung, und das war fast immer dieselbe. Die Sechzehntel von Hi-Hat und
   Shaker wurden je Phrase neu gewürfelt, eine Schleife zum Wiedererkennen gab es nicht. In 50 Trance-Kits (MIDI, nur

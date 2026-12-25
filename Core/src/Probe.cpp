@@ -274,6 +274,7 @@ Key Hasher::finish() const
 void warmSharedData()
 {
     for ( int i = 0; i < NumBuiltinWaveTables; ++i ) builtinWaveTable( i );
+    drawnWaveTable( 0 );
     loadWaveTableLibrary();
     loadVoicePack();
     (void)sineTable();

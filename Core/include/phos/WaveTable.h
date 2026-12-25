@@ -41,6 +41,7 @@ namespace phos
 {
 
 constexpr int NumBuiltinWaveTables = 6;   ///< tables written as spectra in code (names in Params.cpp)
+constexpr int NumDrawnWaveTables = 12;    ///< more of them, behind the library's (WaveTableDrawn.cpp)
 constexpr int ClassicTable = 0;           ///< built-in table 0: sine, triangle, saw, square, narrow pulse
 constexpr int ClassicSawFrame = 2;        ///< the sawtooth frame of the Classic table (the supersaw reads it)
 
@@ -164,5 +165,29 @@ int waveLevelFor( double hz, double sampleRate, int current );
  * @return the table
  */
 const WaveTable &builtinWaveTable( int index );
+/** @brief The drawn tables (WaveTableDrawn.cpp, 25.12.2026), in the order the `table` parameter lists them behind the library. */
+enum class DrawnWaveTableE : int
+{
+    ORGAN = 0,   ///< drawbars, five registrations
+    BELL,        ///< a struck bar, bright to dull
+    STEPS,       ///< eight unrelated digital spectra
+    REED,        ///< a closed pipe blown harder
+    SOPRANO,     ///< a woman's vowels, a o u i e
+    GROWL,       ///< two formants that cross
+    FOLD,        ///< a sine through a wave folder
+    FM_STACK,    ///< a sine, modulated twice over
+    STAIRS,      ///< a saw at a low sample rate
+    SAW_PAIR,    ///< two saws drawing together
+    STRING,      ///< plucked, from the middle to the bridge
+    OVERTONE,    ///< a whistling band over a fundamental
+    COUNT
+};
+static_assert( static_cast<int>( DrawnWaveTableE::COUNT ) == NumDrawnWaveTables, "the drawn tables and their count" );
+/**
+ * @brief A drawn table, all of them built on first use -- in prepare(), never on the audio thread.
+ * @param[in] index  the table (DrawnWaveTableE)
+ * @return the table
+ */
+const WaveTable &drawnWaveTable( int index );
 
 }   // namespace phos

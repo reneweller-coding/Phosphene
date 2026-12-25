@@ -943,6 +943,7 @@ enum class PolyOscE : int
     VA,
     FM,
     WAVETABLE,
+    STRING,   ///< the plucked string over the jawari (JawariString.h, 25.12.2026)
     COUNT
 };
 /** @brief Values of poly.osc2: the second oscillator, or none (22.09.2026, round "Klangfarben"). */

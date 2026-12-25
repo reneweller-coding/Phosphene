@@ -17,6 +17,7 @@
 #include "phos/Engine.h"
 #include "phos/FieldLibrary.h"
 #include "phos/SoundPresets.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -28,7 +29,8 @@ using namespace phos;
 /**
  * @brief Renders the presets.
  * @param[in] argc  the number of arguments
- * @param[in] argv  synth, audio file, table, optionally the first preset, how many, and knobs set after each preset
+ * @param[in] argv  synth, audio file, table, optionally the first preset, how many, the step between them, and knobs set
+ *                  after each preset
  * @return 0, 2 on a missing argument, 3 when a file cannot be written
  */
 int main( int argc, char **argv )
@@ -37,6 +39,7 @@ int main( int argc, char **argv )
     const int synth = std::atoi( argv[1] );
     const int first = argc > 4 ? std::atoi( argv[4] ) : 0;
     const int count = argc > 5 ? std::atoi( argv[5] ) : 1 << 20;
+    const int                step = argc > 6 ? std::max( 1, std::atoi( argv[6] ) ) : 1;
     static const char *const names[9] = { "", "bass", "acid", "lead", "counter", "arp", "stab", "pad", "drone" };
     static const PartE       parts[9] = { PartE::KICK, PartE::BASS,  PartE::ACID, PartE::LEAD, PartE::COUNTER,
                                           PartE::ARP,  PartE::STAB,  PartE::PAD,  PartE::DRONE };
@@ -67,12 +70,12 @@ int main( int argc, char **argv )
     }
     std::vector<float> L( 512 ), R( 512 ), out;
     const int          stem = static_cast<int>( parts[synth] );
-    for ( int i = first; i < static_cast<int>( bank.size() ) && i < first + count; ++i )
+    for ( int i = first; i < static_cast<int>( bank.size() ) && i < first + count; i += step )
     {
         const SoundPreset &sp = bank[static_cast<size_t>( i )];
         applySoundPreset( p, module, instance, sp.m_text );
         if ( synth >= 2 ) p.parseText( ( std::string( names[synth] ) + ".delay_send=0" ).c_str() );
-        if ( argc > 6 ) p.parseText( argv[6] );
+        if ( argc > 7 ) p.parseText( argv[7] );
         std::string text = sp.m_text;
         for ( char &c : text )
             if ( c == '\n' || c == '\t' ) c = ';';

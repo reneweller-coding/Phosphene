@@ -1165,39 +1165,41 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                                                     : k == 2 ? ModuleE::ACID
                                                              : ModuleE::POLY;
                 const std::vector<SoundPreset> &bank = factoryPresets( m, k >= 3 ? k - 3 : 0 );
-                const int                       groups = static_cast<int>( bank.size() / 64 );
+                const int                       groups = static_cast<int>( bank.size() ) / PresetsPerGroup;
                 if ( groups <= 0 ) continue;
                 const int st = std::clamp( w.m_style, 0, 4 );
                 // The counter never plays the lead's sound (23.09.2026, round "Counter": another oscillator, and so
                 // another table), with presets too: a group of the lead's oscillator is left out (26.09.2026 -- on the
-                // listening seed both played Vocal Formant, and drop 2 lost its lift, testClimax).
-                auto oscOf = []( const SoundPreset &sp )
+                // listening seed both played Vocal Formant, and drop 2 lost its lift, testClimax). Two wavetables are
+                // two sounds since 25.12.2026 -- an organ and a plucked string --, so there the table decides: a group
+                // that has the lead's is left out, another one counts for a third.
+                const int leadSource =
+                    k == 4
+                        ? presetSource( factoryPresets( ModuleE::POLY, 0 )[static_cast<size_t>( w.m_soundPreset[3] )] )
+                        : -1;
+                std::vector<double> weight( static_cast<size_t>( groups ), 0.0 );
+                double              total = 0.0;
+                for ( int g = 0; g < groups; ++g )
                 {
-                    for ( const auto &kv : sp.m_values )
-                        if ( kv.first == poly::OSC ) return static_cast<int>( std::lround( kv.second ) );
-                    return -1;
-                };
-                const int leadOsc =
-                    k == 4 ? oscOf( factoryPresets( ModuleE::POLY, 0 )[static_cast<size_t>( w.m_soundPreset[3] )] )
-                           : -1;
-                double weight[16] = {}, total = 0.0;
-                for ( int g = 0; g < groups && g < 16; ++g )
-                {
-                    double wg = static_cast<double>( bank[static_cast<size_t>( g * 64 )].m_style[st] );
+                    const size_t first = static_cast<size_t>( g * PresetsPerGroup );
+                    double       wg = static_cast<double>( bank[first].m_style[st] );
                     for ( int back = 1; back <= 2 && i - back >= 0; ++back )
-                        if ( m_walk[static_cast<size_t>( i - back )].m_soundPreset[k] / 64 == g ) wg /= 6.0;
-                    if ( leadOsc >= 0 && oscOf( bank[static_cast<size_t>( g * 64 )] ) == leadOsc ) wg = 0.0;
-                    weight[g] = wg;
+                        if ( m_walk[static_cast<size_t>( i - back )].m_soundPreset[k] / PresetsPerGroup == g )
+                            wg /= 6.0;
+                    for ( size_t n = 0; leadSource >= 0 && n < static_cast<size_t>( PresetsPerGroup ); ++n )
+                        if ( presetSource( bank[first + n] ) == leadSource ) wg = 0.0;
+                    if ( leadSource >= FirstTableSource && presetSource( bank[first] ) >= FirstTableSource ) wg /= 3.0;
+                    weight[static_cast<size_t>( g )] = wg;
                     total += wg;
                 }
                 double u = static_cast<double>( rp.uniform() ) * total;
                 int    g = 0;
-                while ( g < groups - 1 && u >= weight[g] )
+                while ( g < groups - 1 && u >= weight[static_cast<size_t>( g )] )
                 {
-                    u -= weight[g];
+                    u -= weight[static_cast<size_t>( g )];
                     ++g;
                 }
-                w.m_soundPreset[k] = g * 64 + rp.below( 64 );
+                w.m_soundPreset[k] = g * PresetsPerGroup + rp.below( PresetsPerGroup );
             }
         }
         m_walk.push_back( w );
@@ -1302,20 +1304,21 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
     // after them keeps its value.
     Rng r;
     r.seed( trackSeed( index ) );
-    static const double PatternWeights[NumBassPatterns] = { 0.45, 0.20, 0.12, 0.08, 0.15 };
+    const BassStyle &bass = bassStyle( static_cast<StyleIdE>( t.m_style ) );   // the style's families (25.12.2026)
+    t.m_bassLine = drawBassLine( mixSeed( trackSeed( index ), 0x4C494E45ull ), bass, t.m_scale );   // "LINE"
     // Auto (24.12.2026, the default): the first track draws its pattern as the others do. "Rolling" was the knob's
     // default and the first track takes the knobs as they are, so every single track and every set's first rolled.
     const int patternKnob = p.getInt( cb + compose::BASS_PATTERN );
     Rng       firstPattern;
     firstPattern.seed( mixSeed( trackSeed( index ), 0x4155544Full ) );   // "AUTO"
-    t.m_primaryPattern = patternKnob >= NumBassPatterns ? pick( firstPattern, PatternWeights, NumBassPatterns )
+    t.m_primaryPattern = patternKnob >= NumBassPatterns ? pick( firstPattern, bass.m_pattern, NumBassPatterns )
                                                         : std::max( patternKnob, 0 );
     t.m_secondaryPattern = t.m_primaryPattern == 0 ? 1 : 0;
     if ( index > 0 )
     {
         if ( r.uniform() < tv )
         {
-            t.m_primaryPattern = pick( r, PatternWeights, NumBassPatterns );
+            t.m_primaryPattern = pick( r, bass.m_pattern, NumBassPatterns );
         }
         double wp[NumBassPatterns] = { 0.40, 0.30, 0.20, 0.05, 0.05 };
         wp[t.m_primaryPattern] = 0.0;
@@ -1598,6 +1601,22 @@ static bool followsHere( const TrackPlan &plan, int inTrack )
     if ( inTrack < 0 || inTrack >= plan.m_bars ) return false;
     const BarPlan bp = planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed, inTrack );
     return ( bp.m_parts & partBit( MelodyPartE::PAD ) ) != 0 && plan.m_melody.m_present[mpIndex( MelodyPartE::PAD )];
+}
+
+/**
+ * @brief The bar the bass line starts in (BassLine.h): sixteen bars into the first groove, or with the first drop.
+ * @param[in] form  the track's form
+ * @return the bar within the track
+ */
+static int bassLineFrom( const FormPlan &form )
+{
+    for ( int i = 0; i < form.m_count; ++i )
+    {
+        const Section &s = form.m_section[i];
+        if ( s.m_type == SectionTypeE::GROOVE ) return s.m_startBar + 16;
+        if ( s.m_type == SectionTypeE::DROP ) return s.m_startBar;
+    }
+    return form.m_bars;
 }
 
 /**
@@ -1972,6 +1991,12 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             for ( int b = 0; on && b < BeatsPerBar; ++b )
                 if ( ( beats >> b ) & 1 ) ownHoles |= 1u << ( b * 3 + slot );
         }
+        // The two-bar line (BassLine.h, 25.12.2026) from the groove's second half to the outro: the root alone first, so
+        // that its coming in is an event, and alone again where the next track takes over. A turn then only closes every
+        // eighth bar, always the same one.
+        const bool lineOn = !plan.m_bassNeural && !plan.m_bassRhythm &&
+                            plan.m_bassLine.on( bassStyle( static_cast<StyleIdE>( plan.m_style ) ), bassVar );
+        const bool lineHere = lineOn && bp.m_type != SectionTypeE::OUTRO && inTrack >= bassLineFrom( plan.m_form );
         // The learned bass has a phrase of its own length (BassPhraseBars, eight bars) and reads the
         // bar of the track with it; the figures above keep their four-bar phrase, so switching the
         // knob cannot move a single note the pattern generator places.
@@ -2041,9 +2066,16 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             // makes two consecutive eight-bar groups of a core differ (Form.cpp, GroupFigures), and
             // the learned phrase repeats every BassPhraseBars bars and could not do that by itself.
             int phraseFigure = -1;
-            if ( beat == 3 && ownOn && ( barInPhrase + 1 ) % ownEvery == 0 ) phraseFigure = ownFigure;
-            if ( beat == 3 && barInPhrase == 1 && varyBar2 && !ownOn ) phraseFigure = figure2;
-            if ( beat == 3 && barInPhrase == 3 && varyBar4 ) phraseFigure = figure4;
+            if ( lineHere )
+            {
+                if ( beat == 3 && ownOn && inTrack % 8 == 7 ) phraseFigure = ownFigure;
+            }
+            else
+            {
+                if ( beat == 3 && ownOn && ( barInPhrase + 1 ) % ownEvery == 0 ) phraseFigure = ownFigure;
+                if ( beat == 3 && barInPhrase == 1 && varyBar2 && !ownOn ) phraseFigure = figure2;
+                if ( beat == 3 && barInPhrase == 3 && varyBar4 ) phraseFigure = figure4;
+            }
             if ( !plan.m_bassNeural ) figure = phraseFigure;
             // The group's own change: every eight-bar group of a core ends on a figure that differs
             // from the previous group's, so two consecutive groups can never be the same bars.
@@ -2072,7 +2104,15 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                 if ( plan.m_bassNeural )
                     pitch =
                         baseRoot + plan.m_bassRel[secondary ? 1 : 0][( barInBassPhrase * BeatsPerBar + beat ) * 3 + s];
-                if ( family && figure < 0 && beat % 2 == 1 && s == octaveSlot ) pitch += 12;
+                if ( family && !lineHere && figure < 0 && beat % 2 == 1 && s == octaveSlot ) pitch += 12;
+                if ( lineHere && figure < 0 )
+                {
+                    const int over = plan.m_bassLine.semitones( inTrack, beat, BassSlots - onsets + s, bp.m_climax );
+                    // On a chord's root the line keeps its shape and takes that chord's fifth for its other tones.
+                    pitch = root + ( shift == 0 || over % 12 == 0 ? over
+                                                                  : scaleDegree( plan.m_scale, chordDeg + 4 ) -
+                                                                        scaleDegree( plan.m_scale, chordDeg ) );
+                }
                 if ( figure >= 0 )
                 {
                     const int idx = 3 - onsets + s;

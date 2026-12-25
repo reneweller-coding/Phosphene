@@ -451,8 +451,8 @@ const ParamDesc BassParams[bass::COUNT] = {
 const char *const DelayTimeNames[] = {
     "1/16", "1/8", "3/16", "1/4", "3/8", "1/2"
 };   ///< the tempo delay's times, in notes
-const char *const PolyOscNames[] = { "Supersaw", "VA", "FM",
-                                     "Wavetable" };   ///< poly.osc: the first oscillator's engine
+const char *const PolyOscNames[] = { "Supersaw", "VA", "FM", "Wavetable",
+                                     "String" };   ///< poly.osc: the first oscillator's engine
 const char *const PolyOsc2Names[] = { "Off", "Supersaw", "VA", "FM",
                                       "Wavetable" };   ///< poly.osc2: the second oscillator's engine, or none
 /** @brief poly.osc2_interval: the second oscillator's interval */
@@ -470,10 +470,10 @@ const char *const PolyOsc2IntervalNames[] = { "-2 Oct", "-1 Oct", "-5th", "Uniso
  */
 #define PHOS_WT( index, name, id, lane, fallback ) name,
 /** @brief poly.table: the wavetables. */
-const char *const WaveTableNames[] = {
-    "Classic", "Vocal", "Glass", "PWM", "Sync", "Formant Saw",
+const char *const WaveTableNames[] = { "Classic", "Vocal",    "Glass",  "PWM",      "Sync",    "Formant Saw",
 #include "phos/WaveTableList.inl"
-};
+                                       "Organ",   "Bell",     "Steps",  "Reed",     "Soprano", "Growl",
+                                       "Fold",    "FM Stack", "Stairs", "Saw Pair", "String",  "Overtone" };
 #undef PHOS_WT
 static_assert( sizeof( WaveTableNames ) / sizeof( WaveTableNames[0] ) == NumWaveTables,
                "the table choice list and NumWaveTables have come apart" );
@@ -583,7 +583,7 @@ const ParamDesc AcidParams[acid::COUNT] = {
 
 /** @brief A polyphonic voice (lead, counter, arp, stab, pad, drone). */
 const ParamDesc PolyParams[poly::COUNT] = {
-    { "osc", "Oscillator", "", 0.0f, 3.0f, 0.0f, CurveE::CHOICE, PolyOscNames },
+    { "osc", "Oscillator", "", 0.0f, 4.0f, 0.0f, CurveE::CHOICE, PolyOscNames },
     { "detune", "Detune", "", 0.0f, 1.0f, 0.55f, CurveE::LINEAR },
     { "mix", "Mix", "", 0.0f, 1.0f, 0.75f, CurveE::LINEAR },
     { "dynamic_detune", "Dynamic Detune", "", 0.0f, 1.0f, 0.6f, CurveE::LINEAR },

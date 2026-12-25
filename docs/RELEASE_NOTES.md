@@ -1,6 +1,22 @@
 # Phosphene release notes
 
-## Next (24.12.2026, not released)
+## Next (25.12.2026, not released)
+
+**Many more sounds** (25.12.2026). 136 new preset groups of 64 behind the ones that were there, 17,920 presets instead of
+9,216, and twelve new wavetables (an organ, a bell, a reed, a soprano, a growl, a folded sine, an overtone singer and more). The composer draws from all of them, and
+two tracks in a row share a kind of sound about half as often as before.
+
+**A sitar for the Goa side.** The melodic voices have a fifth oscillator, a plucked string over a jawari: its overtones are
+thrown up and swept down while it rings, two sympathetic strings answer it left and right, and the glide is the meend.
+Sitar Lead, Plucked Answer and Plucked Arp play it. The model comes from Skybreak and was made to fit the voices here.
+
+**No more bursts from the bass's filter.** With the filter far open, the circuit models of the bass (above all the SEM,
+the Polivoks, the Wasp and the diode ladder) could run away to many times their input for a moment. They no longer open
+beyond what they can hold: 28 kHz, or 14 kHz where the bass runs without oversampling.
+
+**Basses with a line of their own** (25.12.2026). The bass stood on its root with 98 per cent of its notes, in every style.
+In the MIDI packs of the genre it is two bars in turn, three or four tones, the root two notes in three. Each track now
+draws such a line, Goa the most mobile one, Dark Forest the most stubborn, Progressive with the most air.
 
 **Melodies that come back, and less friction** (23.12.2026). The lead now has a form that says its phrase three times
 and answers it, the second phrase often takes the rhythm of the first, and in two tracks of three the buildup to the

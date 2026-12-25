@@ -151,6 +151,7 @@ if(NOT ANDROID AND CMAKE_SYSTEM_PROCESSOR MATCHES "(x86_64|AMD64|x64)")
         add_executable(phos_vectest_${variant} vectest.cpp ${CMAKE_SOURCE_DIR}/Core/src/Halfband.cpp
                        ${CMAKE_SOURCE_DIR}/Core/src/Perc.cpp ${CMAKE_SOURCE_DIR}/Core/src/Params.cpp
                        ${CMAKE_SOURCE_DIR}/Core/src/Poly.cpp ${CMAKE_SOURCE_DIR}/Core/src/WaveTable.cpp
+                       ${CMAKE_SOURCE_DIR}/Core/src/JawariString.cpp ${CMAKE_SOURCE_DIR}/Core/src/WaveTableDrawn.cpp
                        ${CMAKE_SOURCE_DIR}/Core/src/WaveTableFile.cpp
                        ${CMAKE_SOURCE_DIR}/Core/src/Model.cpp)
         target_include_directories(phos_vectest_${variant} PRIVATE ${CMAKE_SOURCE_DIR}/Core/include)

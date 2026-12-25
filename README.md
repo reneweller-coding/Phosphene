@@ -70,14 +70,14 @@ and the master. Along the bottom the modulation of every voice.
   (trained on statistics of a MIDI corpus) second; tracks overlap and hand over like a DJ mix.
 * **256 sets to begin with.** The Sets button opens the factory's sets -- every start style through the five energy
   arcs, from half an hour to a night of five hours -- and your own; the one taken plays from its start.
-* **Nine synthesizers, 9216 sound presets.** Kick (sweep or resonator, tuned to the key and
+* **Nine synthesizers, 17,920 sound presets.** Kick (sweep or resonator, tuned to the key and
   phase-locked to the bass), rolling bass (oscillator and sub), a 303 acid on a diode ladder with
   accent, slide, squelch comb and disperser, and six polyphonic voices — lead, counter, arp, stab,
-  pad, drone — with supersaw, VA, FM or wavetable oscillators (464 tables), a second oscillator, a
+  pad, drone — with supersaw, VA, FM or wavetable oscillators (482 tables), a second oscillator, a
   state-variable filter or nine circuit-modelled filters (Moog ladder, Prophet, Juno, SEM, Xpander,
   diode ladder, Korg35, Polivoks, Wasp), amp, filter and mod envelopes, four LFOs and an eight-slot
-  mod matrix. For every track the composer picks a preset per synth by style — 1024 per synth, in
-  sixteen named groups — and evens their loudness out.
+  mod matrix. For every track the composer picks a preset per synth by style — 2048 for most, in
+  32 named groups — and evens their loudness out.
 * **A twelve-lane percussion kit** with five synthesis engines, grooves and fills; **effects** —
   risers, zips, impacts, a sub drop, a shamanic bed, spoken phrases and NASA's sounds from space —
   with flanger, phaser, frequency shifter and stutter.

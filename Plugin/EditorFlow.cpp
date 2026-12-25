@@ -85,7 +85,7 @@ void SignalFlow::paint( juce::Graphics &g )
               "Score\nmelody (genre rules + learned model), bass rhythm,\npercussion grooves and fills, effect events",
               setC, 9.5f );
     const auto sound =
-        node( 345, 56, 310, 42, "Sound\na preset per synth and track (9216 of them),\nsection rides, drop 2's lift",
+        node( 345, 56, 310, 42, "Sound\na preset per synth and track (17920 of them),\nsection rides, drop 2's lift",
               setC, 9.5f );
     const auto mix =
         node( 670, 56, 310, 42, "Mix\nlevel, presence and audibility match\n(probe renders), Auto Gain", setC, 9.5f );

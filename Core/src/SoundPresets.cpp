@@ -6,6 +6,7 @@
  */
 #include "phos/SoundPresets.h"
 
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <mutex>
@@ -37,6 +38,17 @@ bool presetLeaves( ModuleE m, int k )
                k == poly::HALL_GATE;
     default: return false;
     }
+}
+
+int presetSource( const SoundPreset &preset )
+{
+    int osc = -1, table = 0;
+    for ( const auto &kv : preset.m_values )
+    {
+        if ( kv.first == poly::OSC ) osc = static_cast<int>( std::lround( kv.second ) );
+        if ( kv.first == poly::TABLE ) table = static_cast<int>( std::lround( kv.second ) );
+    }
+    return osc == static_cast<int>( PolyOscE::WAVETABLE ) ? FirstTableSource + table : osc;
 }
 
 namespace

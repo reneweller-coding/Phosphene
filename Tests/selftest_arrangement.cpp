@@ -1615,6 +1615,9 @@ void testGenreRulesFilterRuns()
  * is a variation at a phrase end, one or two sixteenths before the next bar -- held under the drone's tonic it is a
  * minor ninth in the low register. And with "Bass Follows Chords" on, a drone left on the tonic stands a step or a
  * semitone against the bass: where the bass goes, the drone goes.
+ *
+ * 25.12.2026: the bass is a line of two bars now (BassLine.h) and may hold its fifth as long as its root on the first
+ * beat, so the root is read off the same set composed with compose.bass_variation=0, where the bass is its root alone.
  */
 void testGenreRulesBassAndDrone()
 {
@@ -1634,11 +1637,18 @@ void testGenreRulesBassAndDrone()
         const int              bars = 5 * 128;
         c.composeBars( p, 0, bars, ev );
         ++sets;
+        // The same set with the bass on its root alone.
+        ParamStore plain;
+        plain.parseText( p.toText( true ).c_str() );
+        plain.parseText( "compose.bass_variation=0" );
+        std::vector<NoteEvent> roots;
+        Composer               twin( 0xBA55ull + static_cast<uint64_t>( run ) * 104729ull );
+        twin.composeBars( plain, 0, bars, roots );
         // The bass's tonic per bar: the pitch class its notes hold longest on the bar's first beat, which no
         // figure touches.
         std::vector<std::array<double, 12>> hold( static_cast<size_t>( bars ) );
         for ( auto &h : hold ) h.fill( 0.0 );
-        for ( const NoteEvent &e : ev )
+        for ( const NoteEvent &e : roots )
         {
             const int bar = static_cast<int>( e.m_beat / BeatsPerBar );
             if ( e.m_part == PartE::BASS && bar >= 0 && bar < bars && e.m_beat - bar * BeatsPerBar < 1.0 )

@@ -1,7 +1,8 @@
 /**
  * @file PresetBank.cpp
- * @brief The factory preset bank (26.09.2026; SoundPresets.h, bankPresets): sixteen groups of sixty-four presets for
- *        each of nine synths, built from the table Tools/presets/gen_bank.py writes (PresetBankData.inl).
+ * @brief The factory preset bank (26.09.2026; SoundPresets.h, bankPresets): groups of sixty-four presets for each of
+ *        nine synths -- sixteen of them at first, 28 or 32 since 25.12.2026 --, built from the table
+ *        Tools/presets/gen_bank.py writes (PresetBankData.inl).
  *
  * The user: "mindestens 1024 (sinnvolle!) Presets pro Synth ... mit ordentlichem Gebrauch der neuen
  * Modulationsfähigkeiten", named "cool ... angelehnt an die Preset-Namen im BerlinSchoolGenerator oder im AmbientSynth
@@ -11,7 +12,8 @@
  * column's ('B'), a seeded draw ('R') or a constant ('C') -- and are set in the knob's normalised space, so a
  * logarithmic range (a cutoff, a decay) spreads its eight steps evenly to the ear. A group also names the filter
  * models that suit it (one is drawn) and its modulation recipes (each with a chance; '@' becomes the next free LFO,
- * '#' the next free slot of the matrix, a source of -1 that LFO). The same index is always the same sound.
+ * '#' the next free slot of the matrix, a source of -1 that LFO). The same index is always the same sound: new groups
+ * go to the end of a bank.
  * @author Rene Weller
  */
 #include "phos/SoundPresets.h"
@@ -64,14 +66,20 @@ struct Group
     std::vector<Filter> m_filters;    ///< the filter models it allows
     std::vector<Mod>    m_mods;       ///< its modulation recipes
 };
-/** @brief A synth: its label, module and instance, its eight adjectives and its sixteen groups. */
+/** @brief A synth: its label, module and instance, its eight adjectives and its groups. */
 struct Synth
 {
     const char        *m_label;      ///< the bank's label: the module's key prefix
     ModuleE            m_module;     ///< the module
     int                m_instance;   ///< the instance
     const char        *m_adj[8];     ///< its eight adjectives
-    std::vector<Group> m_groups;     ///< its sixteen groups
+    std::vector<Group> m_groups;     ///< its groups
+};
+/** @brief A bank's level corrections (PresetTrims.inl). */
+struct Trims
+{
+    const short *m_tenths;   ///< a preset's correction in tenths of a dB
+    int          m_count;    ///< how many presets have one
 };
 
 #include "PresetBankData.inl"
@@ -190,7 +198,7 @@ std::vector<SoundPreset> build( const Synth &s )
     const int                count = ParamStore::moduleCount( s.m_module );
     uint64_t                 salt = 0x50524553'45544231ull;   // "PRESETB1"
     for ( const char *c = s.m_label; *c != 0; ++c ) salt = mixSeed( salt, static_cast<uint64_t>( *c ) );
-    out.reserve( s.m_groups.size() * 64 );
+    out.reserve( s.m_groups.size() * static_cast<size_t>( PresetsPerGroup ) );
     for ( size_t g = 0; g < s.m_groups.size(); ++g )
     {
         const Group &grp = s.m_groups[g];
@@ -252,7 +260,8 @@ std::vector<SoundPreset> build( const Synth &s )
                                   : s.m_module == ModuleE::BASS ? 1
                                   : s.m_module == ModuleE::ACID ? 2
                                                                 : 3 + s.m_instance;
-                if ( out.size() < 1024 ) sp.m_trimDb = 0.1f * static_cast<float>( PresetTrimTenths[synth][out.size()] );
+                if ( static_cast<int>( out.size() ) < PresetTrims[synth].m_count )
+                    sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[out.size()] );
                 for ( int k = 0; k < count; ++k )
                     if ( !presetLeaves( s.m_module, k ) ) sp.m_values.emplace_back( k, p.get( base + k ) );
                 out.push_back( std::move( sp ) );

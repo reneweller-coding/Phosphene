@@ -1454,6 +1454,130 @@ void testMelodyMidi()
 // ---------------------------------------------------------------------------------------------
 
 /** @brief Self test: wavetables. */
+/**
+ * Wide open none of the filter models runs away (25.12.2026): a square wave through each at the bass's highest cutoff
+ * (0.45 of its rate), at an ordinary level and at twice full scale, with the cutoff swept down from there and back.
+ */
+void testFilterTop()
+{
+    section( "the filter models wide open" );
+    constexpr double Sr2 = 96000.0;
+    float            loudest = 0.0f;
+    std::string      peaks;
+    for ( int m = 0; m < static_cast<int>( FilterModelE::COMB ); ++m )
+    {
+        const auto model = static_cast<FilterModelE>( m );
+        float      peak = 0.0f;
+        for ( const float res : { 0.35f, 0.6f, 0.9f } )
+            for ( const float in : { 0.8f, 2.0f } )
+                for ( const float mode : { 0.0f, 0.57f, 1.0f } )
+                {
+                    FilterLane  lane;
+                    const float k = FilterVoicing::feedback( model, res );
+                    for ( int i = 0; i < 48000; ++i )
+                    {
+                        const double t = i / Sr2;
+                        const double fc = 0.45 * Sr2 * std::pow( 2.0, -1.5 * std::fabs( std::sin( 25.0 * t ) ) );
+                        const float  x = std::fmod( 110.0 * t, 1.0 ) < 0.5 ? in : -in;
+                        const float  y =
+                            lane.tick( model, x, static_cast<float>( std::tan( PiD * fc / Sr2 ) ), k, mode );
+                        peak = std::max( peak, std::isfinite( y ) ? std::fabs( y ) / in : 1e9f );
+                    }
+                }
+        loudest = std::max( loudest, peak );
+        peaks += fmt( " %d:%.1f", m, static_cast<double>( peak ) );
+    }
+    check( loudest < 7.0f, "no filter model runs away at the highest cutoff", "peak over the input" + peaks );
+}
+
+/**
+ * @brief The plucked string (JawariString.h, 25.12.2026): in tune at every pitch, rate and buzz, falling as fast as its
+ *        knob says, brighter over the open bridge, and never louder than its pluck.
+ */
+void testString()
+{
+    section( "the plucked string over the jawari" );
+    double worstCents = 0.0, worstRing = 0.0, peak = 0.0, bright[2] = {};
+    int    worstPitch = 0;
+    for ( const double sr : { 44100.0, 48000.0, 96000.0 } )
+        for ( int pitch = 36; pitch <= 96; pitch += 5 )
+            for ( const float buzz : { 0.0f, 1.0f } )
+                for ( const float edge : { 0.2f, 0.9f } )
+                {
+                    JawariString s;
+                    s.prepare( sr );
+                    Rng rng;
+                    rng.seed( 77 );
+                    const double hz = midiToHz( pitch );
+                    s.pluck( hz, hz, edge, 0.13f, 900.0f, rng );
+                    const int          n = static_cast<int>( sr );
+                    std::vector<float> y( static_cast<size_t>( n ) );
+                    double             high = 0.0, all = 0.0;
+                    for ( int i = 0; i < n; ++i )
+                    {
+                        float out[JawariString::OUTS];
+                        s.tick( buzz, out );
+                        y[static_cast<size_t>( i )] = out[JawariString::MAIN];
+                        for ( const float o : out ) peak = std::max( peak, std::fabs( static_cast<double>( o ) ) );
+                        if ( i > 0 && i < n / 5 )
+                        {
+                            const double d =
+                                static_cast<double>( y[static_cast<size_t>( i )] ) - y[static_cast<size_t>( i - 1 )];
+                            high += d * d;
+                            all += static_cast<double>( y[static_cast<size_t>( i )] ) * y[static_cast<size_t>( i )];
+                        }
+                    }
+                    if ( pitch < 70 && sr == 48000.0 ) bright[buzz > 0.5f ? 1 : 0] += high / std::max( 1e-9, all );
+                    // The pitch: the autocorrelation's peak near sixteen periods, between 0.1 and 0.4 s.
+                    const auto corr = [&]( int lag )
+                    {
+                        double c = 0.0;
+                        for ( int i = n / 10; i < 2 * n / 5; ++i )
+                            c += static_cast<double>( y[static_cast<size_t>( i )] ) * y[static_cast<size_t>( i + lag )];
+                        return c;
+                    };
+                    const double period = 16.0 * sr / hz;
+                    int          best = static_cast<int>( period );
+                    double       cb = -1.0e30;
+                    for ( int lag = static_cast<int>( period * 0.98 ); lag <= static_cast<int>( period * 1.02 ) + 1;
+                          ++lag )
+                    {
+                        const double c = corr( lag );
+                        if ( c > cb )
+                        {
+                            cb = c;
+                            best = lag;
+                        }
+                    }
+                    const double a = corr( best - 1 ), b = corr( best + 1 );
+                    const double at = best + 0.5 * ( a - b ) / ( a - 2.0 * cb + b );
+                    const double cents = 1200.0 * std::log2( period / at );
+                    if ( std::fabs( cents ) > std::fabs( worstCents ) )
+                    {
+                        worstCents = cents;
+                        worstPitch = pitch;
+                    }
+                    // The ring: the fundamental's level at 0.2 s against 0.8 s, by its Fourier sum.
+                    const auto level = [&]( double t )
+                    {
+                        std::complex<double> z = 0.0;
+                        const int            len = static_cast<int>( std::round( 0.1 * hz ) * sr / hz );
+                        for ( int i = 0; i < len; ++i )
+                            z += static_cast<double>( y[static_cast<size_t>( static_cast<int>( t * sr ) + i )] ) *
+                                 std::polar( 1.0, -2.0 * PiD * hz * i / sr );
+                        return std::abs( z );
+                    };
+                    const double falls = std::log( level( 0.2 ) / level( 0.8 ) ) / 0.6;   // nepers per second
+                    if ( buzz < 0.5f ) worstRing = std::max( worstRing, std::fabs( falls / ( 3.0 / 0.9 ) - 1.0 ) );
+                }
+    check( std::fabs( worstCents ) < 4.0, "the string is in tune from C2 to C7, at every rate and with the bridge open",
+           fmt( "worst %.2f cents at note %d", worstCents, worstPitch ) );
+    check( worstRing < 0.25, "it falls as fast as its knob says", fmt( "worst %.0f %% off", 100.0 * worstRing ) );
+    check( bright[1] > 1.15 * bright[0], "the open jawari buzzes: more height in the wave",
+           fmt( "%.2f times", bright[1] / std::max( 1e-9, bright[0] ) ) );
+    check( peak < 3.0, "nothing runs away", fmt( "highest peak %.2f", peak ) );
+}
+
 void testWaveTable()
 {
     section( "wavetables" );

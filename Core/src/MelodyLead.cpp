@@ -626,6 +626,8 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
     cr.seed( seed ^ SaltColour ^ 2u );
     Rng sr;   // whether the phrases share their rhythm: a stream of its own, so the draws after it keep their place
     sr.seed( seed ^ SaltLead ^ 0x5348415245ull );
+    Rng er;   // whether the fourth bar says its first half twice: a stream of its own as well
+    er.seed( seed ^ SaltLead ^ 0x4543484Full );   // "ECHO"
     const CorpusRole &role = CorpusRoles[static_cast<int>( CorpusRoleIdE::LEAD )];
     const PitchModel &model = corpusPitchModel( CorpusRoleIdE::LEAD );
     const int         root = m.m_root[LeadI];
@@ -757,6 +759,11 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
                 op = drawIndex( r, ls.m_cellOp, NumCellOps );
             // The second half opens as the first did: bar 6 is bar 2 again, so four bars return before they turn.
             if ( b == 5 ) op = m.m_leadOps[w][1];
+            // One rhythm over eight bars was all a phrase had; half the lines of the packs have two. The fourth bar, where the
+            // first half of the phrase closes, is the place.
+            if ( b == 3 && er.uniform() < 0.45f && cellLegal( ( mask & 0xFFu ) | ( ( mask & 0xFFu ) << 8 ) ) &&
+                 ( mask & 0xFFu ) != ( mask >> 8 ) )
+                op = static_cast<int>( CellOpE::ECHO_HALF );
             m.m_leadOps[w][b] = static_cast<int8_t>( op );
         }
         std::vector<int> cSteps;
@@ -863,6 +870,22 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
                 }
                 bar = t;
                 bFlags = f;
+            }
+            else if ( op == CellOpE::ECHO_HALF )
+            {
+                size_t half = 0;
+                while ( half < cn && cSteps[half] < 8 ) ++half;
+                bar.m_steps.resize( half );
+                bar.m_rels.resize( half );
+                bar.m_src.resize( half );
+                bFlags.resize( half );
+                for ( size_t i = 0; i < half; ++i )
+                {
+                    bar.m_steps.push_back( cSteps[i] + 8 );
+                    bar.m_rels.push_back( cell[i] );
+                    bar.m_src.push_back( static_cast<int>( i ) );
+                    bFlags.push_back( cFlags[i] );
+                }
             }
             else if ( op == CellOpE::THIN )
             {
@@ -1510,7 +1533,7 @@ bool expandContour( const std::vector<int> &parent, const std::vector<std::vecto
 
 const char *const LeadArchetypeNames[NumLeadArchetypes] = { "Phrygian Surge",     "Arch & Drop",  "Pedal & Bounce",
                                                             "Descending Cascade", "Tension Call", "Statement" };
-const char *const CellOpNames[NumCellOps] = { "keep", "cadence", "up", "down", "invert", "shift", "thin" };
+const char *const CellOpNames[NumCellOps] = { "keep", "cadence", "up", "down", "invert", "shift", "thin", "echo" };
 
 double leadArc( int archetype, int barInPhrase )
 {

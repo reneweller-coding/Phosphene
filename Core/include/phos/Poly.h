@@ -41,6 +41,10 @@
  * whose period is given in beats. A table read is a gather, so it runs on the scalar side and hands the
  * kernel a row of samples -- the same code for every vector path, so the lanes stay bit-identical.
  *
+ * **String** (25.12.2026) plucks a string over a sitar's bridge on the middle oscillator and lets two sympathetic
+ * strings ring on the pair beside it (JawariString.h). It is computed on the scalar side as well and enters the kernel
+ * as a row of samples, so everything behind the oscillators -- high pass, filter, envelopes, modulation -- is the same.
+ *
  * The voice filter is a resonant 12 dB state-variable low pass with its own envelope and key
  * tracking; the amplitude envelope is the ADSR of Dsp.h. After the voices a tempo delay (TempoDelay.h)
  * and, when it is switched on, the all-pass disperser (Disperser.h).
@@ -114,6 +118,7 @@
 #include "phos/Params.h"
 #include "phos/PolyKernel.h"
 #include "phos/TempoDelay.h"
+#include "phos/JawariString.h"
 #include "phos/WaveTable.h"
 #include <cmath>
 #include <vector>
@@ -316,6 +321,7 @@ public:
         m_modRng.seed( seed ^ 0x4D4F4452'414E4430ull );   // "MODRAND0"
         for ( int v = 0; v < PolyVoices; ++v )
             m_mod[v].prepare( m_sr, mixSeed( seed, 0x4D4F4456'4F494345ull + static_cast<uint64_t>( v ) ) );
+        m_pluckRng.seed( seed ^ 0x504C5543'4B454431ull );   // "PLUCKED1", salted like the others
     }
     /**
      * @brief The drift walk of one unison slot, in cents (tests).
@@ -495,6 +501,10 @@ private:
     int      m_wtLevel[PolySlotCount] = {};    ///< table level per slot
     bool     m_sawVoice[PolyVoices] = {};      ///< every slot of the voice is the supersaw: the fast path
     bool     m_slotSaw[PolySlotCount] = {};    ///< this slot reads the Classic saw frame rather than the table
+    JawariString m_string[PolyVoices];             ///< the voices' plucked strings (poly.osc "String")
+    bool         m_stringVoice[PolyVoices] = {};   ///< the voice's first oscillator is the string
+    uint8_t m_slotString[PolySlotCount] = {};   ///< which of the string's outputs the slot plays (JawariString::OutE)
+    Rng     m_pluckRng;                         ///< the plucks' scratch, salted against m_phaseRng
     double m_slotHzMul[PolySlotCount] = {};    ///< the slot's pitch against the note (the second oscillator's interval)
     double m_slotSpread[PolySlotCount] = {};   ///< the share of the unison detune the slot plays (Poly.cpp, Osc2Spread)
     double m_lfo2Ph = 0.0;                     ///< the voice LFO's phase: one per instance, free-running

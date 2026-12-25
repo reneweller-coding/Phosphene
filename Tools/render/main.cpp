@@ -948,7 +948,7 @@ int main( int argc, char **argv )
                 std::printf( "\n" );
             }
             // 19.09.2026: each polyphonic voice's sound in this track (Composer.h, VoiceRecipe); -1 is the knob.
-            static const char *const OscNames[] = { "supersaw", "va", "fm", "wavetable" };
+            static const char *const OscNames[] = { "supersaw", "va", "fm", "wavetable", "string" };
             static_assert( sizeof( OscNames ) / sizeof( OscNames[0] ) == static_cast<int>( PolyOscE::COUNT ),
                            "one name per PolyOsc" );
             for ( int v = 0; v < PolyInstances; ++v )

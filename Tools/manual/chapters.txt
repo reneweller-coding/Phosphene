@@ -163,8 +163,10 @@ the tonic.
 == Lead ==
 
 A supersaw after Szabo's measurements of the JP-8000 -- the detune curve, the mix law and the random
-phase per note -- with a dynamic detune that follows the length of the note. The other three
-oscillator types are a virtual-analogue saw and pulse, two-operator FM and a wavetable.
+phase per note -- with a dynamic detune that follows the length of the note. The other four
+oscillator types are a virtual-analogue saw and pulse, two-operator FM, a wavetable and a plucked
+string over a sitar's bridge. For the string, Wave is the edge of the plectrum, Pulse Width the
+place it plucks, FM Decay the ring, Position the buzz of the bridge and Mix the sympathetic strings.
 
 Everything but the kick and the bass is high-passed at its own fundamental, which is what keeps eight
 voices of supersaw out of the bass register.
@@ -511,8 +513,8 @@ envelope on the cutoff, the table position, the resonance, the filter mode, the 
 index, the level or the pan moves the dot as the latest note's voice moves. A knob without it plays
 exactly what it shows.
 
-The factory bank holds 1024 presets for each synth: sixteen groups -- Hoover, Acid Lead, Vocal
-Formant, Rolling, Squelchy, Classic 303, Full-On ... -- of sixty-four each. A group is a grid of eight
+The factory bank holds 2048 presets for each synth (the kick and the drone 1792): groups -- Hoover, Acid
+Lead, Vocal Formant, Sitar Lead, Rolling, Forest Croak, Classic 303, Ping-Pong Acid ... -- of sixty-four each. A group is a grid of eight
 adjectives from dark to bright (the lead's run from Umbral to Supernova) and eight nouns of its own
 (the Hoover's from Hoover to Titan), so "Umbral Mentasm" is the darkest of the Hoovers' second column
 and "Supernova Titan" the brightest of its last. Each preset brings the filter model its group suits

@@ -11,8 +11,11 @@
 #include "SelfTestHelpers.h"
 #include "phos/SoundPresets.h"
 #include "phos/Loudness.h"
+#include "phos/Fft.h"
 #include <cstring>
 #include <algorithm>
+#include <cmath>
+#include <complex>
 #include <cstdlib>
 #include <thread>
 #include <atomic>
@@ -256,13 +259,73 @@ void testModulationDisplay()
 }
 
 /**
- * @brief The preset bank (26.09.2026; PresetBank.cpp): 1024 presets for each of nine synths, names unique within a synth,
- *        every key of the table a real knob, the counter never on the lead's oscillator; with PHOS_BANK_FULL every preset
- *        sounds: finite, audible, without a runaway peak (PHOS_BANK_TRIMS also writes PresetTrims.inl).
+ * @brief What a sound is like, as numbers (Tools/presets/variety.py compares the groups by them): the level of 84 bands of
+ *        a semitone from 65 Hz against the loudest -- the phrase's notes stay the same, so its partials show --, and how
+ *        far each of 24 bands of a third of an octave moves in time, both in dB.
+ * @param[in] sound  the sound, mono at 48 kHz
+ * @return 84 levels, then 24 deviations
+ */
+std::vector<double> soundFeatures( const std::vector<float> &sound )
+{
+    std::vector<double> out;
+    auto                analyse = [&sound]( int size, int hop, int bands, double perOctave, std::vector<double> &power,
+                                            std::vector<double> &moves )
+    {
+        const Fft                         fft( size );
+        std::vector<std::complex<double>> buf( static_cast<size_t>( size ) );
+        std::vector<double>               mean( static_cast<size_t>( bands ), 0.0 ), square = mean, band = mean;
+        power = mean;
+        moves = mean;
+        int frames = 0;
+        for ( size_t at = 0; at + static_cast<size_t>( size ) <= sound.size();
+              at += static_cast<size_t>( hop ), ++frames )
+        {
+            for ( int i = 0; i < size; ++i )
+                buf[static_cast<size_t>( i )] =
+                    sound[at + static_cast<size_t>( i )] * ( 0.5 - 0.5 * std::cos( 6.283185307 * i / size ) );
+            fft.transform( buf, false );
+            std::fill( band.begin(), band.end(), 0.0 );
+            for ( int k = 1; k < size / 2; ++k )
+            {
+                const int b = static_cast<int>( std::floor( perOctave * std::log2( k * 48000.0 / size / 65.0 ) ) );
+                if ( b >= 0 && b < bands ) band[static_cast<size_t>( b )] += std::norm( buf[static_cast<size_t>( k )] );
+            }
+            for ( size_t b = 0; b < band.size(); ++b )
+            {
+                const double db = 10.0 * std::log10( band[b] + 1e-6 );
+                mean[b] += db;
+                square[b] += db * db;
+                power[b] += band[b];
+            }
+        }
+        const double n = std::max( 1, frames ), top = *std::max_element( power.begin(), power.end() ) + 1e-9;
+        for ( size_t b = 0; b < band.size(); ++b )
+        {
+            power[b] = std::max( -60.0, 10.0 * std::log10( power[b] / top + 1e-9 ) );
+            moves[b] = std::sqrt( std::max( 0.0, square[b] / n - mean[b] * mean[b] / ( n * n ) ) );
+        }
+    };
+    std::vector<double> levels, moves, unused;
+    analyse( 8192, 4096, 84, 12.0, levels, unused );
+    analyse( 2048, 1024, 24, 3.0, unused, moves );
+    out.insert( out.end(), levels.begin(), levels.end() );
+    out.insert( out.end(), moves.begin(), moves.end() );
+    return out;
+}
+
+/**
+ * @brief The preset bank (26.09.2026; PresetBank.cpp): 1024 presets at least for each of nine synths in whole groups, names
+ *        unique within a synth, every key of the table a real knob, the counter never on the lead's oscillator or
+ *        wavetable; with PHOS_BANK_FULL every preset sounds: finite, audible, without a runaway peak (PHOS_BANK_TRIMS also
+ *        writes PresetTrims.inl).
+ *
+ * With these the presets PHOS_BANK_FROM names and the ones behind it only are played (a bank's new groups), with
+ * PHOS_BANK_ONLY one bank (0 kick, 1 bass, 2 acid, 3 lead .. 8 drone), with PHOS_BANK_STEP every so many-th; the others
+ * keep their correction. PHOS_BANK_FEATURES=\<file\> writes what each one sounds like (Tools/presets/variety.py).
  */
 void testPresetBank()
 {
-    section( "preset bank: 1024 per synth, unique names, every group sounds" );
+    section( "preset bank: 1024 per synth at least, unique names, every group sounds" );
     std::string unknown;
     const int   bad = bankUnknownKeys( &unknown );
     struct S
@@ -287,6 +350,15 @@ void testPresetBank()
     // rides on the synth's Level.
     const char                   *trimsPath = std::getenv( "PHOS_BANK_TRIMS" );
     std::vector<std::vector<int>> trims( SoundSynths );
+    auto                          number = []( const char *name, int otherwise )
+    {
+        const char *t = std::getenv( name );
+        return t != nullptr && t[0] != 0 ? std::atoi( t ) : otherwise;
+    };
+    const int   only = number( "PHOS_BANK_ONLY", -1 ), from = number( "PHOS_BANK_FROM", 0 );
+    const int   step = std::max( 1, number( "PHOS_BANK_STEP", 1 ) );
+    const char *featuresPath = std::getenv( "PHOS_BANK_FEATURES" );
+    std::FILE  *features = featuresPath != nullptr ? std::fopen( featuresPath, "wb" ) : nullptr;
     // K-weighted RMS (BS.1770's weighting, ungated: a note pattern, not a programme), dB.
     auto kLevel = []( const std::vector<float> &y )
     {
@@ -334,7 +406,11 @@ void testPresetBank()
             return low ? lowLevel( y ) : flat ? rmsDb( y, 0.0, static_cast<double>( y.size() ) ) : kLevel( y );
         };
         const std::vector<SoundPreset> &ps = factoryPresets( sy.m_m, sy.m_inst );
-        if ( ps.size() != 1024 )
+        const int                       bank = sy.m_m == ModuleE::KICK   ? 0
+                                               : sy.m_m == ModuleE::BASS ? 1
+                                               : sy.m_m == ModuleE::ACID ? 2
+                                                                         : 3 + sy.m_inst;
+        if ( ps.size() < 1024 || ps.size() % PresetsPerGroup != 0 )
         {
             ++wrongCount;
             detail += fmt( " %s has %d;", sy.m_key, static_cast<int>( ps.size() ) );
@@ -383,11 +459,14 @@ void testPresetBank()
         // run checks the table's structure only, in seconds -- every preset was rendered when the table was generated.
         const bool          full = std::getenv( "PHOS_BANK_FULL" ) != nullptr || trimsPath != nullptr;
         std::vector<size_t> which;
-        for ( size_t i = 0; full && i < ps.size(); ++i ) which.push_back( i );
+        for ( size_t i = static_cast<size_t>( from ); full && ( only < 0 || only == bank ) && i < ps.size();
+              i += static_cast<size_t>( step ) )
+            which.push_back( i );
         struct R
         {
-            double m_rms = 0.0, m_peak = 0.0, m_k = 0.0;
-            bool   m_finite = true;
+            double              m_rms = 0.0, m_peak = 0.0, m_k = 0.0;
+            bool                m_finite = true;
+            std::vector<double> m_features;
         };
         std::vector<R>      res( which.size() );
         std::atomic<size_t> nextJob{ 0 };
@@ -407,10 +486,12 @@ void testPresetBank()
                 r.m_rms = rmsDb( y, 0.0, static_cast<double>( y.size() ) );
                 if ( trimsPath != nullptr )
                     r.m_k = bed || line ? trimLevel( "mix.kick_mute=0 " + oneLine ) : level( y );
+                if ( features != nullptr ) r.m_features = soundFeatures( y );
             }
         };
         std::vector<std::thread> pool;
-        for ( int t = 0; t < ( trimsPath != nullptr ? 16 : full ? 8 : 1 ); ++t ) pool.emplace_back( work );
+        for ( unsigned t = 0; t < ( full ? std::clamp( std::thread::hardware_concurrency(), 1u, 16u ) : 1u ); ++t )
+            pool.emplace_back( work );
         for ( std::thread &t : pool ) t.join();
         std::vector<double> levels;
         for ( size_t j = 0; j < which.size(); ++j )
@@ -437,14 +518,17 @@ void testPresetBank()
         }
         if ( trimsPath != nullptr )
         {
-            const double ref = trimLevel( "mix.kick_mute=0" );
-            const int    k = sy.m_m == ModuleE::KICK   ? 0
-                             : sy.m_m == ModuleE::BASS ? 1
-                             : sy.m_m == ModuleE::ACID ? 2
-                                                       : 3 + sy.m_inst;
-            for ( const R &r : res )
-                trims[static_cast<size_t>( k )].push_back(
-                    static_cast<int>( std::lround( 10.0 * std::clamp( ref - r.m_k, -20.0, 20.0 ) ) ) );
+            std::vector<int> &t = trims[static_cast<size_t>( bank )];   // the ones not played keep theirs
+            for ( const SoundPreset &sp : ps ) t.push_back( static_cast<int>( std::lround( 10.0f * sp.m_trimDb ) ) );
+            const double ref = which.empty() ? 0.0 : trimLevel( "mix.kick_mute=0" );
+            for ( size_t j = 0; j < which.size(); ++j )
+                t[which[j]] = static_cast<int>( std::lround( 10.0 * std::clamp( ref - res[j].m_k, -20.0, 20.0 ) ) );
+        }
+        for ( size_t j = 0; features != nullptr && j < which.size(); ++j )
+        {
+            std::fprintf( features, "%d,%d,%s", bank, static_cast<int>( which[j] ), ps[which[j]].m_group.c_str() );
+            for ( double v : res[j].m_features ) std::fprintf( features, ",%.1f", v );
+            std::fprintf( features, "\n" );
         }
         std::sort( levels.begin(), levels.end() );
         if ( !levels.empty() )
@@ -456,33 +540,32 @@ void testPresetBank()
     {
         if ( FILE *f = std::fopen( trimsPath, "wb" ) )
         {
-            std::fprintf(
-                f,
-                "// Generated by phos_selftest --only testPresetBank with PHOS_BANK_TRIMS=<this file> (Tests/selftest_modulation.cpp).\n"
-                "/// Do not edit: each preset's level correction in tenths of a dB, kick, bass, acid, lead .. drone, 1024 each.\n"
-                "static const short PresetTrimTenths[9][1024] = {\n" );
-            for ( const std::vector<int> &t : trims )
+            std::fprintf( f, "// Generated by phos_selftest --only testPresetBank with PHOS_BANK_TRIMS=<this file> "
+                             "(Tests/selftest_modulation.cpp).\n"
+                             "// Each preset's level correction in tenths of a dB, a table a bank: kick, bass, acid, "
+                             "lead .. drone.\n" );
+            for ( size_t k = 0; k < trims.size(); ++k )
             {
-                std::fprintf( f, "{" );
-                for ( size_t i = 0; i < 1024; ++i )
-                    std::fprintf( f, "%s%d", i == 0 ? "" : ( i % 32 == 0 ? ",\n" : "," ), i < t.size() ? t[i] : 0 );
-                std::fprintf( f, "},\n" );
+                const std::vector<int> &t = trims[k];
+                std::fprintf( f, "static const short PresetTrims%zu[] = {\n", k );
+                for ( size_t i = 0; i < t.size(); ++i )
+                    std::fprintf( f, "%d%s%s", t[i], i + 1 < t.size() ? "," : "",
+                                  i % 32 == 31 || i + 1 == t.size() ? "\n" : "" );
+                std::fprintf( f, "};   ///< bank %zu\n", k );
             }
-            std::fprintf( f, "};\n" );
+            std::fprintf( f, "/// The tables of every bank.\nstatic const Trims PresetTrims[] = { " );
+            for ( size_t k = 0; k < trims.size(); ++k )
+                std::fprintf( f, "{ PresetTrims%zu, %zu }%s", k, trims[k].size(),
+                              k + 1 < trims.size() ? ", " : " };\n" );
             std::fclose( f );
             std::printf( "    wrote %s\n", trimsPath );
         }
     }
+    if ( features != nullptr ) std::fclose( features );
     // The composer's draw keeps the counter off the lead's oscillator (26.09.2026, Composer.cpp walkAt), as the recipes do.
     {
         ParamStore ps;
         ps.parseText( "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );   // the plans only, no probe renders
-        auto oscOf = []( const SoundPreset &sp )
-        {
-            for ( const auto &kv : sp.m_values )
-                if ( kv.first == poly::OSC ) return static_cast<int>( std::lround( kv.second ) );
-            return -1;
-        };
         int same = 0, seen = 0;
         for ( uint64_t seed : { 864566672ull, 7ull, 42ull } )
         {
@@ -494,15 +577,17 @@ void testPresetBank()
                 const SoundPreset *counter = Composer::presetOf( ps, tp, 4 );
                 if ( lead == nullptr || counter == nullptr ) continue;
                 ++seen;
-                if ( oscOf( *lead ) == oscOf( *counter ) ) ++same;
+                if ( presetSource( *lead ) == presetSource( *counter ) ) ++same;
             }
         }
-        check( seen >= 20 && same == 0, "the composer's counter preset never plays the lead preset's oscillator",
-               fmt( "%d tracks, %d with the same oscillator", seen, same ) );
+        check( seen >= 20 && same == 0,
+               "the composer's counter preset never plays the lead preset's oscillator, nor its wavetable",
+               fmt( "%d tracks, %d with the same one", seen, same ) );
     }
     check( bad == 0, "every key of the preset table is a knob of its synth",
            bad == 0 ? std::string( "all found" ) : fmt( "%d unknown, first %s", bad, unknown.c_str() ) );
-    check( wrongCount == 0 && dupNames == 0, "nine synths with 1024 presets each, no name twice within a synth",
+    check( wrongCount == 0 && dupNames == 0,
+           "nine synths with 1024 presets at least, in whole groups, no name twice within a synth",
            fmt( "%d synths off the count, %d repeated names;%s", wrongCount, dupNames, detail.c_str() ) );
     if ( rendered > 0 )
         check( nonFinite == 0 && silent == 0 && loud == 0,

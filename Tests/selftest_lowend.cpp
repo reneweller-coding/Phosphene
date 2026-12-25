@@ -701,7 +701,8 @@ void testBassRhythm()
     // 13. What was won, and that the roll still rolls. The corpus plays 641 distinct bar patterns at
     //     6.059 bit/bar and the pattern families reach a handful of them; a corpus line, though,
     //     repeats one bar in 86.8 % of its bars (Tools/corpus/bass_rhythm.py, section 2), so more
-    //     patterns per set must not become more patterns per track.
+    //     patterns per set must not become more patterns per track. Since 25.12.2026 a style draws its
+    //     family per track (BassLine.h), so the families reach some thirty of them as well.
     {
         auto survey = [&]( const char *extra, double &modalShare )
         {
@@ -734,8 +735,8 @@ void testBassRhythm()
         double       modalPat = 0.0, modalCor = 0.0;
         const size_t nPat = survey( "", modalPat );
         const size_t nCor = survey( "compose.bass_rhythm=Corpus", modalCor );
-        check( nCor > 3 * nPat && modalCor > 0.55,
-               "the drawn rhythm multiplies the patterns of a set without breaking up the track's figure",
+        check( nCor > 15 && nPat > 15 && modalCor > 0.55 && modalPat > 0.55,
+               "many bar patterns over the sets, drawn or from the families, without breaking up the track's figure",
                fmt( "%zu distinct bars against %zu, the commonest bar of a set still %.0f %% of its bars "
                     "(pattern families %.0f %%)",
                     nCor, nPat, 100.0 * modalCor, 100.0 * modalPat ) );

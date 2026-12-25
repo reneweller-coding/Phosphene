@@ -229,6 +229,8 @@ int main( int argc, char **argv )
     run( "testDiodeLadder", testDiodeLadder );
     run( "testAcid", testAcid );
     run( "testPoly", testPoly );
+    run( "testString", testString );
+    run( "testFilterTop", testFilterTop );
     run( "testAcidColour", testAcidColour );
     run( "testMelody.score", testMelodyScore );
     run( "testMelody.variety", testMelodyVariety );

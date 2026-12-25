@@ -285,6 +285,7 @@ enum class CellOpE : int
     INVERT_END,       ///< the last beat's contour mirrored round its first note
     SHIFT16,          ///< the cell rotated by one sixteenth: every beat note lands just after its beat
     THIN,             ///< two or three weak sixteenths dropped -- the question's open end
+    ECHO_HALF,        ///< the cell's first half twice: the phrase's second rhythm, on its fourth bar (25.12.2026)
     COUNT
 };
 constexpr int NumCellOps = static_cast<int>( CellOpE::COUNT );   ///< number of cell operators

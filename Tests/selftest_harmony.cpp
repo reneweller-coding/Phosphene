@@ -404,12 +404,13 @@ void testHarmonyAuditBank()
             longest = std::max( longest, decay );
         }
     }
-    check( presets == 6 * 1024 && sweeps >= 400 && slowRelease == 0 && longSweep == 0 && wide == 0,
-           "every preset that sweeps its pitch with the modulation envelope lets the sweep run on at the same speed "
-           "after the note (release = 5/3 decay) and ends it within 140 ms; no supersaw preset stands over 0.9",
-           fmt( "%d sweeping presets of %d: %d with another release, %d longer (longest %.0f ms); %d supersaws over 0.9 "
-                "(widest %.2f)",
-                sweeps, presets, slowRelease, longSweep, longest, wide, widest ) );
+    check(
+        presets >= 6 * 1024 && sweeps >= 400 && slowRelease == 0 && longSweep == 0 && wide == 0,
+        "every preset that sweeps its pitch with the modulation envelope lets the sweep run on at the same speed "
+        "after the note (release = 5/3 decay) and ends it within 140 ms; no supersaw preset stands over 0.9",
+        fmt( "%d sweeping presets of %d: %d with another release, %d longer (longest %.0f ms); %d supersaws over 0.9 "
+             "(widest %.2f)",
+             sweeps, presets, slowRelease, longSweep, longest, wide, widest ) );
 }
 
 /**

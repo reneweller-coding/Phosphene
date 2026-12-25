@@ -114,6 +114,16 @@ PHOS_FILTER_INLINE VT fpow2( VT x )
 }
 
 /**
+ * @brief The highest integrator gain of the diode ladder and of the slew-limited state-variable filters (Polivoks, Wasp):
+ *        28 kHz at 96 kHz (the diode ladder's 32). Between 30 and 40 kHz the trapezoidal rule let them run away, to
+ *        thirty times their input (23.12.2026, found in Ephemeris). Here only the bass opens a model that far: the
+ *        voices and the 303 stop at 22 and 18 kHz.
+ */
+constexpr float MaxStageGain = 1.3f;
+/** @brief The other models' (25.12.2026): 34 kHz at 96 kHz. Above it a loud bass ran a hundredfold over its input. */
+constexpr float MaxGain = 2.0f;
+
+/**
  * @brief The Moog transistor ladder (Huovilainen 2004; solved implicitly as D'Angelo and Välimäki 2014):
  *        v0' = w (tanh(x - k v3) - tanh v0), vi' = w (tanh v(i-1) - tanh vi).
  * @param[in,out] v  the four stage voltages (in: the last sample's, the Newton start; out: this sample's)
@@ -231,6 +241,7 @@ PHOS_FILTER_INLINE VT otaCascade( VT *v, VT *s, VT x, VT g, VT k, float d, float
 template <class VT>
 PHOS_FILTER_INLINE VT svfNonlinear( VT *v, VT *s, VT x, VT g, VT R, float L, float a, VT morph, bool toBand = false )
 {
+    if ( L < 1.0f ) g = vmin( g, lanes<VT>( MaxStageGain ) );
     const VT one = lanes<VT>( 1.0f ), Lv = lanes<VT>( L ), Li = lanes<VT>( 1.0f / L ), A = lanes<VT>( a );
     const VT off = Lv * ftanh( A );
     const VT two = lanes<VT>( 2.0f );
@@ -274,6 +285,7 @@ PHOS_FILTER_INLINE VT svfNonlinear( VT *v, VT *s, VT x, VT g, VT R, float L, flo
 template <class VT>
 PHOS_FILTER_INLINE VT diodeLadder( VT *v, VT *s, VT x, VT g, VT k )
 {
+    g = vmin( g, lanes<VT>( MaxStageGain ) );
     const VT one = lanes<VT>( 1.0f ), g2 = g + g;
     for ( int it = 0; it < Newton; ++it )
     {
@@ -471,6 +483,7 @@ struct FilterLane
     float tick( FilterModelE m, float x, float g, float k, float mode )
     {
         float y = 0.0f;
+        if ( m != FilterModelE::COMB ) g = std::min( g, MaxGain );
         switch ( m )
         {
         case FilterModelE::MOOG: y = ladderMoog<float>( m_v, m_s, x, g, k ); break;

@@ -1239,8 +1239,9 @@ void testBassModel()
     }
 
     // 4. Against the pattern generator, measured the way Tools/train/bass_stats.py measures the corpus:
-    //    the pattern families play the root in 97 % of their notes, and the whole point of the fourth
-    //    role is that a real psytrance bass plays it in 59 %.
+    //    the pattern families played the root in 97 % of their notes, and the whole point of the fourth
+    //    role is that a real psytrance bass plays it in 59 %. Since 25.12.2026 the families have a line of
+    //    their own (BassLine.h) and play it in about 85 %: the learned bass still goes further.
     {
         auto rootShare = [&]( const char *extra, double &entropyBits )
         {
@@ -1279,12 +1280,12 @@ void testBassModel()
         const double rPat = rootShare( "", hPat );
         const double rNeu = rootShare( "compose.bass_model=Neural", hNeu );
         // The corpus measurement is 0.589 root share and 2.755 bits; the pattern generator sits at
-        // 0.972 and 0.237, and over the forty full tracks of the plan's A/B the learned bass sits at
+        // 0.845 and 0.972 (0.972 and 0.237 before its line), and over the forty full tracks of the plan's A/B the learned bass sits at
         // 0.704 and 1.824. Twelve short tracks are a small sample of two phrases each, so the bounds
         // here are wide on purpose: what they forbid is a bass that is still a held-down root, and a
         // bass that has wandered out of the register altogether.
-        check( rNeu < 0.85 && rNeu > 0.35 && hNeu > 0.8 && hNeu > 2.0 * hPat,
-               "the learned bass leaves the root the way the corpus does, the pattern families do not",
+        check( rNeu < 0.85 && rNeu > 0.35 && hNeu > 0.8 && hNeu > 1.4 * hPat && rPat > rNeu + 0.1 && rPat < 0.95,
+               "the learned bass leaves the root the way the corpus does, the pattern families less",
                fmt( "root share %.3f against %.3f (corpus 0.589), entropy %.3f against %.3f bits (corpus 2.755)", rNeu,
                     rPat, hNeu, hPat ) );
     }

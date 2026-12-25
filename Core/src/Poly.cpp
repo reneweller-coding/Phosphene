@@ -126,11 +126,13 @@ void Poly::prepare( double sampleRate )
     m_chanOut.assign( static_cast<size_t>( PolyBlock * PolyLanes ), 0.0f );
     m_sendBuf.assign( static_cast<size_t>( PolyBlock ), 0.0f );
     m_wtRow.assign( static_cast<size_t>( PolyBlock * PolySlotCount ), 0.0f );
+    for ( JawariString &s : m_string ) s.prepare( m_sr );
     // Every table this engine can be pointed at is built here, never on the audio thread: a build
     // is ten inverse FFTs per frame. loadWaveTableLibrary() is idempotent, so the three Poly
     // instances share the one load; a missing file is not an error, the built-in tables are the
     // fallback and waveTable() hands one out in its place.
     for ( int i = 0; i < NumBuiltinWaveTables; ++i ) builtinWaveTable( i );
+    drawnWaveTable( 0 );   // (one builds them all)
     loadWaveTableLibrary();
     m_table = &waveTable( 0 );
     m_sawTable = &builtinWaveTable( ClassicTable );
@@ -169,7 +171,8 @@ void Poly::reset()
         m_hpHz[v] = 220.0f;
         m_posEnv[v] = 0.0f;
         m_lfoPh[v] = 0.0;
-        m_sawVoice[v] = false;
+        m_sawVoice[v] = m_stringVoice[v] = false;
+        m_string[v].reset();
         m_glidePitch[v] = m_glideTarget[v] = 60.0;
         m_glideY[v] = m_glideScale[v] = m_glideFmRatio[v] = 0.0;
         voiceCoefs( v );
@@ -225,6 +228,8 @@ void Poly::writeSlotPitch( int voice )
         m_slots.m_mdt[s] = static_cast<float>( std::min( hz * fmRatio / m_sr, 0.45 ) );
         m_wtDt[s] = hz / m_sr;
         m_wtLevel[s] = waveLevelFor( hz, m_sr, -1 );
+        // The meend: the ringing string's length follows the pitch (its slot is the undetuned middle one).
+        if ( u == 3 && m_stringVoice[voice] ) m_string[voice].setPitch( hz );
     }
 }
 
@@ -417,6 +422,11 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
         gains[3] = center;
         detuneScale = 0.5;
         break;
+    case PolyOscE::STRING:
+        // The string in the middle, its two sympathetic strings beside it; they carry their own pitch.
+        gains[2] = gains[4] = side;
+        gains[3] = center;
+        break;
     default: break;
     }
     // The unison limit of the quality level (Quality.h). Only the middle m_unisonLimit of the seven
@@ -491,6 +501,8 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
     // the voice to be the supersaw. With a second oscillator of another kind the voice takes the
     // general path, where each slot says for itself which table it reads (m_slotSaw).
     m_sawVoice[voice] = sup && ( !two || supB );
+    const bool plucked = osc == static_cast<int>( PolyOscE::STRING );
+    m_stringVoice[voice] = plucked;
     // SawTableGain is per slot since 22.09.2026: with two oscillators one slot may read the Classic
     // saw frame while its neighbour reads the voice's table, and the two are normalised to different
     // RMS values.
@@ -542,7 +554,15 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
         m_slots.m_pw[s] = v[poly::PULSE_WIDTH];
         const bool slotSup = slotOsc == static_cast<int>( PolyOscE::SUPERSAW );
         const bool fm = slotOsc == static_cast<int>( PolyOscE::FM );
-        const bool wt = slotOsc == static_cast<int>( PolyOscE::WAVETABLE ) || slotSup;
+        const bool strung = slotOsc == static_cast<int>( PolyOscE::STRING );
+        const bool wt = slotOsc == static_cast<int>( PolyOscE::WAVETABLE ) || slotSup || strung;
+        // Slots 2 to 4 of a plucked voice are the left sympathetic string, the string and the right one; what lies
+        // outside them is silent, and a second oscillator's slot reads its own source.
+        m_slotString[s] = !strung  ? static_cast<uint8_t>( JawariString::OUTS )
+                          : u == 3 ? static_cast<uint8_t>( JawariString::MAIN )
+                          : u == 2 ? static_cast<uint8_t>( JawariString::TARAB_LEFT )
+                          : u == 4 ? static_cast<uint8_t>( JawariString::TARAB_RIGHT )
+                                   : static_cast<uint8_t>( JawariString::SILENT );
         m_slotSaw[s] = slotSup;
         m_slots.m_wWt[s] = wt ? 1.0f : 0.0f;
         m_wtDt[s] = hz / m_sr;
@@ -567,6 +587,14 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
         const double mp = mdt * late;
         m_slots.m_mph[s] = static_cast<float>( mp - std::floor( mp ) );
         m_slots.m_idx[s] = static_cast<float>( 0.7 * fmI * std::pow( static_cast<double>( idxDecay ), late ) );
+    }
+    if ( plucked )
+    {
+        // The pluck itself is not shifted by `late`, a fraction of a sample.
+        const int    s = voice * PolyUnison + 3;
+        const double pull = m_slotHzMul[s] * m_driftFactorHeld[s];
+        m_string[voice].pluck( f0 * pull, f0Note * pull, v[poly::WAVE], v[poly::PULSE_WIDTH], v[poly::FM_DECAY],
+                               m_pluckRng );
     }
     m_hpHz[voice] = std::max( v[poly::HP_FLOOR], static_cast<float>( v[poly::HP_TRACK] * f0Note ) );
     if ( wasIdle )
@@ -796,9 +824,17 @@ void Poly::renderSegment( float *L, float *R, int n )
             m_posEnv[voice] *= m_posDecay;
             m_lfoPh[voice] += m_lfoInc;
             if ( m_lfoPh[voice] >= 1.0 ) m_lfoPh[voice] -= 1.0;
+            // The plucked string: one pass for the voice, the position opens its bridge.
+            float strings[JawariString::OUTS] = {};
+            if ( m_stringVoice[voice] ) m_string[voice].tick( pos, strings );
             for ( int u = uFirst; u < uLast; ++u )
             {
                 const int s = s0 + u;
+                if ( m_slotString[s] < JawariString::OUTS )
+                {
+                    m_wtRow[static_cast<size_t>( i * PolySlotCount + s )] = strings[m_slotString[s]];
+                    continue;
+                }
                 // Per slot since 22.09.2026: a second oscillator may be the supersaw while the first
                 // is a wavetable, and the supersaw reads one frame of the Classic table whatever the
                 // Table parameter says (the DSP round's aliasing figures depend on that frame).

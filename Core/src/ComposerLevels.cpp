@@ -43,8 +43,8 @@ constexpr double PresenceLiftDb = 3.0;    ///< the most they are brought up
 
 constexpr double AudibleLiftDb = 4.0;   ///< the most one line is lifted
 
-constexpr float ToneMost = 3.0f;    ///< 20.10.2026: the largest tone trim either way, dB
-constexpr int   ToneFft = 32768;    ///< the tone reading's Welch segment (Tools/metrics.py's)
+constexpr float ToneMost = 3.0f;   ///< 20.10.2026: the largest tone trim either way, dB
+constexpr int   ToneFft = 32768;   ///< the tone reading's Welch segment (Tools/metrics.py's)
 /** @brief The tone bands' edges in Hz: the kick-and-bass band first, then the four the trims move. */
 constexpr double ToneEdges[5][2] = { { 40, 140 }, { 140, 500 }, { 500, 1500 }, { 1500, 6000 }, { 6000, 16000 } };
 using Tone4 = std::array<float, 4>;   ///< a value per tone band
@@ -640,6 +640,10 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
 
     const int root = bassRootNote( plan.m_key, p.getInt( p.base( ModuleE::COMPOSE ) + compose::BASS_REGISTER ) );
     const BassPatternDef  &pat = BassPatterns[plan.m_primaryPattern];
+    const bool             lineOn = !plan.m_bassNeural && !plan.m_bassRhythm &&
+                                    plan.m_bassLine.on( bassStyle( static_cast<StyleIdE>( plan.m_style ) ),
+                                                        p.get( p.base( ModuleE::COMPOSE ) +
+                                                               compose::BASS_VARIATION ) );   // the line most bars play
     std::vector<NoteEvent> notes;
     for ( int beat = 0; beat < bars * BeatsPerBar; ++beat )
     {
@@ -664,7 +668,9 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
                     ? plan.m_bassRel[0][( ( beat / BeatsPerBar % BassPhraseBars ) * BeatsPerBar + beat % BeatsPerBar ) *
                                             3 +
                                         s]
-                    : 0;   // beat runs over the whole probe, so beat/4 is its bar
+                : lineOn ? plan.m_bassLine.semitones( beat / BeatsPerBar, beat % BeatsPerBar,
+                                                      BassSlots - pat.m_count + s, false )
+                         : 0;   // beat runs over the whole probe, so beat/4 is its bar
             n.m_pitch = static_cast<uint8_t>( std::clamp( root + rel, 0, 127 ) );
             n.m_velocity = 110;
             notes.push_back( n );
