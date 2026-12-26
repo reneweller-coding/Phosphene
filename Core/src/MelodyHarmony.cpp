@@ -449,8 +449,8 @@ void chordTones( int scale, int degree, int out[3] )
 /**
  * @brief The pad voicing of a chord: root position, the fifth above the root, two upper voices.
  *
- * Rule 19 (18.09.2026): the chord's root is the lowest pad note, between D3 and C#4 -- as low as the
- * depth rule allows while kick and bass play (D3 is 147 Hz) -- with the fifth directly above it, so
+ * Rule 19 (18.09.2026): the chord's root is the lowest pad note, between D2 and C#3 (26.12.2026; an octave
+ * higher before) with the fifth directly above it, so
  * the low register is full rather than a single note. The two upper voices are chosen from every pair
  * of chord tones above the fifth that completes the triad (the third must be one of them), with no
  * gap wider than an octave, by the smallest total movement from the voicing before -- the voice
@@ -467,7 +467,7 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
     const int n = padChordIntervals( static_cast<ChordTypeE>( std::clamp( type, 0, NumChordTypes - 1 ) ), scale, degree,
                                      rootSemis, iv );
     const int rootPc = ( ( key + rootSemis ) % 12 + 12 ) % 12;
-    const int root = PadLowest + ( ( rootPc - PadLowest ) % 12 + 12 ) % 12;   // D3 .. C#4
+    const int root = PadLowest + ( ( rootPc - PadLowest ) % 12 + 12 ) % 12;   // D2 .. C#3
     const int fifth = root + iv[0];
     // The reference without a voicing before: every colour tone at its base position.
     std::vector<int> reference = { root, fifth };
@@ -475,7 +475,7 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
     const std::vector<int> &target = ( previous != nullptr && previous->size() >= 2 ) ? *previous : reference;
     // Every upper voice at its lowest octave over the fifth or one or two octaves up; the placement that
     // moves least from the target among those with adjacent voices a minor third to an octave apart and
-    // nothing over G5. If no placement of all the colour tones fits (a high root under a wide chord), the
+    // nothing over G4. If no placement of all the colour tones fits (a high root under a wide chord), the
     // top one is dropped and the search runs again -- the chord keeps its character before its size.
     // (The lowest octave, not the table's: the quartal chord's seventh is listed at 22 and may stand at 10,
     // right over the fifth, which the rule allows and the self test's brute force found.)
@@ -526,11 +526,14 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
 std::vector<int> foundationVoicing( const std::vector<int> &voicing )
 {
     if ( voicing.size() < 2 ) return voicing;
-    // The sub two octaves under the chord root where that stays at F#1 (46 Hz) or above, else one
-    // (22.09.2026, the brief: "immer eine Bassnote in Oktave 1 oder 2 mitfuehren ... bis 50 Hz hinab").
-    // Until then it was one octave down from a D3 .. C#4 root, i.e. D2 .. C#3, 73 .. 139 Hz -- an
-    // octave short of what the brief calls the fundament. The pad's high pass opens to 40 Hz for it.
-    const int sub = voicing[0] - 24 >= PadFoundationLowest ? voicing[0] - 24 : voicing[0] - 12;
+    // The sub in F#1 (46 Hz) .. F2 (22.09.2026, the brief: "immer eine Bassnote in Oktave 1 oder 2 mitfuehren ...
+    // bis 50 Hz hinab"): an octave under the chord root where that stays at F#1 or above. A root of D2 .. F2 lies in
+    // that octave itself since the pads went down (26.12.2026) and carries the foundation. The pad's high pass opens
+    // to 40 Hz for it.
+    const int sub = voicing[0] - 12;
+    if ( sub < PadFoundationLowest )
+        return std::vector<int>(
+            voicing.begin(), voicing.begin() + static_cast<std::ptrdiff_t>( std::min<size_t>( 4, voicing.size() ) ) );
     // Root, fifth and the first colour tone over the sub: at most four voices, as before.
     std::vector<int> out = { sub, voicing[0], voicing[1] };
     if ( voicing.size() > 2 ) out.push_back( voicing[2] );

@@ -740,9 +740,9 @@ const ParamDesc PolyParams[poly::COUNT] = {
  * 18.09.2026 (Melody.h, genre rules): the arp's release is 12 ms instead of 90 ms. The arp plays
  * every sixteenth now, and rule 15 asks for a gate of 15 to 35 % of a sixteenth; with the note at a
  * fifth of a sixteenth and 90 ms of release it sounded for 3.5 sixteenths (self test, section "genre
- * rules", measured before). The pad's high-pass floor is 140 Hz instead of 200 Hz: its voicings now
- * start at D3 (147 Hz) in root position (rule 19), and at 200 Hz the root lost 11 dB; with the floor
- * under it the tracking high pass at f0 treats the root like every other voice.
+ * rules", measured before). The pad's high-pass floor is 100 Hz (140 until 26.12.2026): its voicings start at
+ * D2 (73 Hz) in root position (rule 19), and under 100 Hz the kick and the bass stay alone; over it the
+ * tracking high pass at f0 treats the voices alike.
  */
 const char *const DefaultPoly =
     // 20.09.2026, round "dialogue". The user's four separations between the two leads, as far as they
@@ -768,7 +768,7 @@ const char *const DefaultPoly =
     "arp.mod=Comb;arp.mod_depth=0;arp.mod_feedback=0.6;arp.mod_mix=0.20;"
     "arp.osc2_mix=0.26;arp.osc2_detune=4;arp.lfo_beats=8;arp.lfo_cutoff=0.28;arp.lfo_amp=0.08\n"
     "pad.osc=Wavetable;pad.table=Vocal;pad.detune=0.35;pad.mix=0.7;pad.dynamic_detune=0;pad.cutoff=5000;pad.env_amount=0;pad.resonance=0.1;"
-    "pad.amp_attack=700;pad.amp_decay=2000;pad.amp_sustain=1;pad.amp_release=1800;pad.hp_floor=140;pad.hp_track=1;pad.width=1;"
+    "pad.amp_attack=700;pad.amp_decay=2000;pad.amp_sustain=1;pad.amp_release=1800;pad.hp_floor=100;pad.hp_track=1;pad.width=1;"
     "pad.delay_send=0;pad.hall_send=0;pad.plate_send=0.35;pad.distance=1;pad.slow_mod=0.5;pad.duck=0.5;pad.pos_env=0.3;pad.pos_decay=3000;pad.gate_pattern=Sixteenths;pad.level=-16;"
     "pad.osc2_mix=0.38;pad.osc2_detune=9;pad.lfo_beats=16;pad.lfo_cutoff=0.50;pad.lfo_amp=0.10\n"
     // 19.09.2026, round "voices". The counter-lead answers the lead in another timbre -- the user's

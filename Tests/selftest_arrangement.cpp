@@ -2075,7 +2075,7 @@ void testFoundationScore()
     auto droneLowAt = [&]( double beat )
     {
         for ( const NoteEvent &e : ev )
-            if ( e.m_part == PartE::DRONE && e.m_pitch < PadLowest && e.m_beat <= beat + 1e-9 &&
+            if ( e.m_part == PartE::DRONE && e.m_pitch < DroneLowest + 12 && e.m_beat <= beat + 1e-9 &&
                  e.m_beat + e.m_length > beat )
                 return true;
         return false;
@@ -2093,6 +2093,7 @@ void testFoundationScore()
         std::sort( v.begin(), v.end() );
         if ( v.size() > 5 ) ++tooMany;   // five with m9 or a quartal stack (22.09.2026)
         const bool silent = kickBars.count( bar ) == 0 && bassBars.count( bar ) == 0;
+        // The foundation is a root in F#1 .. F2; from D2 up it may be the voicing's own (26.12.2026).
         const bool sub = v[0] < PadLowest;
         if ( sub && !silent ) ++subUnderKick;
         if ( silent && droneLowAt( kv.first ) )
@@ -2103,7 +2104,7 @@ void testFoundationScore()
         else if ( silent )
         {
             ++foundationOnsets;
-            if ( sub ) ++withSub;
+            if ( v[0] < PadFoundationLowest + 12 ) ++withSub;
         }
         const int sc = t.m_form.m_section[sectionOfBar( t.m_form, bar - t.m_firstBar )].m_scale;
         const int rootPc =
@@ -2194,6 +2195,7 @@ void testFoundationRender()
         const size_t       total = static_cast<size_t>( std::llround( endBar * barSec * sr ) );
         std::vector<float> L( total ), R( total );
         const int          hp = engine->params().base( PolyInstanceE::PAD ) + poly::HP_FLOOR;
+        const double       PadFloorHz = 100.0;   // the pad's closed high pass (140 until 26.12.2026)
         int                hpBad = 0, hpBars = 0;
         size_t             done = 0;
         int                lastBar = -1;
@@ -2215,8 +2217,8 @@ void testFoundationRender()
                 const TrackPlan own = cm.track( p, cm.trackOfBar( p, bar ) );
                 const bool      build = own.m_form.m_section[sectionOfBar( own.m_form, bar - own.m_firstBar )].m_type ==
                                         SectionTypeE::BUILD;
-                if ( build ? std::fabs( f - 140.0 ) > 0.5
-                           : ( silent ? std::fabs( f - 40.0 ) > 0.5 : std::fabs( f - 140.0 ) > 0.5 ) )
+                if ( build ? std::fabs( f - PadFloorHz ) > 0.5
+                           : ( silent ? std::fabs( f - 40.0 ) > 0.5 : std::fabs( f - PadFloorHz ) > 0.5 ) )
                     ++hpBad;
                 if ( bar >= breakStart && bar < breakEnd && !silent ) ++hpBad;   // the breakdown itself is silent
             }
@@ -2226,15 +2228,15 @@ void testFoundationRender()
         std::printf( "         rendered pad solo: peak %.3f\n", pk );
         check(
             breakStart >= 0 && hpBad == 0,
-            "the pad's high pass floor opens to 40 Hz where the form silences kick and bass (the breakdown) and returns to 140 Hz",
+            "the pad's high pass floor opens to 40 Hz where the form silences kick and bass (the breakdown) and returns to 100 Hz",
             fmt( "seed %llu, breakdown bars %d..%d: %d of %d bars off", static_cast<unsigned long long>( seed ),
                  breakStart, breakEnd, hpBad, hpBars ) );
-        // The band under 140 Hz: a second-order low pass twice (24 dB/octave), then 20-ms RMS.
+        // The band under the closed high pass (100 Hz; 140 until 26.12.2026): a second-order low pass twice (24 dB/octave), then 20-ms RMS.
         std::vector<float> mono( total );
         for ( size_t i = 0; i < total; ++i ) mono[i] = 0.5f * ( L[i] + R[i] );
         auto lowPass = [&]( std::vector<float> &x )
         {
-            const double w = std::tan( PiD * 140.0 / sr ), k = std::sqrt( 2.0 ), a0 = 1.0 + k * w + w * w;
+            const double w = std::tan( PiD * PadFloorHz / sr ), k = std::sqrt( 2.0 ), a0 = 1.0 + k * w + w * w;
             const double b0 = w * w / a0, b1 = 2.0 * b0, b2 = b0, a1 = 2.0 * ( w * w - 1.0 ) / a0,
                          a2 = ( 1.0 - k * w + w * w ) / a0;
             double       x1 = 0, x2 = 0, y1 = 0, y2 = 0;
@@ -2276,8 +2278,8 @@ void testFoundationRender()
         // own voice carries more than the share says.
         check(
             steady - all > -19.0,
-            "in the breakdown the pad carries a real foundation: the band under 140 Hz 12 dB above the old pad's share (-31.1 dB)",
-            fmt( "%.1f dB under 140 Hz against %.1f dB in all (%.1f dB)", steady, all, steady - all ) );
+            "in the breakdown the pad carries a real foundation: the band under its closed high pass",
+            fmt( "%.1f dB under 100 Hz against %.1f dB in all (%.1f dB)", steady, all, steady - all ) );
         // -24 since 22.09.2026: the sub sits an octave lower (F#1 .. C#2, 46 .. 69 Hz, where it used to be
         // D2 .. C#3), and the same 1.8 s release leaves a little more of it in the band a beat after the
         // drop -- measured -24.8 dB of the pad's own level, a factor of 300 in power. "Gone" it is.
@@ -2287,11 +2289,15 @@ void testFoundationRender()
         // (an FM pad's sidebands under 140 Hz). Measured on seed 1 with a 24-bar breakdown (the form's
         // fuzziness): -22.1 dB of the pad's level in the window; the step the check is for would read far
         // above -20.
+        // 26.12.2026: the pad's own roots lie at D2 .. C#3 now, and what its closed high pass leaves of those under
+        // 100 Hz is in the band while kick and bass play (measured -19.6 and -23.4 dB of the pad's level). No
+        // foundation: the band at least 6 dB further under the pad than in the breakdown.
+        const double share = steady - all;
         check(
-            first < steady - 6.0 && afterDrop < -20.0 && beforeBreak < -24.0,
+            first < steady - 6.0 && afterDrop < share - 6.0 && beforeBreak < share - 6.0,
             "the foundation fades in with the pad's attack and is gone a beat after kick and bass return (no step)",
             fmt(
-                "under 140 Hz: first 100 ms %.1f dB, steady %.1f dB; two bars before the breakdown %.1f dB and from a beat after it %.1f dB of the pad's level there",
+                "under 100 Hz: first 100 ms %.1f dB, steady %.1f dB; two bars before the breakdown %.1f dB and from a beat after it %.1f dB of the pad's level there",
                 first, steady, beforeBreak, afterDrop ) );
     }
 }
@@ -2576,7 +2582,7 @@ void testVoicesScore()
             if ( e.m_part == PartE::DRONE ) ++droneVoices[e.m_beat];
         for ( const NoteEvent &e : ev )
         {
-            if ( e.m_part != PartE::DRONE || droneRoot[e.m_beat] < PadLowest ) continue;
+            if ( e.m_part != PartE::DRONE || droneRoot[e.m_beat] < DroneLowest + 12 ) continue;
             ++upNotes;
             if ( droneVoices[e.m_beat] < 2 ) continue;
             for ( const NoteEvent &o : ev )
@@ -2600,7 +2606,7 @@ void testVoicesScore()
         }
         for ( const NoteEvent &e : ev )
         {
-            if ( e.m_part != PartE::DRONE || e.m_pitch >= PadLowest ) continue;
+            if ( e.m_part != PartE::DRONE || e.m_pitch >= DroneLowest + 12 ) continue;
             ++lowNotes;
             const double end = e.m_beat + e.m_length;
             const auto   next = std::lower_bound( kicks.begin(), kicks.end(), e.m_beat + 1e-9 );
@@ -3354,7 +3360,7 @@ void testDialogueScore()
                     std::min<int>( plan.m_bars, b + static_cast<int>( std::ceil( e.m_length / BeatsPerBar ) ) );
                 for ( int k = b; k < last; ++k ) sounding[static_cast<size_t>( k )] = 1;
                 // The low octave (under D3) may only start where kick and bass rest for the bar.
-                if ( e.m_pitch < PadLowest && kickBars.count( b ) != 0 ) ++lowUnderKick;
+                if ( e.m_pitch < DroneLowest + 12 && kickBars.count( b ) != 0 ) ++lowUnderKick;
             }
             // 23.09.2026 (round "DJ"): over the last overlapTail bars the next track's intro owns the drone, and
             // over this track's own blend (before its hand-over) its drone sounds only where the keys are close

@@ -11,6 +11,9 @@ loud from track to track again: the measurement ahead of a track now plays the b
 **The arp goes round you** (26.12.2026). In about half of the tracks the arp wanders in a slow circle, from side to side and from
 near to far, four to sixteen bars a round. How far it goes follows Sound Variation; at zero it stands still.
 
+**Warmer pads** (26.12.2026). The pads sit an octave lower, their root between D2 and C#3, and their high pass went down with
+them, from 140 to 100 Hz; below that the kick and the bass stay alone.
+
 **A sitar for the Goa side.** The melodic voices have a fifth oscillator, a plucked string over a jawari: its overtones are
 thrown up and swept down while it rings, two sympathetic strings answer it left and right, and the glide is the meend.
 Sitar Lead, Plucked Answer and Plucked Arp play it. The model comes from Skybreak and was made to fit the voices here.

@@ -44,11 +44,12 @@
  * arp's sus material on off-beat sixteenths (makeStab); the tonic drone holds root and fifth under a whole
  * run of the form -- its low octave where kick and bass rest, an octave up and quieter where they play.
  *
- * **Pads.** Four-note voicings in root position -- the root between D3 and C#4, the fifth above it,
+ * **Pads.** Four-note voicings in root position -- the root between D2 and C#3 (an octave higher until
+ * 26.12.2026), the fifth above it,
  * two upper voices that complete the triad -- the upper pair chosen by the smallest total movement
  * of the voices from the voicing before, the voice-leading rule of the plan (5.7), exact rather than
  * greedy. Pads hold each chord and carry the sections without lead or acid; where kick and bass
- * rest they add the root an octave lower (the sub foundation, 18.09.2026).
+ * rest the root goes down to F#1 .. F2 (the sub foundation, 18.09.2026).
  *
  * **Colour (dissonance).** Farbood's tension model counts dissonance among the four quantities an
  * energy arc should move. The flat second and the upper note of an augmented second -- the two
@@ -83,8 +84,9 @@
  * operators are the ones PLAN 6.5 names. Every one of them stays inside the scale, the ambitus and
  * the register the masking rule works with.
  *
- * **Depth rule.** Acid lines stay at or above D3 (147 Hz), leads at or above C4, arps above G3, pads at or
- * above D3 -- except the pad's sub foundation, which exists only where kick and bass are silent.
+ * **Depth rule.** Acid lines stay at or above D3 (147 Hz), leads at or above C4, arps above G3. Pads
+ * are written from D2 (26.12.2026) and high-passed at 100 Hz while kick and bass play; their sub foundation exists
+ * only where both are silent.
  *
  * **Genre rules above the corpus (18.09.2026).** The user decided that genre rules stand *above* the
  * trained MIDI data: "Die Regeln sollten auf jeden Fall über den trainierten Midi-Dateien stehen! Die
@@ -109,8 +111,8 @@
  *  - *Lead:* a dense one- or two-bar riff (sixteenths, eighths with pickups, or a gallop) in A A' B
  *    A''; the fifth as a resting tone; C4 to G4 and never above G4 (20.09.2026, LeadHighest -- the
  *    rule replaces the earlier "median around A4 to C5, never above A5").
- *  - *Pad:* root position with the fifth above the root at the bottom, from D3; where the form
- *    silences kick and bass the root an octave lower as well (the sub foundation).
+ *  - *Pad:* root position with the fifth above the root at the bottom, from D2; where the form
+ *    silences kick and bass the root in F#1 .. F2 (the sub foundation).
  * @author Rene Weller
  */
 #pragma once
@@ -160,8 +162,10 @@ constexpr int LeadHighest = 71;   ///< B4 (494 Hz): highest lead note
 /** @} */
 constexpr int ArpLowest = 55;    ///< G3: lowest arp note
 constexpr int ArpHighest = 79;   ///< G5: highest arp note
-constexpr int PadLowest = 50;    ///< D3: lowest pad note while kick and bass play
-constexpr int PadHighest = 79;   ///< G5: highest pad note
+/// D2: lowest pad note while kick and bass play. 26.12.2026: an octave lower than the D3 .. G5 before, on the user's
+/// word that the pads lie very high (their mean was D4); pad.hp_floor went from 140 to 100 Hz with it.
+constexpr int PadLowest = 38;
+constexpr int PadHighest = 67;   ///< G4: highest pad note
 constexpr int PadFoundationLowest =
     30;   ///< F#1: lowest note of the sub foundation (22.09.2026; was D2 -- the brief wants octave 1 or 2)
 constexpr int    AcidVariants = 3;                             ///< A, A', A'' of one acid cell
@@ -172,8 +176,8 @@ constexpr double ArpGate = 0.2;                                ///< arp note len
 /** @name The new voices' registers (19.09.2026, round "voices")
  *  The counter-lead answers exactly an octave above the lead (CounterLowest above); the arp
  *  may leave G3..G5 upwards only to clear a lead it shares a bar with (composeMelodyBar); the stab's chord
- *  is rooted where the arp's anchor is and moves by octaves between D3 and C7 to clear the lead; the drone's root lies an octave under the pad's where kick and
- *  bass rest, and on the pad's own octave where they play.
+ *  is rooted where the arp's anchor is and moves by octaves between D3 and C7 to clear the lead; the drone's root lies
+ *  in the pad's octave where kick and bass rest, and an octave over it where they play.
  *  @{ */
 constexpr int CounterLowest = 72;    ///< C5 (523 Hz): lowest counter-lead note
 constexpr int CounterHighest = 83;   ///< B5 (988 Hz): highest counter-lead note at the lowest window
@@ -657,9 +661,8 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
                        std::vector<NoteEvent> &out, const MelodyContext &ctx = {} );
 
 /**
- * @brief The pad voicing of a bar without kick and bass: the root an octave under the voicing's
- *        root, then the root, the fifth and the voicing's third (the other upper voice is dropped,
- *        so the pad never needs more than four voices per chord and a chord change never steals).
+ * @brief The pad voicing of a bar without kick and bass: the root in F#1 .. F2, an octave under the voicing's
+ *        root or that root itself, then the voicing, four voices at most (a chord change never steals).
  * @param[in] voicing  a root-position voicing of voiceChord (root, fifth, two upper voices)
  * @return the MIDI notes
  */
@@ -711,10 +714,10 @@ BarPlan allPartsBar( const MelodyPlan &m );
 /**
  * @brief Voices a chord of @p type on scale degree @p degree for the pad (rewritten 22.09.2026).
  *
- * Root position, open: the chord root lowest in D3 .. C#4, its fifth (the tritone for m(b5)) directly
+ * Root position, open: the chord root lowest in D2 .. C#3, its fifth (the tritone for m(b5)) directly
  * above, and the type's colour tones above that at or over the octave -- root, fifth, and the colour
  * up high, which is the "Weite Lagen" of the brief and not the close triad in the low mids. Adjacent
- * upper voices stand at least a minor third and at most an octave apart, nothing above G5, at most
+ * upper voices stand at least a minor third and at most an octave apart, nothing above G4, at most
  * five voices. Among the placements that satisfy that, the one that moves least from @p previous
  * (or from a centred reference without one): the same voice leading rule as before.
  * @param[in] scale     the track's mode

@@ -1004,8 +1004,9 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     {
         for ( const int h : held )
         {
+            // (23 and 25: the same rubs an octave wider, since the pads went down an octave, 26.12.2026.)
             const int d = std::abs( h - pitch );
-            if ( d == 1 || d == 11 || d == 13 ) return true;
+            if ( d == 1 || d == 11 || d == 13 || d == 23 || d == 25 ) return true;
         }
         return false;
     };

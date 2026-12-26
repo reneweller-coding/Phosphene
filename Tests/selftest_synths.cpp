@@ -2483,9 +2483,9 @@ void testPads()
 {
     section( "pads: voicings" );
     // Voice leading against an independent enumeration (rewritten 22.09.2026, round "Harmonik": chord
-    // types and open voicings). The rule: the chord root lowest in D3 .. C#4, the type's fifth (the
+    // types and open voicings). The rule: the chord root lowest in D2 .. C#3, the type's fifth (the
     // tritone for m(b5)) directly over it, the colour tones above at whatever octave keeps adjacent
-    // voices a minor third to an octave apart and the top at or under G5; as many of the colour tones
+    // voices a minor third to an octave apart and the top at or under G4; as many of the colour tones
     // as fit that way, and among those placements the one that moves least from the voicing before.
     // The enumeration here walks every pitch over the fifth with a colour tone's pitch class, which is
     // not how voiceChord searches (it steps octaves from a base position), so the two agree only if
@@ -2576,7 +2576,7 @@ void testPads()
     Composer               c( 515 );
     std::vector<NoteEvent> ev;
     c.composeBars( p, 0, 4 * 128, ev );
-    // Under D3 only the sub foundation (rule 20): the chord root, in a bar without kick and bass.
+    // Under D2 only the sub foundation (rule 20): the chord root, in a bar without kick and bass.
     std::set<int> loud;
     for ( const NoteEvent &e : ev )
         if ( e.m_part == PartE::KICK || e.m_part == PartE::BASS )
@@ -2608,7 +2608,7 @@ void testPads()
     }
     check(
         pads > 100 && off == 0,
-        "pad notes are tones of their bar's chord, D3 and above -- under it only the sub root (F#1 and up) where kick and bass rest",
+        "pad notes are tones of their bar's chord, D2 and above -- under it only the sub root (F#1 and up) where kick and bass rest",
         fmt( "%d of %d off", off, pads ) );
 }
 
