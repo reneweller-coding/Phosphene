@@ -55,6 +55,7 @@ constexpr uint64_t SaltVoice =
 constexpr uint64_t SaltPadGate =
     0x504144474154ull;   ///< Salt of the section's choice between the track's two pad gate patterns (22.09.2026).
 constexpr uint64_t SaltDroneRide = 0x44524944450015ull;   ///< Salt of the drone's slow evolution (19.09.2026).
+constexpr uint64_t SaltOrbit = 0x4F5242495416ull;   ///< Salt of the arp's circle around the listener (26.12.2026).
 constexpr uint64_t SaltBassLine =
     0x424153534C4E0013ull;   ///< Salt of the learned bass phrase: its own, so it does not move any other draw.
 constexpr uint64_t SaltBassRhythm =
@@ -133,6 +134,7 @@ inline constexpr uint64_t All[] = {
     composer::SaltVoice,
     composer::SaltPadGate,
     composer::SaltDroneRide,
+    composer::SaltOrbit,
     composer::SaltBassLine,
     composer::SaltBassRhythm,
     form::SaltForm,

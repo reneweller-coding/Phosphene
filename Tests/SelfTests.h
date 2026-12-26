@@ -150,6 +150,7 @@ void testFoundationScore();                   ///< selftest_arrangement.cpp
 void testFoundationRender();                  ///< selftest_arrangement.cpp
 void testVoicesScore();                       ///< selftest_arrangement.cpp
 void testVoicesDroneRender();                 ///< selftest_arrangement.cpp
+void testOrbit();                             ///< selftest_arrangement.cpp
 void testBedAudible();                        ///< selftest_arrangement.cpp
 void testVoicesSound();                       ///< selftest_arrangement.cpp
 void testVoicesCounterSoundListening();       ///< selftest_arrangement.cpp

@@ -187,6 +187,9 @@ The same engine as the lead, with its own knobs. The arpeggio runs on chord tone
 range would overlap the lead's by more than two semitones it is octaved away: two voices playing in
 the same two octaves mask each other, and the composer checks that before it writes the notes.
 
+In about six tracks of ten the composer sends the arpeggio round the listener: from side to side and from near to far, once
+in four to sixteen bars. Sound Variation says how far; at zero it stands still.
+
 The counter never strikes together with the lead a semitone or a minor ninth apart on beats 1 and 3.
 
 == Pad ==

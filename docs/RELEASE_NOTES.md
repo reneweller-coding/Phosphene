@@ -8,6 +8,9 @@ two tracks in a row share a kind of sound about half as often as before. The sof
 the others now: their correction stopped at the end of the level fader. Kick, bass and percussion stand equally
 loud from track to track again: the measurement ahead of a track now plays the bars its first drop has.
 
+**The arp goes round you** (26.12.2026). In about half of the tracks the arp wanders in a slow circle, from side to side and from
+near to far, four to sixteen bars a round. How far it goes follows Sound Variation; at zero it stands still.
+
 **A sitar for the Goa side.** The melodic voices have a fifth oscillator, a plucked string over a jawari: its overtones are
 thrown up and swept down while it rings, two sympathetic strings answer it left and right, and the glide is the meend.
 Sitar Lead, Plucked Answer and Plucked Arp play it. The model comes from Skybreak and was made to fit the voices here.

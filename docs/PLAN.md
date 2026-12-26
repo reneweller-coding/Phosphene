@@ -632,6 +632,10 @@ Halbtonrückung (Gewichte im Stilprofil). Kick-Tuning und Bassgrundton folgen de
   Vorbilder haben −14,0 bis −11,2 (Median −12,6), die Prüfung erlaubt 1 dB um den Median und schlägt an. Es ist kein leiser
   Hi-Hat-Bus: Über 2,5 kHz fehlt ebenso viel, und `mix.perc_level` +1 dB ändert 0,1 dB, weil Pegelabgleich und Balance
   nachregeln. Der Stand stammt aus den neuen Klängen und Schleifen vom 24. und 25.12. Ob man es hört, entscheidet das Ohr.
+- **Das Arp kreist (26.12.2026, `Composer::orbitControls`, nach Farrell und Gilli).** In sechs von zehn Tracks mit Arp wandert es
+  in 4, 8 oder 16 Takten von Seite zu Seite und um ein Viertel versetzt von nah nach fern (`poly.pan`, `poly.distance`); die
+  Rampen sind halbe Kosinus, zusammen ein Kreis. Tiefe nach `compose.sound_variation`, eigener Strom `SaltOrbit`, die Noten
+  bleiben dieselben. Prüfung: `testOrbit`. Quellen und was nicht zu lesen war: `docs/research/Form-und-Literatur-2026-12-25.md`.
 - **Percussion als Schleife (24.12.2026).** Sechzehn Tracks hatten drei Congas: Aus den sechzehn Drehungen eines euklidischen
   Rhythmus gewann die mit der gewünschten Synkopierung, und das war fast immer dieselbe. Die Sechzehntel von Hi-Hat und
   Shaker wurden je Phrase neu gewürfelt, eine Schleife zum Wiedererkennen gab es nicht. In 50 Trance-Kits (MIDI, nur

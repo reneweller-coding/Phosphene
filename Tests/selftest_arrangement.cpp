@@ -2647,6 +2647,44 @@ void testVoicesScore()
     }
 }
 
+/**
+ * @brief The arp's circle (Composer::orbitControls, 26.12.2026): in some of the tracks and not in others; the pan's ramps
+ *        end to end from side to side, the distance's a quarter of the way beside them, both within their reach.
+ */
+void testOrbit()
+{
+    section( "the arp goes round the listener" );
+    ParamStore p;
+    const int  pan = p.base( PolyInstanceE::ARP ) + poly::PAN, depth = p.base( PolyInstanceE::ARP ) + poly::DISTANCE;
+    int        round = 0, still = 0, ramps = 0, bad = 0;
+    for ( uint64_t s = 1; s <= 16; ++s )
+    {
+        Composer                  c( s );
+        const TrackPlan          &t = c.track( p, 0 );
+        std::vector<ControlEvent> ctl;
+        std::vector<NoteEvent>    notes;
+        c.composeBars( p, t.m_firstBar, 64, notes, &ctl );
+        double at = -1.0;   // where the pan's last ramp ended
+        float  last = 0.0f;
+        int    n = 0;
+        for ( const ControlEvent &e : ctl )
+        {
+            if ( e.m_kind != ControlEvent::KindE::OFFSET || e.m_value == 0.0f ) continue;
+            if ( e.m_param == depth ) bad += e.m_value < -0.11f || e.m_value > 0.31f;
+            if ( e.m_param != pan ) continue;
+            ++n;
+            bad += std::fabs( e.m_value ) > 0.38f || ( n > 1 && ( e.m_beat != at || e.m_value * last > 0.0f ) );
+            at = e.m_beat + e.m_length;
+            last = e.m_value;
+        }
+        ramps += n;
+        ++( n > 0 ? round : still );
+        bad += n > 0 && n < 7;
+    }
+    check( round >= 4 && still >= 3 && bad == 0, "in some tracks and not in others, from side to side without a gap",
+           fmt( "%d of 16 tracks, %d ramps, %d wrong", round, ramps, bad ) );
+}
+
 /** @brief Voices, part `.droneRender` (g): the drone alone through a breakdown, rendered. */
 void testVoicesDroneRender()
 {

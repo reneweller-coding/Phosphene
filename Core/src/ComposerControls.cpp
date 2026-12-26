@@ -1149,6 +1149,43 @@ void Composer::droneControls( const ParamStore &p, const TrackPlan &plan, int in
     }
 }
 
+void Composer::orbitControls( const ParamStore &p, const TrackPlan &plan, int inTrack, double beat,
+                              std::vector<ControlEvent> &out ) const
+{
+    static const int Periods[4] = { 4, 8, 8, 16 };   // bars once round
+    constexpr float  Near = -0.1f, Far = 0.3f;       // against the arp's own plane
+    const int        ab = p.base( PolyInstanceE::ARP );
+    Rng              r;
+    r.seed( mixSeed( plan.m_melodySeed ^ SaltOrbit, 0 ) );
+    const bool  on = r.uniform() < 0.6f && plan.m_melody.m_present[mpIndex( MelodyPartE::ARP )];
+    const int   period = Periods[r.below( 4 )], half = period / 2, quarter = period / 4;
+    const float way = r.uniform() < 0.5f ? -1.0f : 1.0f;
+    const float depth = ( 0.4f + 0.35f * r.uniform() ) *
+                        std::min( 1.0f, 2.0f * p.get( p.base( ModuleE::COMPOSE ) + compose::SOUND_VARIATION ) );
+    auto        push = [&]( int local, float value, int bars )
+    {
+        ControlEvent c;
+        c.m_beat = beat;
+        c.m_kind = ControlEvent::KindE::OFFSET;
+        c.m_param = static_cast<int16_t>( ab + local );
+        c.m_value = value;
+        c.m_length = static_cast<float>( bars * BeatsPerBar );
+        out.push_back( c );
+    };
+    if ( !on )
+    {
+        if ( inTrack != 0 ) return;
+        push( poly::PAN, 0.0f, 1 );
+        push( poly::DISTANCE, 0.0f, 1 );
+        return;
+    }
+    // A ramp is half a cosine (Engine::advanceRamps), so ramps from side to side make a sine, and the same a quarter of
+    // the way behind on the distance closes the circle. (An offset is in the knob's normalised units: the pan's half.)
+    if ( inTrack % half == 0 ) push( poly::PAN, 0.5f * depth * ( inTrack / half % 2 == 0 ? way : -way ), half );
+    if ( ( inTrack + quarter ) % half == 0 )
+        push( poly::DISTANCE, ( ( inTrack + quarter ) / half % 2 == 0 ? Near : Far ) * depth / 0.75f, half );
+}
+
 void Composer::arcControls( const ParamStore &p, const TrackPlan &plan, int inTrack, double beat, bool ramp,
                             std::vector<ControlEvent> &out ) const
 {

@@ -1961,6 +1961,7 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                 highPass( PolyInstanceE::DRONE, droneLowAt( plan, inTrack ) );
                 droneControls( p, plan, inTrack, barBeat, *controls );
             }
+            orbitControls( p, plan, inTrack, barBeat, *controls );
             ControlEvent c;
             c.m_beat = barBeat;
             c.m_param = static_cast<int16_t>( cb + compose::BASS_PATTERN );

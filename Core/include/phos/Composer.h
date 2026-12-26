@@ -980,6 +980,21 @@ private:
     void droneControls( const ParamStore &params, const TrackPlan &plan, int inTrack, double beat,
                         std::vector<ControlEvent> &out ) const;
     /**
+     * @brief The arp's circle around the listener (26.12.2026): in six of ten tracks it wanders from side to side in 4, 8 or
+     *        16 bars and, a quarter of the way behind, from near to far (poly.pan and poly.distance), so it goes round
+     *        instead of to and fro. Space is part of the material here: Farrell's thesis on the style (Sussex 2019) counts
+     *        place and the body in space among what shapes it, beside the rolling bass; and a layer that moves stays apart
+     *        from the ones that stand (Gilli 2023 on layered patterns). Its depth follows compose.sound_variation; a track
+     *        without the circle brings the arp back to its place.
+     * @param[in]     params   the knobs
+     * @param[in]     plan     the track's plan
+     * @param[in]     inTrack  the bar within the track
+     * @param[in]     beat     the bar's beat
+     * @param[in,out] out      the events, added to
+     */
+    void orbitControls( const ParamStore &params, const TrackPlan &plan, int inTrack, double beat,
+                        std::vector<ControlEvent> &out ) const;
+    /**
      * @brief The set seed after the set unit's rerolls.
      * @return the seed
      */

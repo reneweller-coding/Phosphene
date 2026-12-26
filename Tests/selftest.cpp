@@ -306,6 +306,7 @@ int main( int argc, char **argv )
     run( "testFoundation.render", testFoundationRender );
     run( "testVoices.score", testVoicesScore );
     run( "testVoices.droneRender", testVoicesDroneRender );
+    run( "testOrbit", testOrbit );
     run( "testBed.audible", testBedAudible );
     run( "testVoices.sound", testVoicesSound );
     run( "testVoices.counterSoundListening", testVoicesCounterSoundListening );
