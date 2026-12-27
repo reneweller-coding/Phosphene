@@ -14,7 +14,7 @@ through a phaser or a tremolo count as much each. The pool's first ten sounds ar
 them, not set by hand.
 
 A draw is out of the question where half its energy lies far over its keys, where it is nearly silent, or where it falls
-silent while the key is held. Needs numpy.
+silent while the key is held (but for the groups that are plucked by name: STRUCK=25,14 before the call). Needs numpy.
 """
 import os
 import re
@@ -133,7 +133,7 @@ def spread(x, usable, want, group=None, each=None):
 
 def usable_of(h, highest, held):
     # (Under 400 Hz nothing whistles, however low the keys are.)
-    return (h.half < max(2.05 * highest, 400.0)) & (h.loud > -75.0) & ((h.ends > -14.0) | (not held))
+    return (h.half < max(2.05 * highest, 400.0)) & (h.loud > -75.0) & ((h.ends > -14.0) | np.logical_not(held))
 
 
 def report(name, h, x, usable):
@@ -161,6 +161,8 @@ def main():
         keep = slice(refs, None)
         for name in ("spec", "onset", "moves", "wide", "half", "bright", "ends", "up", "loud"):
             setattr(h, name, getattr(h, name)[keep])
+        struck = [int(g) for g in os.environ.get("STRUCK", "").split(",") if g]
+        held = held & ~np.isin(what[refs:, 0], struck)
         pools.append((os.path.basename(path), h, h.scaled(scale), usable_of(h, highest, held), what[refs:], groups, bank))
     if mode == "count":
         for name, h, x, usable, *_ in pools:

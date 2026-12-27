@@ -145,6 +145,33 @@ inline void widenBody( PresetDraw &d, const std::string &group, bool drone )
 }
 
 /**
+ * @brief What stands behind a piano (KeysFinish.h; 27.12.2026): the tone, a preamplifier, a tremolo, a low pass, and under
+ *        every other one a pad.
+ * @param[in,out] d      the piano's knobs
+ * @param[in,out] body   the second body's, by the pads' names
+ * @param[in]     group  the group's name
+ * @param[in]     dirt   how far the preamplifier goes, 0..1
+ */
+inline void widenKeysFinish( PresetDraw &d, PresetDraw &body, const std::string &group, float dirt = 1.0f )
+{
+    d.set( "tone", d.chance( 0.3f ) ? 0.5f : d.between( 0.05f, 0.95f ) );
+    d.set( "drive", d.chance( 0.4f ) ? d.between( 0.08f, 0.8f ) * dirt : 0.0f );
+    d.set( "tremolo", d.chance( 0.25f ) ? d.between( 0.2f, 0.9f ) : 0.0f );
+    d.set( "trem_rate", d.ratio( 0.15f, 8.0f ) );
+    d.set( "cut", d.chance( 0.35f ) ? d.ratio( 700.0f, 7000.0f ) : 18000.0f );
+    if ( !d.chance( 0.55f ) )
+    {
+        body.set( "tone", 0.0f );
+        body.set( "motion", 0.0f );
+        return;
+    }
+    widenBody( body, group, false );
+    if ( body.get( "tone" ) > 0.5f ) body.set( "tone_mix", d.between( 0.12f, 0.6f ) );   // (it stays a piano)
+    d.set( "body_attack", d.chance( 0.5f ) ? d.ratio( 8.0f, 120.0f ) : d.ratio( 120.0f, 2500.0f ) );
+    d.set( "body_release", d.ratio( 150.0f, 4000.0f ) );
+}
+
+/**
  * @brief A kick: what strikes, the skin and the body's sweep and length, drawn wide round what its group is. Its place in the
  *        key, its level and its low cut stay the bank's affair (presetLeaves).
  * @param[in,out] d  the preset
