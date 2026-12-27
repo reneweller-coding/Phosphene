@@ -3,6 +3,7 @@
  * @brief The self test's building blocks: parameters, tempo, filters, MIDI and WAV files, loudness, kick, bass, the composer's plans and the engine.
  * @author Rene Weller
  */
+#include "PresetPool.h"
 #include "SelfTestHelpers.h"
 
 using namespace phos;
@@ -1997,79 +1998,117 @@ void testKickBody()
             "the kick body holds within 20 dB up to the first bass slot, like the references' (Tools/ref_kick.py: 104 ms)",
             fmt( "%.0f ms (before 19.09.2026 76 ms)", body ) );
     }
-    // (b) and (c) in the engine: kick alone and bass alone over bars 42..70 of the first drop.
-    double latency = 0.0;
-    auto   render = [&]( const char *solo )
+    // (b) and (c) in the engine: kick alone and bass alone over bars 42..70 of the first drop, seven pieces (27.12.2026:
+    // one piece is one kick and one bass out of 1792 and 2048, and says little about the bank).
+    struct Reading
     {
-        auto e = std::make_unique<Engine>();
-        e->prepare( sr, 512 );
-        e->params().parseText(
-            "master.auto_gain=Off master.auto_tone=Off master.limiter=Off master.clipper=Off master.comp_ratio=1 master.clip=Off" );
-        e->params().parseText( solo );
-        Composer       c( 864566672ull );
-        const TempoMap tm = c.tempoMap( e->params(), 72 );
-        e->setTempoMap( tm );
-        latency = e->latencySamples();
-        return renderEngine( *e, c, 70.0 * BeatsPerBar, 512, sr );
+        double m_mask = 0.0, m_bass = 0.0;
+        size_t m_beats = 0;
     };
-    const std::vector<float> ky = render(
-        "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1" );
-    const std::vector<float> by = render(
-        "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1" );
-    const double beat = 60.0 / 145.0 * sr, q = beat / 4.0;
-    // Clamped to the render (19.09.2026, round "polish"): the window of the last beat measured ends at
-    // beat 280 of a 70-bar render, and the engine's latency pushed that `latency` samples past the buffer --
-    // a heap read past the end that the AddressSanitizer build caught (docs/rounds/2026-09.md, "UB-Suche").
-    auto at = [&]( double beats ) { return std::min( ky.size(), static_cast<size_t>( beats * beat + latency ) ); };
-    // K-weighting, ITU-R BS.1770-4's tabulated 48 kHz coefficients (as in testSfxLevel).
-    struct Biquad
-    {
-        double m_b0, m_b1, m_b2, m_a1, m_a2, m_x1 = 0, m_x2 = 0, m_y1 = 0, m_y2 = 0;
-        double tick( double x )
+    const uint64_t       seeds[] = { 864566672ull, 11ull, 22ull, 33ull, 44ull, 55ull, 66ull };
+    std::vector<Reading> read( std::size( seeds ) );
+    pool::each(
+        read.size(),
+        [&]( size_t piece )
         {
-            const double y = m_b0 * x + m_b1 * m_x1 + m_b2 * m_x2 - m_a1 * m_y1 - m_a2 * m_y2;
-            m_x2 = m_x1;
-            m_x1 = x;
-            m_y2 = m_y1;
-            m_y1 = y;
-            return y;
-        }
-    };
-    auto kweight = [&]( const std::vector<float> &x )
+            double   latency = 0.0;
+            TempoMap tempo;
+            auto     render = [&]( const char *solo )
+            {
+                auto e = std::make_unique<Engine>();
+                e->prepare( sr, 512 );
+                e->params().parseText(
+                    "master.auto_gain=Off master.auto_tone=Off master.limiter=Off master.clipper=Off master.comp_ratio=1 master.clip=Off" );
+                e->params().parseText( solo );
+                Composer       c( seeds[piece] );
+                const TempoMap tm = c.tempoMap( e->params(), 72 );
+                e->setTempoMap( tm );
+                latency = e->latencySamples();
+                tempo = tm;
+                return renderEngine( *e, c, 70.0 * BeatsPerBar, 512, sr );
+            };
+            const std::vector<float> ky = render(
+                "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1" );
+            const std::vector<float> by = render(
+                "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1" );
+            // Clamped to the render (19.09.2026, round "polish"): the window of the last beat measured ends at
+            // beat 280 of a 70-bar render, and the engine's latency pushed that `latency` samples past the buffer --
+            // a heap read past the end that the AddressSanitizer build caught (docs/rounds/2026-09.md, "UB-Suche").
+            auto at = [&]( double beats )
+            { return std::min( ky.size(), static_cast<size_t>( tempo.secondsAt( beats ) * sr + latency ) ); };
+            // K-weighting, ITU-R BS.1770-4's tabulated 48 kHz coefficients (as in testSfxLevel).
+            struct Biquad
+            {
+                double m_b0, m_b1, m_b2, m_a1, m_a2, m_x1 = 0, m_x2 = 0, m_y1 = 0, m_y2 = 0;
+                double tick( double x )
+                {
+                    const double y = m_b0 * x + m_b1 * m_x1 + m_b2 * m_x2 - m_a1 * m_y1 - m_a2 * m_y2;
+                    m_x2 = m_x1;
+                    m_x1 = x;
+                    m_y2 = m_y1;
+                    m_y1 = y;
+                    return y;
+                }
+            };
+            auto kweight = [&]( const std::vector<float> &x )
+            {
+                Biquad s{ 1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585 };
+                Biquad h{ 1.0, -2.0, 1.0, -1.99004745483398, 0.99007225036621 };
+                std::vector<float> out( x.size() );
+                for ( size_t i = 0; i < x.size(); ++i ) out[i] = static_cast<float>( h.tick( s.tick( x[i] ) ) );
+                return out;
+            };
+            std::vector<float> mix( ky.size() );
+            for ( size_t i = 0; i < mix.size(); ++i ) mix[i] = ky[i] + by[i];
+            const std::vector<float> km = kweight( mix );
+            std::vector<double>      mask, bk;
+            for ( int bt = 42 * 4; bt < 70 * 4; ++bt )
+            {
+                if ( bt % 32 >= 28 )
+                    continue;   // the last bar of an eight-bar group carries its figure and a missing kick
+                const size_t k0 = at( bt ), s0 = at( bt + 0.25 ), s1 = at( bt + 0.5 ), e0 = at( bt + 1.0 );
+                if ( e0 <= s1 || s0 <= k0 ) continue;   // the last beat's window runs past the render (see at())
+                // A piece may rest its kick or its bass in these bars.
+                if ( powDb( lowendBandPower( ky, k0, s0, 30.0, 150.0, sr ) ) < -50.0 ||
+                     powDb( lowendBandPower( by, s0, e0, 30.0, 150.0, sr ) ) < -50.0 )
+                    continue;
+                mask.push_back( powDb( lowendBandPower( ky, s0, s1, 30.0, 150.0, sr ) /
+                                       lowendBandPower( by, s0, s1, 30.0, 150.0, sr ) ) );
+                double pk = 0.0, pb = 0.0;
+                for ( size_t i = k0; i < s0; ++i ) pk += static_cast<double>( km[i] ) * km[i];
+                for ( size_t i = s0; i < e0; ++i ) pb += static_cast<double>( km[i] ) * km[i];
+                bk.push_back(
+                    powDb( ( pb / static_cast<double>( e0 - s0 ) ) / ( pk / static_cast<double>( s0 - k0 ) ) ) );
+            }
+            std::sort( mask.begin(), mask.end() );
+            std::sort( bk.begin(), bk.end() );
+            if ( !mask.empty() ) read[piece] = { mask[mask.size() / 2], bk[bk.size() / 2], mask.size() };
+        } );
+    std::vector<double> masks, basses;
+    std::string         each;
+    size_t              beats = 0;
+    for ( const Reading &r : read )
     {
-        Biquad s{ 1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585 };
-        Biquad h{ 1.0, -2.0, 1.0, -1.99004745483398, 0.99007225036621 };
-        std::vector<float> out( x.size() );
-        for ( size_t i = 0; i < x.size(); ++i ) out[i] = static_cast<float>( h.tick( s.tick( x[i] ) ) );
-        return out;
-    };
-    std::vector<float> mix( ky.size() );
-    for ( size_t i = 0; i < mix.size(); ++i ) mix[i] = ky[i] + by[i];
-    const std::vector<float> km = kweight( mix );
-    std::vector<double>      mask, bk;
-    for ( int bt = 42 * 4; bt < 70 * 4; ++bt )
-    {
-        if ( bt % 32 >= 28 ) continue;   // the last bar of an eight-bar group carries its figure and a missing kick
-        const size_t k0 = at( bt ), s0 = at( bt + 0.25 ), s1 = at( bt + 0.5 ), e0 = at( bt + 1.0 );
-        (void)q;
-        if ( e0 <= s1 || s0 <= k0 ) continue;   // the last beat's window runs past the render (see at())
-        mask.push_back(
-            powDb( lowendBandPower( ky, s0, s1, 30.0, 150.0, sr ) / lowendBandPower( by, s0, s1, 30.0, 150.0, sr ) ) );
-        double pk = 0.0, pb = 0.0;
-        for ( size_t i = k0; i < s0; ++i ) pk += static_cast<double>( km[i] ) * km[i];
-        for ( size_t i = s0; i < e0; ++i ) pb += static_cast<double>( km[i] ) * km[i];
-        bk.push_back( powDb( ( pb / static_cast<double>( e0 - s0 ) ) / ( pk / static_cast<double>( s0 - k0 ) ) ) );
+        beats += r.m_beats;
+        if ( r.m_beats == 0 ) continue;
+        masks.push_back( r.m_mask );
+        basses.push_back( r.m_bass );
+        each += fmt( " %+.1f", r.m_bass );
     }
-    std::sort( mask.begin(), mask.end() );
-    std::sort( bk.begin(), bk.end() );
-    const double maskMed = mask[mask.size() / 2], bkMed = bk[bk.size() / 2];
+    std::sort( masks.begin(), masks.end() );
+    std::sort( basses.begin(), basses.end() );
+    const double maskMed = masks.empty() ? 0.0 : masks[masks.size() / 2],
+                 bkMed = basses.empty() ? 0.0 : basses[basses.size() / 2];
+    check( masks.size() >= 5, "kick and bass play together in most pieces' first drop",
+           fmt( "%zu of %zu", masks.size(), read.size() ) );
     check(
         maskMed <= -6.0,
         "the longer kick tail does not mask the first bass note: in its sixteenth the bass is 6 dB and more above the kick (30..150 Hz)",
-        fmt( "kick against bass %.1f dB, median over %zu beats", maskMed, mask.size() ) );
+        fmt( "kick against bass %.1f dB, median of %zu pieces, %zu beats", maskMed, masks.size(), beats ) );
     check( bkMed >= -5.8 && bkMed <= -2.3,
            "the bass against the kick, K-weighted, inside the reference quartiles (Tools/ref_bass.py: -5.8 .. -2.3 dB)",
-           fmt( "%.1f dB (references median -4.7; before 19.09.2026 -12.8)", bkMed ) );
+           fmt( "%.1f dB, median of the pieces:%s (references median -4.7; before 19.09.2026 -12.8)", bkMed,
+                each.c_str() ) );
 }
 
 }   // namespace phostest

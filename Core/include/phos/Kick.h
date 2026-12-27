@@ -74,6 +74,7 @@
 #pragma once
 #include "phos/Adaa.h"
 #include "phos/Dsp.h"
+#include "phos/KickLayer.h"
 
 namespace phos
 {
@@ -207,6 +208,7 @@ private:
         double m_d2 = 1.0;          ///< e2's per-sample factor
         float  m_click = 0.0f;      ///< the click layer's envelope
         float  m_velocity = 1.0f;   ///< 0..1
+        KickLayer::State m_layer;             ///< the stroke's click and skin
         double m_zRe = 0.0;         ///< the resonant phasor's real part
         double m_zIm = 0.0;         ///< the resonant phasor's imaginary part
     };
@@ -267,6 +269,7 @@ private:
 
     Rng          m_noise;         ///< the click's noise
     Svf          m_clickFilter;   ///< the click's band
+    KickLayer    m_layer;         ///< the click's kind and the skin
     Svf          m_toneFilter;    ///< the tone low pass
     TanhAdaa     m_tanh;          ///< the soft clip
     HardClipAdaa m_hard;          ///< the hard clip

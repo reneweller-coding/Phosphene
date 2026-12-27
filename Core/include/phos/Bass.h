@@ -72,6 +72,7 @@
 #include "phos/Filters.h"
 #include "phos/Modulation.h"
 #include "phos/Ladder.h"
+#include "phos/MonoWaves.h"
 #include "phos/Oscillator.h"
 
 namespace phos
@@ -214,6 +215,7 @@ private:
     double m_subPhase = 0.0;    ///< the sub sine's phase, in cycles
 
     // Settings from update().
+    MonoWaves m_waves;                 ///< the wavetables and the second oscillator (27.12.2026)
     float m_wave = 0.0f;           ///< the waveform
     float m_pw = 0.5f;             ///< the pulse width
     float m_subLevel = 0.42f;      ///< the sub's level

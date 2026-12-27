@@ -125,7 +125,8 @@ const std::vector<Section> KickSections = {
     { "Punch & Body",
       5,
       { { "punch", L }, { "punch_decay", N }, { "amp_decay", N }, { "amp_attack", S }, { "amp_hold", S } } },
-    { "Click", 3, { { "click_level", N }, { "click_tone", N }, { "click_decay", N } } },
+    { "Click", 4, { { "click_type", N }, { "click_level", N }, { "click_tone", N }, { "click_decay", N } } },
+    { "Skin", 3, { { "knock", N }, { "knock_hz", N }, { "knock_decay", N } } },
     { "Drive & Output", 5, { { "level", L }, { "drive", N }, { "clip", N }, { "tone", N }, { "tail_limit", S } } },
 };
 const std::vector<Section> BassSectionsOwn = {
@@ -140,6 +141,10 @@ const std::vector<Section> BassSectionsOwn = {
         { "start_phase", S },
         { "retrigger", S },
         { "kick_lock", S } } },
+    { "Wavetable", 4, { { "table", N }, { "table_pos", L }, { "scan", N }, { "scan_hz", S } } },
+    { "Second Oscillator",
+      5,
+      { { "wave2", N }, { "position2", N }, { "osc_mix", N }, { "osc2_pitch", S }, { "fm", S } } },
     { "Filter",
       6,
       { { "filter_model", N },
@@ -165,9 +170,13 @@ const std::vector<Section> BassSectionsOwn = {
       { { "drive", N }, { "amp_attack", S }, { "amp_decay", S }, { "amp_sustain", S }, { "amp_release", S } } },
     { "Duck & Level", 4, { { "level", L }, { "duck_depth", N }, { "duck_hold", S }, { "duck_release", S } } },
 };
-const std::vector<Section> BassSections = withModulation( BassSectionsOwn, 5 );   // after Amplifier
+const std::vector<Section> BassSections = withModulation( BassSectionsOwn, 7 );   // after Amplifier
 const std::vector<Section> AcidSectionsOwn = {
     { "Voice", 4, { { "wave", N }, { "slide_time", N }, { "amp_decay", N } } },
+    { "Wavetable", 4, { { "table", N }, { "table_pos", L }, { "scan", N }, { "scan_hz", S } } },
+    { "Second Oscillator",
+      5,
+      { { "wave2", N }, { "position2", N }, { "osc_mix", N }, { "osc2_pitch", S }, { "fm", S } } },
     { "Filter",
       6,
       { { "cutoff", L },
@@ -204,7 +213,7 @@ const std::vector<Section> AcidSectionsOwn = {
         { "hall_send", S },
         { "hall_gate", S } } },
 };
-const std::vector<Section> AcidSections = withModulation( AcidSectionsOwn, 3 );   // after Squelch & Drive
+const std::vector<Section> AcidSections = withModulation( AcidSectionsOwn, 5 );   // after Squelch & Drive
 const std::vector<Section> PolySectionsOwn = {
     { "Oscillator",
       6,
@@ -219,7 +228,15 @@ const std::vector<Section> PolySectionsOwn = {
         { "drift", S } } },
     { "Wavetable Motion", 4, { { "pos_env", N }, { "pos_lfo_depth", N }, { "pos_decay", S }, { "pos_lfo_beats", S } } },
     { "FM", 3, { { "fm_ratio", N }, { "fm_index", N }, { "fm_decay", S } } },
-    { "Second Oscillator", 4, { { "osc2", N }, { "osc2_mix", N }, { "osc2_interval", N }, { "osc2_detune", S } } },
+    { "Second Oscillator",
+      5,
+      { { "osc2", N },
+        { "osc2_mix", N },
+        { "osc2_interval", N },
+        { "osc2_table", N },
+        { "osc2_position", N },
+        { "osc2_detune", S } } },
+    { "Sub", 3, { { "sub", N }, { "sub_wave", N }, { "sub_octave", S } } },
     { "Filter",
       6,
       { { "filter_model", N },
@@ -236,6 +253,17 @@ const std::vector<Section> PolySectionsOwn = {
     { "Filter Envelope",
       4,
       { { "filt_attack", S }, { "filter_decay", S }, { "filt_sustain", S }, { "filt_release", S } } },
+    { "Second Body",
+      5,
+      { { "tone", N },
+        { "tone_mix", L },
+        { "tone_colour", N },
+        { "tone_walk", S },
+        { "tone_rate", S },
+        { "dust", S },
+        { "air", S },
+        { "low", S } } },
+    { "Motion", 4, { { "motion", N }, { "motion_depth", L }, { "motion_rate", N }, { "motion_tint", S } } },
     { "Amplifier",
       4,
       { { "amp_attack", N },
@@ -277,7 +305,7 @@ const std::vector<Section> PolySectionsOwn = {
         { "slow_mod", S } } },
     { "Output", 3, { { "level", L }, { "duck", N } } },
 };
-const std::vector<Section> PolySections = withModulation( PolySectionsOwn, 7 );   // after Amplifier
+const std::vector<Section> PolySections = withModulation( PolySectionsOwn, 10 );   // after Amplifier
 // The Field track's sampler (27.09.2026, FieldPlayer.h): the two layers, the loop, the filter and the envelopes, the
 // synths' modulation block after the amplifier, and the strip's space.
 const std::vector<Section> FieldSectionsOwn = {

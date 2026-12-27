@@ -119,6 +119,7 @@ void Poly::prepare( double sampleRate )
     for ( int v = 0; v < PolyVoices; ++v ) m_mod[v].prepare( m_sr, static_cast<uint64_t>( v ) + 1u );
     m_ampTimes.setSampleRate( m_sr );
     m_delay.prepare( m_sr );
+    m_layer.prepare( m_sr, 0x504144ull );
     m_slotL.assign( static_cast<size_t>( PolyBlock * PolySlotCount ), 0.0f );
     m_slotR.assign( static_cast<size_t>( PolyBlock * PolySlotCount ), 0.0f );
     m_chanIn.assign( static_cast<size_t>( PolyBlock * PolyLanes ), 0.0f );
@@ -190,6 +191,11 @@ void Poly::reset()
     m_dispL.reset();
     m_dispR.reset();
     m_delay.reset();
+    m_layer.silence();
+    m_subLp.reset();
+    for ( auto &side : m_layerHp )
+        for ( Svf &hp : side ) hp.reset();
+    std::fill( std::begin( m_subPhase ), std::end( m_subPhase ), 0.0 );
 }
 
 void Poly::advanceDrift()
@@ -283,6 +289,44 @@ void Poly::update( const float *v, double bpm )
     // built-in when a library table's file is missing -- so this stays a pointer swap with no
     // branch on the audio thread and no chance of a null table.
     m_table = &waveTable( static_cast<int>( std::lround( v[poly::TABLE] ) ) );
+    const int own = static_cast<int>( std::lround( v[poly::OSC2_TABLE] ) );
+    m_table2 = own > 0 ? &waveTable( own - 1 ) : nullptr;
+    m_subGain = 1.4f * std::clamp( v[poly::SUB], 0.0f, 1.0f );
+    m_subPos = 0.25f * std::clamp( v[poly::SUB_WAVE], 0.0f, 3.0f );
+    m_subDown = v[poly::SUB_OCTAVE] >= 0.5f ? 0.25 : 0.5;
+    if ( m_subGain > 0.0f )
+        m_subLp.setQ( std::min( v[poly::CUTOFF], 0.4f * static_cast<float>( m_sr ) ), 0.707f,
+                      static_cast<float>( m_sr ) );
+    // The second body and the motion (PadLayer.h) follow the voice's envelope and filter.
+    PadLayerSettings pl;
+    pl.m_gain = 4.0f;   // (testSecondBody: at 1 the bodies stood 12 dB under the voices)
+    pl.m_tone = static_cast<int>( std::lround( v[poly::TONE] ) );
+    pl.m_motion = static_cast<int>( std::lround( v[poly::MOTION] ) );
+    m_layerOn = pl.m_tone > 0 || pl.m_motion > 0;
+    if ( m_layerOn )
+    {
+        pl.m_mix = v[poly::TONE_MIX];
+        pl.m_colour = v[poly::TONE_COLOUR];
+        pl.m_walk = v[poly::TONE_WALK];
+        pl.m_walkHz = v[poly::TONE_RATE];
+        pl.m_dust = v[poly::DUST];
+        pl.m_air = v[poly::AIR];
+        pl.m_low = v[poly::LOW];
+        pl.m_depth = v[poly::MOTION_DEPTH];
+        pl.m_rateHz = v[poly::MOTION_RATE];
+        pl.m_tint = v[poly::MOTION_TINT];
+        pl.m_cutoffHz = v[poly::CUTOFF];
+        pl.m_resonance = v[poly::RESONANCE];
+        pl.m_envOctaves = std::clamp( v[poly::ENV_AMOUNT], 0.0f, 4.0f );
+        pl.m_attackS = v[poly::AMP_ATTACK] * 0.001f;
+        pl.m_decayS = v[poly::AMP_DECAY] * 0.001f;
+        pl.m_sustain = v[poly::AMP_SUSTAIN];
+        pl.m_releaseS = v[poly::AMP_RELEASE] * 0.001f;
+        m_layer.set( pl );
+    }
+    if ( m_layerOn || m_subGain > 0.0f )
+        for ( auto &side : m_layerHp )
+            for ( Svf &hp : side ) hp.setQ( std::max( 30.0f, v[poly::HP_FLOOR] ), 0.707f, static_cast<float>( m_sr ) );
     m_posDecay =
         static_cast<float>( std::exp( std::log( 1.0e-3 ) / ( std::max( 1.0f, v[poly::POS_DECAY] ) * 0.001 * m_sr ) ) );
     m_bpm = bpm;
@@ -325,7 +369,9 @@ void Poly::update( const float *v, double bpm )
 
 bool Poly::tableStale() const
 {
-    return m_table != &waveTable( static_cast<int>( std::lround( m_values[poly::TABLE] ) ) );
+    const int own = static_cast<int>( std::lround( m_values[poly::OSC2_TABLE] ) );
+    return m_table != &waveTable( static_cast<int>( std::lround( m_values[poly::TABLE] ) ) ) ||
+           ( own > 0 && m_table2 != &waveTable( own - 1 ) );
 }
 
 void Poly::voiceCoefs( int voice )
@@ -362,6 +408,13 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
     m_pitch[voice] = pitch;
     m_vel[voice] = clampv( velocity, 0.0f, 1.0f );
     m_gate[voice] = std::max( 1, gateSamples );
+    m_layerEnds[voice] = false;
+    if ( wasIdle ) m_subPhase[voice] = 0.0;
+    if ( m_layerOn )
+    {
+        m_layer.noteOff( voice );
+        m_layer.noteOn( pitch, m_vel[voice], voice );
+    }
     // The accent (22.09.2026): the filter envelope reaches half again as far for this note, read by
     // lowPassCoefs on every block of the note. 1 for every unaccented note, so nothing else moves.
     m_accent[voice] = accent ? 1.5f : 1.0f;
@@ -698,6 +751,15 @@ void Poly::renderSegment( float *L, float *R, int n )
     // longer be a function of the sample index. processWith() cuts every segment at the grid, so this
     // runs exactly once per PolyBlock samples however the host splits its blocks.
     if ( m_drift > 0.0f && m_pos % PolyBlock == 0 ) advanceDrift();
+    // The second body follows on the grid: its segment is computed at once, whatever sample of it a gate ends on, and
+    // the block size must not decide how much of the note it still hears.
+    if ( m_pos % PolyBlock == 0 )
+        for ( int voice = 0; voice < PolyVoices; ++voice )
+            if ( m_layerEnds[voice] )
+            {
+                m_layerEnds[voice] = false;
+                m_layer.noteOff( voice );
+            }
     // The portamento steps on the same grid and for the same reason (Poly.h): a bend that advanced with
     // the host's block boundaries would not be a function of the sample index. At glide 0 nothing here
     // runs and no slot coefficient is touched.
@@ -746,6 +808,7 @@ void Poly::renderSegment( float *L, float *R, int n )
             if ( m_gate[voice] > 0 && --m_gate[voice] == 0 )
             {
                 m_amp[voice].noteOff();
+                m_layerEnds[voice] = true;   // (the second body lets go at the next grid point)
                 m_mod[voice].noteOff();
                 m_fAdsr[voice].noteOff();
             }
@@ -840,7 +903,11 @@ void Poly::renderSegment( float *L, float *R, int n )
                 // Table parameter says (the DSP round's aliasing figures depend on that frame).
                 m_wtRow[static_cast<size_t>( i * PolySlotCount + s )] =
                     m_slotSaw[s] ? m_sawTable->sample( m_wtLevel[s], ClassicSawFrame, m_wtPh[s] )
-                                 : m_table->sampleAt( m_wtLevel[s], pos, m_wtPh[s] );
+                    : m_table2 != nullptr && m_slotOsc2[s]
+                        ? m_table2->sampleAt(
+                              m_wtLevel[s], std::clamp( v[poly::OSC2_POSITION] + pos - v[poly::POSITION], 0.0f, 1.0f ),
+                              m_wtPh[s] )
+                        : m_table->sampleAt( m_wtLevel[s], pos, m_wtPh[s] );
                 m_wtPh[s] += m_wtDt[s];
                 if ( m_wtPh[s] >= 1.0 ) m_wtPh[s] -= 1.0;
             }
@@ -906,6 +973,7 @@ void Poly::renderSegment( float *L, float *R, int n )
                 for ( int l = g * 8; l < g * 8 + 8; ++l ) m_chanOut[static_cast<size_t>( i * PolyLanes + l )] = 0.0f;
         }
     }
+    float sumL[PolyBlock], sumR[PolyBlock];
     for ( int i = 0; i < n; ++i )
     {
         float l = 0.0f, r = 0.0f;
@@ -914,6 +982,46 @@ void Poly::renderSegment( float *L, float *R, int n )
             l += m_chanOut[static_cast<size_t>( i * PolyLanes + voice * 2 )];
             r += m_chanOut[static_cast<size_t>( i * PolyLanes + voice * 2 + 1 )];
         }
+        sumL[i] = l;
+        sumR[i] = r;
+    }
+    if ( m_subGain > 0.0f )
+    {
+        // The sub under every note, behind the voices' key-tracked high pass, which would take it away.
+        float under[PolyBlock] = {};
+        for ( int voice = 0; voice < PolyVoices; ++voice )
+        {
+            if ( !voiceOn[voice] ) continue;
+            const double step = m_subDown * static_cast<double>( m_slots.m_dt[voice * PolyUnison + PolyUnison / 2] );
+            const int    level = waveLevelFor( step * m_sr, m_sr, -1 );
+            for ( int i = 0; i < n; ++i )
+            {
+                under[i] += m_sawTable->sampleAt( level, m_subPos, m_subPhase[voice] ) *
+                            m_chanAmp[static_cast<size_t>( i * PolyLanes + voice * 2 )];
+                m_subPhase[voice] += step;
+                if ( m_subPhase[voice] >= 1.0 ) m_subPhase[voice] -= 1.0;
+            }
+        }
+        for ( int i = 0; i < n; ++i )
+        {
+            const float y = m_subGain * m_subLp.lp( under[i] );
+            sumL[i] += y;
+            sumR[i] += y;
+        }
+    }
+    if ( m_layerOn ) m_layer.process( sumL, sumR, n );
+    if ( m_layerOn || m_subGain > 0.0f )
+        for ( int i = 0; i < n; ++i )
+            for ( Svf *hp : { m_layerHp[0], m_layerHp[1] } )
+            {
+                float &x = hp == m_layerHp[0] ? sumL[i] : sumR[i];
+                float  lo, bp, high;
+                hp[0].tick( x, lo, bp, high );
+                hp[1].tick( high, lo, bp, x );
+            }
+    for ( int i = 0; i < n; ++i )
+    {
+        float l = sumL[i], r = sumR[i];
         if ( m_disperse.m_stages > 0 )
         {
             l = m_dispL.tick( l, m_disperse.m_c, m_disperse.m_d, m_disperse.m_stages );

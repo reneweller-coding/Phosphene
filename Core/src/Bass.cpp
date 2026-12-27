@@ -88,6 +88,7 @@ void Bass::reset()
 void Bass::update( const float *v )
 {
     m_wave = v[bass::WAVE];
+    m_waves.set( v + bass::WAVES );
     m_pw = v[bass::PULSE_WIDTH];
     m_subLevel = v[bass::SUB] * SubScale;
     m_octLevel = v[bass::SUB_OCTAVE] * SubScale;
@@ -195,9 +196,11 @@ void Bass::noteOn( int pitch, float velocity, int gateSamples, double late, doub
             m_biteHp.reset();
         }
         m_osc.restart( fundamentalPhase, static_cast<double>( m_os ) * late );
+        m_waves.restart( fundamentalPhase + f0 * late / m_sr );
         const double p = fundamentalPhase + f0 * late / m_sr;
         m_subPhase = p - std::floor( p );
     }
+    m_waves.control( f0, m_osRate, 0 );
     applyNoteSettings();
     // Sub-sample onset for the envelopes too: the filter envelope and the attack start `late`
     // samples into their curves, like the oscillators.
@@ -257,6 +260,8 @@ void Bass::process( float *out, int n )
                 m_osc.set( f0, m_osRate, m_wave,
                            std::clamp( m_pw + m_modSum[static_cast<int>( ModDestE::PULSE_WIDTH )], 0.05f, 0.95f ) );
         }
+        const bool waves = m_waves.on();
+        if ( waves && m_modPos % 16 == 0 ) m_waves.control( f0, m_osRate, 16 * m_os );
         const float oct = m_envOct * m_fenv * velScale + track + m_cutMod;
         const float fc = clampv( m_cutoff * std::pow( 2.0f, oct ), 20.0f, nyq );
         const float g = std::tan( Pi * fc / static_cast<float>( m_osRate ) );
@@ -295,12 +300,12 @@ void Bass::process( float *out, int n )
                        : m_model.tick( static_cast<FilterModelE>( m_modelIndex - 1 ), x, g, m_modelKMod, m_modeMod ) *
                              m_modelTrim;
         };
-        const float s0 = m_osc.next();
+        const float s0 = waves ? m_waves.tick( m_osc.next() ) : m_osc.next();
         const float o0 = filt( s0 * m_driveIn ) * m_driveOut + ( bite ? biteStep( s0 ) : 0.0f );
         float       y;
         if ( m_os == 2 )
         {
-            const float s1 = m_osc.next();
+            const float s1 = waves ? m_waves.tick( m_osc.next() ) : m_osc.next();
             const float o1 = filt( s1 * m_driveIn ) * m_driveOut + ( bite ? biteStep( s1 ) : 0.0f );
             y = m_down.process( o0, o1 );
         }

@@ -256,7 +256,8 @@ bool walkTableFrames( const std::vector<uint8_t> &file, size_t &at, int frameCou
  */
 std::atomic<size_t> &budgetBytes()
 {
-    static std::atomic<size_t> b{ 192u * 1024u * 1024u };
+    // 27.12.2026: 192 -> 400 MB, some 200 tables: the presets name tables for both oscillators and for the bass and the acid.
+    static std::atomic<size_t> b{ 400u * 1024u * 1024u };
     return b;
 }
 

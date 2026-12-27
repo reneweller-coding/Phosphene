@@ -61,6 +61,15 @@ const std::vector<SoundPreset> &factoryPresets( ModuleE module, int instance = 0
  * @return the presets, empty without a bank
  */
 std::vector<SoundPreset> bankPresets( ModuleE module, int instance = 0 );
+/**
+ * @brief A sound of the bank as it is drawn, chosen for a place or not (27.12.2026; PresetWiden.h, Tools/preset_select.py).
+ * @param[in] module    the synth
+ * @param[in] instance  the instance of the polyphonic voices
+ * @param[in] group     the synth's group, from 0
+ * @param[in] draw      the draw's number; -1 .. -64 a place of the grid the bank was
+ * @return the sound, its name that of the group's first place
+ */
+SoundPreset presetCandidate( ModuleE module, int instance, int group, int draw );
 constexpr int FirstTableSource = 100;   ///< presetSource() of wavetable 0
 
 /**

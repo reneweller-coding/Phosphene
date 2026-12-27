@@ -14,11 +14,17 @@
  * models that suit it (one is drawn) and its modulation recipes (each with a chance; '@' becomes the next free LFO,
  * '#' the next free slot of the matrix, a source of -1 that LFO). The same index is always the same sound: new groups
  * go to the end of a bank.
+ *
+ * Since 27.12.2026 the grid is only where a bank came from: sixty-four neighbours a knob's turn apart were a handful of
+ * sounds. A place holds a free draw of its group now (PresetWiden.h), the number of which PresetPicks.inl gives; which draws
+ * those are Tools/preset_select.py decides by how they sound, as far from each other as a bank's size allows. The rows still
+ * go from dark to bright, the columns from still to moving.
  * @author Rene Weller
  */
 #include "phos/SoundPresets.h"
 #include "phos/Dsp.h"
 #include "phos/Modulation.h"
+#include "phos/PresetWiden.h"
 #include "phos/WaveTable.h"
 #include "phos/WaveTableFile.h"
 
@@ -81,9 +87,16 @@ struct Trims
     const short *m_tenths;   ///< a preset's correction in tenths of a dB
     int          m_count;    ///< how many presets have one
 };
+/** @brief A bank's draws (PresetPicks.inl). */
+struct Picks
+{
+    const short *m_draws;   ///< the number of the draw at every place
+    int          m_count;   ///< how many places have one
+};
 
 #include "PresetBankData.inl"
 #include "PresetTrims.inl"
+#include "PresetPicks.inl"
 
 namespace
 {
@@ -145,7 +158,7 @@ std::vector<int> tablesOf( const char *spec )
  * @param[in]     lo    the range's low end
  * @param[in]     hi    its high end
  * @param[in]     axis  the axis
- * @param[in]     row   the grid's row
+ * @param[in]     row   the grid's row, -1: a free draw, the axes are drawn too
  * @param[in]     col   the grid's column
  * @param[in,out] rng   the random stream
  * @return false when the key is unknown
@@ -161,8 +174,8 @@ bool setKnob( ParamStore &p, const Synth &s, const std::string &key, float lo, f
     float t = 0.0f;
     switch ( axis )
     {
-    case 'A': t = static_cast<float>( row ) / 7.0f; break;
-    case 'B': t = static_cast<float>( col ) / 7.0f; break;
+    case 'A': t = row < 0 ? rng.uniform() : static_cast<float>( row ) / 7.0f; break;
+    case 'B': t = col < 0 ? rng.uniform() : static_cast<float>( col ) / 7.0f; break;
     case 'R': t = rng.uniform(); break;
     default: t = 0.0f; break;
     }
@@ -177,8 +190,10 @@ bool setKnob( ParamStore &p, const Synth &s, const std::string &key, float lo, f
     }
     else
     {
+        // A free draw goes a little beyond the group's range at both ends.
+        if ( row < 0 ) t = 1.3f * t - 0.15f;
         const float a = p.toNormalised( id, lo ), b = p.toNormalised( id, hi );
-        p.setNormalised( id, a + t * ( b - a ) );
+        p.setNormalised( id, std::clamp( a + t * ( b - a ), 0.0f, 1.0f ) );
     }
     return true;
 }
@@ -186,41 +201,52 @@ bool setKnob( ParamStore &p, const Synth &s, const std::string &key, float lo, f
 }   // namespace
 
 /**
- * @brief The presets of one synth of the bank.
+ * @brief A synth's place in the tables of trims and picks.
  * @param[in] s  the synth
- * @return its presets
+ * @return 0 kick, 1 bass, 2 acid, 3 lead .. 8 drone
  */
-std::vector<SoundPreset> build( const Synth &s )
+int tableOf( const Synth &s )
 {
-    std::vector<SoundPreset> out;
-    ParamStore               p;
-    const int                base = p.base( s.m_module, s.m_instance );
-    const int                count = ParamStore::moduleCount( s.m_module );
-    uint64_t                 salt = 0x50524553'45544231ull;   // "PRESETB1"
+    return s.m_module == ModuleE::KICK
+               ? 0
+               : ( s.m_module == ModuleE::BASS ? 1 : ( s.m_module == ModuleE::ACID ? 2 : 3 + s.m_instance ) );
+}
+
+/**
+ * @brief One preset.
+ * @param[in,out] p     a store to work in
+ * @param[in]     s     the synth
+ * @param[in]     g     the group
+ * @param[in]     row   its row: the adjective, on the grid the axis A
+ * @param[in]     col   its column: the noun, on the grid the axis B
+ * @param[in]     draw  the number of a free draw, -1 the grid
+ * @return the preset, its level not yet corrected
+ */
+SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int draw )
+{
+    const int base = p.base( s.m_module, s.m_instance ), count = ParamStore::moduleCount( s.m_module );
+    uint64_t  salt = 0x50524553'45544231ull;   // "PRESETB1"
     for ( const char *c = s.m_label; *c != 0; ++c ) salt = mixSeed( salt, static_cast<uint64_t>( *c ) );
-    out.reserve( s.m_groups.size() * static_cast<size_t>( PresetsPerGroup ) );
-    for ( size_t g = 0; g < s.m_groups.size(); ++g )
+    const Group &grp = s.m_groups[g];
+    const int    nameRow = row, nameCol = col;
+    for ( int k = 0; k < count; ++k ) p.set( base + k, p.defaultValue( base + k ) );
+    Rng rng;
+    rng.seed( mixSeed( salt, static_cast<uint64_t>( g * 64 ) +
+                                 ( draw >= 0 ? 0x100000000ull * static_cast<uint64_t>( draw + 1 )
+                                             : static_cast<uint64_t>( row * 8 + col ) ) ) );
+    if ( draw >= 0 ) row = col = -1;   // every knob by itself (setKnob)
+    for ( const Knob &k : grp.m_knobs )
     {
-        const Group &grp = s.m_groups[g];
-        for ( int row = 0; row < 8; ++row )
-            for ( int col = 0; col < 8; ++col )
-            {
-                for ( int k = 0; k < count; ++k ) p.set( base + k, p.defaultValue( base + k ) );
-                Rng rng;
-                rng.seed( mixSeed( salt, static_cast<uint64_t>( g * 64 + row * 8 + col ) ) );
-                for ( const Knob &k : grp.m_knobs )
-                {
-                    if ( k.m_table != nullptr )
-                    {
-                        const std::vector<int> t = tablesOf( k.m_table );
-                        setKnob(
-                            p, s, "table",
-                            static_cast<float>( t[static_cast<size_t>( rng.below( static_cast<int>( t.size() ) ) )] ),
-                            0.0f, 'C', row, col, rng );
-                        continue;
-                    }
-                    setKnob( p, s, k.m_key, k.m_lo, k.m_hi, k.m_axis, row, col, rng );
-                }
+        if ( k.m_table != nullptr )
+        {
+            const std::vector<int> t = tablesOf( k.m_table );
+            setKnob( p, s, "table",
+                     static_cast<float>( t[static_cast<size_t>( rng.below( static_cast<int>( t.size() ) ) )] ), 0.0f,
+                     'C', row, col, rng );
+            continue;
+        }
+        setKnob( p, s, k.m_key, k.m_lo, k.m_hi, k.m_axis, row, col, rng );
+    }
                 if ( !grp.m_filters.empty() )
                 {
                     const Filter &f =
@@ -250,23 +276,53 @@ std::vector<SoundPreset> build( const Synth &s )
                     if ( usesLfo ) ++lfoNext;
                     ++slotNext;
                 }
+                if ( draw >= 0 )
+                {
+                    const std::string voice = s.m_module == ModuleE::POLY ? PolyInstanceNames[s.m_instance] : s.m_label;
+                    PresetDraw        d( p, voice, rng );
+                    if ( s.m_module == ModuleE::POLY )
+                    {
+                        widenPoly( d, voice, grp.m_name );
+                        if ( draw >= SwellDraws && ( voice == "pad" || voice == "drone" ) )
+                            widenSwell( d, voice == "drone" );
+                    }
+                    else if ( s.m_module == ModuleE::KICK )
+                        widenKick( d );
+                    else
+                        widenMono( d, voice );
+                }
                 SoundPreset sp;
                 sp.m_group = grp.m_name;
-                sp.m_name = std::string( s.m_adj[row] ) + " " + grp.m_nouns[col];
+                sp.m_name = std::string( s.m_adj[nameRow] ) + " " + grp.m_nouns[nameCol];
                 sp.m_text = moduleText( p, s.m_module, s.m_instance );
                 sp.m_groupIndex = static_cast<int>( g );
                 for ( int k = 0; k < 5; ++k ) sp.m_style[k] = grp.m_style[k];
-                const int synth = s.m_module == ModuleE::KICK   ? 0
-                                  : s.m_module == ModuleE::BASS ? 1
-                                  : s.m_module == ModuleE::ACID ? 2
-                                                                : 3 + s.m_instance;
-                if ( static_cast<int>( out.size() ) < PresetTrims[synth].m_count )
-                    sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[out.size()] );
                 for ( int k = 0; k < count; ++k )
                     if ( !presetLeaves( s.m_module, k ) ) sp.m_values.emplace_back( k, p.get( base + k ) );
-                out.push_back( std::move( sp ) );
-            }
-    }
+                return sp;
+}
+
+/**
+ * @brief The presets of one synth of the bank.
+ * @param[in] s  the synth
+ * @return its presets
+ */
+std::vector<SoundPreset> build( const Synth &s )
+{
+    std::vector<SoundPreset> out;
+    ParamStore               p;
+    const int                synth = tableOf( s );
+    out.reserve( s.m_groups.size() * static_cast<size_t>( PresetsPerGroup ) );
+    for ( size_t g = 0; g < s.m_groups.size(); ++g )
+        for ( int at = 0; at < PresetsPerGroup; ++at )
+        {
+            const int   i = static_cast<int>( out.size() );
+            SoundPreset sp =
+                one( p, s, g, at / 8, at % 8, i < PresetPicks[synth].m_count ? PresetPicks[synth].m_draws[i] : -1 );
+            if ( i < PresetTrims[synth].m_count )
+                sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[i] );
+            out.push_back( std::move( sp ) );
+        }
     return out;
 }
 
@@ -310,6 +366,18 @@ std::vector<SoundPreset> bankPresets( ModuleE module, int instance )
 {
     for ( const bank::Synth &s : bank::synths() )
         if ( s.m_module == module && ( module != ModuleE::POLY || s.m_instance == instance ) ) return bank::build( s );
+    return {};
+}
+
+SoundPreset presetCandidate( ModuleE module, int instance, int group, int draw )
+{
+    ParamStore p;
+    for ( const bank::Synth &s : bank::synths() )
+        if ( s.m_module == module && ( module != ModuleE::POLY || s.m_instance == instance ) && group >= 0 &&
+             group < static_cast<int>( s.m_groups.size() ) )
+            return draw >= 0
+                       ? bank::one( p, s, static_cast<size_t>( group ), 0, 0, draw )
+                       : bank::one( p, s, static_cast<size_t>( group ), ( -1 - draw ) / 8 % 8, ( -1 - draw ) % 8, -1 );
     return {};
 }
 

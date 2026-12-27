@@ -144,6 +144,17 @@ public:
      */
     void setStemTap( StemTap *tap ) { m_tap = tap; }
     /**
+     * @brief The tonal synths alone, summed: no strip, no effect, no mix. For measuring how a synth sounds, and much faster.
+     * @param[in] dry    on
+     * @param[in] parts  which run: 1 the kick, 2 the bass, 4 the acid line, 8 << k the poly synth k (the bass and the acid line
+     *                   cost the same when nobody plays them)
+     */
+    void setDry( bool dry, unsigned parts = ~0u )
+    {
+        m_dry = dry;
+        m_dryParts = dry ? parts : ~0u;
+    }
+    /**
      * @brief Live play (01.10.2026; the plugin's engine): the keyboard's Replace and the composer switch (mix.composer)
      *        act. Off (phos_render, the exports, the probes, the default): the set plays as it was composed, whatever its
      *        keyboard knobs say.
@@ -557,6 +568,8 @@ private:
     bool     m_bassMute = false;           ///< mix.bass_mute
     float    m_masterGain = 1.0f;          ///< master.level, linear
     float    m_ceiling = 1.0f;             ///< master.gain (with Auto Gain's offset) and master.ceiling, linear
+    bool     m_dry = false;                ///< setDry
+    unsigned m_dryParts = ~0u;             ///< setDry: the synths that run
     StemTap *m_tap = nullptr;              ///< where the stems go (setStemTap), null = nowhere
     bool     m_metering = false;           ///< setMetering()
     float    m_meterPeak[NumParts] = {};   ///< takeMeters(): peak per part

@@ -2232,7 +2232,7 @@ void testWaveTableLibrary()
             const WaveTable &t = waveTable( idx );
             if ( !waveTableLoaded( idx ) && &t != &builtinWaveTable( LibraryTables[i].m_fallback ) ) ++wrong;
         }
-        setWaveTableBudgetBytes( 192u * 1024u * 1024u );
+        setWaveTableBudgetBytes( 400u * 1024u * 1024u );
         check( built > 0 && built < 64 && held <= 10u * 1024u * 1024u && wrong == 0,
                "the memory ceiling holds: past it a table is not built and its voice falls back",
                fmt( "%d of 64 built, %.2f MB held against an 8 MB ceiling, %d indices without a table to answer with",

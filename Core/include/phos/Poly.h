@@ -45,6 +45,11 @@
  * strings ring on the pair beside it (JawariString.h). It is computed on the scalar side as well and enters the kernel
  * as a row of samples, so everything behind the oscillators -- high pass, filter, envelopes, modulation -- is the same.
  *
+ * **The second body** (27.12.2026; PadLayer.h): one of fifteen wide spectra -- strings, monks, a nebula, an abyss -- under
+ * every key and one of nine motions over the whole voice, for the pad and the drone most of all; oscillator 2 can read a
+ * table of its own, and a sub oscillator stands one or two octaves under the note, before the filter. All of it is off by
+ * default, and then the voice is what it was.
+ *
  * The voice filter is a resonant 12 dB state-variable low pass with its own envelope and key
  * tracking; the amplitude envelope is the ADSR of Dsp.h. After the voices a tempo delay (TempoDelay.h)
  * and, when it is switched on, the all-pass disperser (Disperser.h).
@@ -119,6 +124,7 @@
 #include "phos/PolyKernel.h"
 #include "phos/TempoDelay.h"
 #include "phos/JawariString.h"
+#include "phos/PadLayer.h"
 #include "phos/WaveTable.h"
 #include <cmath>
 #include <vector>
@@ -514,6 +520,16 @@ private:
     float  m_lfo2Amp = 0.0f;                   ///< ... on the level
     float  m_lfo2Value = 0.0f;                 ///< its last value, read by lowPassCoefs on the 16-sample grid
     const WaveTable *m_table = nullptr;        ///< the table poly.table names
+    const WaveTable *m_table2 = nullptr;       ///< oscillator 2's own, null: the voice's
+    PadLayer         m_layer;                  ///< the second body and the motion
+    bool             m_layerOn = false;        ///< one of the two is on
+    Svf              m_layerHp[2][2];          ///< what keeps the body out of the kick's and the bass's band
+    float            m_subGain = 0.0f;         ///< the sub's level
+    float            m_subPos = 0.0f;          ///< its wave's place in the Classic table
+    double           m_subDown = 0.5;          ///< its frequency against the note's
+    Svf              m_subLp;   ///< the voice's cutoff on it (its key-tracked high pass would take it away)
+    double           m_subPhase[PolyVoices] = {};    ///< its phase
+    bool             m_layerEnds[PolyVoices] = {};   ///< the voice's gate has ended, the second body follows
     const WaveTable *m_sawTable = nullptr;     ///< the Classic table, whose frame ClassicSawFrame is the saw
     float            m_posDecay = 0.999f;      ///< the position envelope's per-sample decay
     float            m_lfoInc = 0.0f;          ///< the position LFO's step

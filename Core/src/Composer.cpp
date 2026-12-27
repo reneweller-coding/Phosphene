@@ -1245,11 +1245,29 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
     // track first asks for it and not before, which is what lets the library grow past a handful.
     // The audio thread never builds: it reads what is published or falls back (WaveTableFile.h).
     {
-        int want[PolyInstances];
-        int n = 0;
+        std::vector<int> want;
         for ( int v = 0; v < PolyInstances; ++v )
-            if ( t.m_voice[v].m_table >= 0 ) want[n++] = t.m_voice[v].m_table;
-        if ( n > 0 ) ensureWaveTables( want, n );
+            if ( t.m_voice[v].m_table >= 0 ) want.push_back( t.m_voice[v].m_table );
+        // The tables the chosen presets name (27.12.2026): of both oscillators, the bass's and the acid's as well.
+        for ( int k = 0; k < SoundSynths; ++k )
+        {
+            const ModuleE m =
+                k >= 3 ? ModuleE::POLY : ( k == 0 ? ModuleE::KICK : ( k == 1 ? ModuleE::BASS : ModuleE::ACID ) );
+            const std::vector<SoundPreset> &bank = factoryPresets( m, k >= 3 ? k - 3 : 0 );
+            if ( t.m_soundPreset[k] < 0 || t.m_soundPreset[k] >= static_cast<int>( bank.size() ) ) continue;
+            for ( const auto &[knob, value] : bank[static_cast<size_t>( t.m_soundPreset[k] )].m_values )
+            {
+                const int table = static_cast<int>( std::lround( value ) );
+                if ( m == ModuleE::POLY && knob == poly::TABLE ) want.push_back( table );
+                if ( ( m == ModuleE::POLY && knob == poly::OSC2_TABLE ) ||
+                     ( m == ModuleE::BASS &&
+                       ( knob - bass::WAVES == waves::TABLE || knob - bass::WAVES == waves::WAVE2 ) ) ||
+                     ( m == ModuleE::ACID &&
+                       ( knob - acid::WAVES == waves::TABLE || knob - acid::WAVES == waves::WAVE2 ) ) )
+                    want.push_back( table - 1 );
+            }
+        }
+        if ( !want.empty() ) ensureWaveTables( want.data(), static_cast<int>( want.size() ) );
     }
 
     // Where the track sits on the set's energy arc (Form.h).

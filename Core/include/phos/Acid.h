@@ -46,6 +46,7 @@
 #include "phos/Disperser.h"
 #include "phos/Dsp.h"
 #include "phos/Halfband.h"
+#include "phos/MonoWaves.h"
 #include "phos/Oscillator.h"
 #include "phos/TempoDelay.h"
 #include <vector>
@@ -233,6 +234,7 @@ private:
     float  m_accentGainTarget = 1.0f;                 ///< ... its target
 
     // Settings from update().
+    MonoWaves m_waves;                   ///< the wavetables and the second oscillator (27.12.2026)
     float m_wave = 0.0f;             ///< the waveform
     float m_cutoff = 420.0f;         ///< the cutoff, Hz
     float m_k = 10.0f;               ///< the ladder's feedback

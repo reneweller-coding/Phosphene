@@ -9,6 +9,7 @@
  * @author Rene Weller
  */
 #include "SelfTestHelpers.h"
+#include "PresetPool.h"
 #include "phos/SoundPresets.h"
 #include "phos/Loudness.h"
 #include "phos/Fft.h"
@@ -315,6 +316,156 @@ std::vector<double> soundFeatures( const std::vector<float> &sound )
     return out;
 }
 
+/** @brief A synth whose presets are chosen by ear (POOL_SYNTH: its place here, the order of the trims). */
+struct PooledSynth
+{
+    const char *m_name;       ///< its table in PresetPicks.inl
+    ModuleE     m_module;     ///< the module
+    int         m_instance;   ///< the instance
+    PartE       m_part;       ///< the part that plays it
+    pool::PlayE m_play;       ///< the phrase
+    int         m_base;       ///< its lowest note
+    const char *m_key;        ///< its knobs' prefix
+};
+const PooledSynth PooledSynths[] = {
+    { "Kick", ModuleE::KICK, 0, PartE::KICK, pool::PlayE::SEQUENCE, 36, "kick" },
+    { "Bass", ModuleE::BASS, 0, PartE::BASS, pool::PlayE::BASS, 40, "bass" },
+    { "Acid", ModuleE::ACID, 0, PartE::ACID, pool::PlayE::ACID, 48, "acid" },
+    { "Lead", ModuleE::POLY, 0, PartE::LEAD, pool::PlayE::LINE, 60, "lead" },
+    { "Counter", ModuleE::POLY, 1, PartE::COUNTER, pool::PlayE::LINE, 60, "counter" },
+    { "Arp", ModuleE::POLY, 2, PartE::ARP, pool::PlayE::SEQUENCE, 57, "arp" },
+    { "Stab", ModuleE::POLY, 3, PartE::STAB, pool::PlayE::SEQUENCE, 57, "stab" },
+    { "Pad", ModuleE::POLY, 4, PartE::PAD, pool::PlayE::CHORD, 48, "pad" },
+    { "Drone", ModuleE::POLY, 5, PartE::DRONE, pool::PlayE::DRONE, 40, "drone" },
+};
+
+/**
+ * @brief Plays a sound of the bank, the synth alone (Engine::setDry), its delay shut.
+ * @param[in]  s      the sound
+ * @param[in]  key    the synth's prefix
+ * @param[in]  notes  what it plays, in beats at 120
+ * @param[out] l      left
+ * @param[out] r      right
+ */
+void renderChannel( const SoundPreset &s, const std::string &key, const std::vector<NoteEvent> &notes,
+                    std::vector<float> &l, std::vector<float> &r )
+{
+    auto e = std::make_unique<Engine>();
+    // Only the synth that plays runs (setDry).
+    static const char *const Polys[] = { "lead", "counter", "arp", "stab", "pad", "drone" };
+    unsigned                 parts = key == "kick" ? 1u : key == "bass" ? 2u : key == "acid" ? 4u : 0u;
+    for ( unsigned k = 0; k < std::size( Polys ); ++k )
+        if ( key == Polys[k] ) parts = 8u << k;
+    e->setDry( true, parts != 0 ? parts : ~0u );
+    e->prepare( 48000.0, 512 );
+    e->params().parseText( ( s.m_text + "\n" + key + ".delay_send=0\n" + key + ".level=-6\nsong.bpm=120\n" ).c_str() );
+    e->ensureVoiceTables();
+    for ( const NoteEvent &n : notes ) e->pushEvent( n );
+    for ( size_t done = 0; done < l.size(); done += 512 )
+        e->process( l.data() + done, r.data() + done, static_cast<int>( std::min<size_t>( 512, l.size() - done ) ) );
+}
+
+/**
+ * @brief POOL_FILE=\<file\>: the sounds of synth POOL_SYNTH for Tools/preset_select.py (PresetPool.h).
+ * @param[in] path  where to
+ */
+void writePresetPool( const char *path )
+{
+    setWaveTableBudgetBytes( 0 );   // every table the draws name, whichever comes first
+    const PooledSynth              &y = PooledSynths[std::clamp( pool::number( "POOL_SYNTH", 7 ), 0, 8 )];
+    const std::vector<SoundPreset> &bank = factoryPresets( y.m_module, y.m_instance );
+    pool::Pool p = pool::plan( y.m_name, y.m_play, y.m_base, static_cast<int>( bank.size() / 64 ) );
+    if ( y.m_part == PartE::COUNTER ) p.m_held = false;   // (a counter melody is often plucked)
+    std::vector<NoteEvent> notes;
+    for ( const pool::Note &n : pool::phrase( y.m_play, y.m_base ) )
+    {
+        // (Beats at the tempo an engine has before a set gives it another.)
+        constexpr double Beats = 145.0 / 60.0;
+        notes.push_back( note( y.m_part, Beats * n.m_at, static_cast<float>( Beats * n.m_length ), n.m_pitch ) );
+        notes.back().m_flags =
+            static_cast<uint8_t>( ( n.m_accent ? NOTE_ACCENT : 0 ) | ( n.m_slide ? NOTE_SLIDE : 0 ) );
+    }
+    if ( pool::number( "POOL_KNOBS", 0 ) != 0 )
+    {
+        std::vector<pool::Knob> list;
+        const ParamStore        probe;
+        for ( int k = 0; k < ParamStore::moduleCount( y.m_module ); ++k )
+        {
+            const ParamDesc &d = probe.desc( probe.base( y.m_module ) + k );
+            if ( !presetLeaves( y.m_module, k ) ) list.push_back( { d.m_key, d.m_minValue, d.m_maxValue, k } );
+        }
+        return pool::knobs(
+            y.m_name, list,
+            [&]( int base, const pool::Knob *knob, float v, std::vector<float> &l, std::vector<float> &r )
+            {
+                SoundPreset s = presetCandidate( y.m_module, y.m_instance,
+                                                 ( base * p.m_groups / 6 + base / 6 ) % p.m_groups, 5 + base / 6 );
+                if ( knob != nullptr )
+                    s.m_text += "\n" + std::string( y.m_key ) + "." + knob->m_key + "=" + std::to_string( v );
+                renderChannel( s, y.m_key, notes, l, r );
+            } );
+    }
+    pool::write( path, p,
+                 [&]( const pool::Job &j, std::vector<float> &l, std::vector<float> &r )
+                 {
+                     const SoundPreset s =
+                         p.m_draws > 0   ? presetCandidate( y.m_module, y.m_instance, j.m_group, j.m_draw )
+                         : p.m_draws < 0 ? presetCandidate( y.m_module, y.m_instance, j.m_group, -1 - j.m_draw )
+                                         : bank[static_cast<size_t>( 64 * j.m_group + j.m_draw )];
+                     renderChannel( s, y.m_key, notes, l, r );
+                 } );
+}
+
+/**
+ * The pads' second body, sub and own table for oscillator 2 (27.12.2026; PadLayer.h, Poly.h): every body stands about as loud
+ * as the voice it stands beside, a motion moves the sound, and the three sources change it at all.
+ */
+void testSecondBody()
+{
+    section( "the voices' second body" );
+    std::vector<NoteEvent> chord;
+    for ( int k : { 48, 55, 60, 64 } ) chord.push_back( note( PartE::PAD, 1.0, 9.0f, k ) );
+    auto play = [&]( const std::string &text )
+    {
+        SoundPreset s;
+        s.m_text =
+            "pad.osc=0\npad.cutoff=3000\npad.env_amount=0\npad.amp_attack=50\npad.hp_floor=40\npad.hp_track=0\n" + text;
+        std::vector<float> l( 5 * 48000 ), r( l.size() );
+        renderChannel( s, "pad", chord, l, r );
+        for ( size_t q = 0; q < l.size(); ++q ) l[q] = 0.5f * ( l[q] + r[q] );
+        return l;
+    };
+    // The voices alone, every body alone, the three further sources; four at a time.
+    std::vector<std::string> texts = { "", "pad.sub=0.8\n", "pad.osc2=4\npad.osc2_mix=0.6\npad.osc2_table=4\n",
+                                       "pad.motion=5\npad.motion_depth=1\n" };
+    const size_t             bodies = texts.size();
+    for ( int t = 1; t < PadToneCount; ++t ) texts.push_back( fmt( "pad.tone=%d\npad.tone_mix=1\n", t ) );
+    std::vector<std::vector<float>> played( texts.size() );
+    pool::each( texts.size(), [&]( size_t i ) { played[i] = play( texts[i] ); } );
+    const std::vector<float> &plain = played[0];
+    const double              voice = rmsDb( plain, 96000.0, 230000.0 );
+    double                    lo = 99.0, hi = -99.0;
+    std::string               each;
+    for ( size_t i = bodies; i < played.size(); ++i )
+    {
+        const double d = rmsDb( played[i], 96000.0, 230000.0 ) - voice;
+        lo = std::min( lo, d );
+        hi = std::max( hi, d );
+        each += fmt( " %+.0f", d );
+    }
+    check( lo > -7.0 && hi < 7.0, "every body stands within 7 dB of the voices",
+           fmt( "%.1f .. %+.1f dB:%s", lo, hi, each.c_str() ) );
+    auto apart = [&]( size_t i )
+    {
+        std::vector<float> y = played[i];
+        for ( size_t q = 0; q < y.size(); ++q ) y[q] -= plain[q];
+        return rmsDb( y, 96000.0, 230000.0 ) - voice;
+    };
+    const double sub = apart( 1 ), table = apart( 2 ), motion = apart( 3 );
+    check( sub > -20.0 && table > -20.0 && motion > -20.0, "the sub, oscillator 2's own table and a motion are heard",
+           fmt( "%.1f, %.1f, %.1f dB of difference", sub, table, motion ) );
+}
+
 /**
  * @brief The preset bank (26.09.2026; PresetBank.cpp): 1024 presets at least for each of nine synths in whole groups, names
  *        unique within a synth, every key of the table a real knob, the counter never on the lead's oscillator or
@@ -327,6 +478,7 @@ std::vector<double> soundFeatures( const std::vector<float> &sound )
  */
 void testPresetBank()
 {
+    if ( const char *path = std::getenv( "POOL_FILE" ) ) return writePresetPool( path );
     section( "preset bank: 1024 per synth at least, unique names, every group sounds" );
     std::string unknown;
     const int   bad = bankUnknownKeys( &unknown );
@@ -405,7 +557,11 @@ void testPresetBank()
         const bool flat = sy.m_m == ModuleE::POLY && sy.m_inst == static_cast<int>( PolyInstanceE::PAD );
         auto       level = [&]( const std::vector<float> &y )
         {
-            return low ? lowLevel( y ) : flat ? rmsDb( y, 0.0, static_cast<double>( y.size() ) ) : kLevel( y );
+            // Kick and bass half way between their low band and what the ear weighs (27.12.2026): the drafts reach from dull
+            // to bright, and on the low band alone a bright bass stood up to 8 dB over a dull one, 3.6 dB over the kick.
+            return low    ? 0.5 * ( lowLevel( y ) + kLevel( y ) )
+                   : flat ? rmsDb( y, 0.0, static_cast<double>( y.size() ) )
+                          : kLevel( y );
         };
         const std::vector<SoundPreset> &ps = factoryPresets( sy.m_m, sy.m_inst );
         const int                       bank = sy.m_m == ModuleE::KICK   ? 0
@@ -466,7 +622,7 @@ void testPresetBank()
             which.push_back( i );
         struct R
         {
-            double              m_rms = 0.0, m_peak = 0.0, m_k = 0.0;
+            double              m_rms = 0.0, m_peak = 0.0, m_k = 0.0, m_bright = 0.0;
             bool                m_finite = true;
             std::vector<double> m_features;
         };
@@ -488,6 +644,7 @@ void testPresetBank()
                 r.m_rms = rmsDb( y, 0.0, static_cast<double>( y.size() ) );
                 if ( trimsPath != nullptr )
                     r.m_k = bed || line ? trimLevel( "mix.kick_mute=0 " + oneLine ) : level( y );
+                if ( trimsPath != nullptr && low ) r.m_bright = kLevel( y ) - lowLevel( y );
                 if ( features != nullptr ) r.m_features = soundFeatures( y );
             }
         };
@@ -523,6 +680,18 @@ void testPresetBank()
             std::vector<int> &t = trims[static_cast<size_t>( bank )];   // the ones not played keep theirs
             for ( const SoundPreset &sp : ps ) t.push_back( static_cast<int>( std::lround( 10.0f * sp.m_trimDb ) ) );
             const double ref = which.empty() ? 0.0 : trimLevel( "mix.kick_mute=0" );
+            if ( low && !which.empty() )
+            {
+                std::vector<double> over;
+                for ( const R &r : res ) over.push_back( r.m_bright );
+                std::sort( over.begin(), over.end() );
+                const std::vector<float> y = renderBlocks( "mix.kick_mute=0", notes, 3.0, 512 );
+                std::printf(
+                    "    %-8s K-weighted over the low band: %.1f / %.1f / %.1f / %.1f / %.1f dB (5th, 25th, median, "
+                    "75th, 95th percentile), the default sound %.1f\n",
+                    sy.m_key, over[over.size() / 20], over[over.size() / 4], over[over.size() / 2],
+                    over[over.size() * 3 / 4], over[over.size() * 19 / 20], kLevel( y ) - lowLevel( y ) );
+            }
             for ( size_t j = 0; j < which.size(); ++j )
                 t[which[j]] = static_cast<int>( std::lround( 10.0 * std::clamp( ref - res[j].m_k, -20.0, 20.0 ) ) );
         }

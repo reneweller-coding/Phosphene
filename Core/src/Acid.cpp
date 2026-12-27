@@ -102,6 +102,7 @@ void Acid::update( const float *v, double bpm )
 {
     const double sr2 = m_osRate;
     m_wave = v[acid::WAVE];
+    m_waves.set( v + acid::WAVES );
     m_cutoff = v[acid::CUTOFF];
     m_resonance = v[acid::RESONANCE];
     m_k = ResonanceMax * m_resonance;
@@ -236,6 +237,9 @@ void Acid::process( float *L, float *R, int total )
                 m_hz = static_cast<float>( midiToHz( m_pitchNow ) );
             }
             m_osc.set( m_pitchMod != 0.0f ? m_hz * std::pow( 2.0f, m_pitchMod / 12.0f ) : m_hz, sr2, m_wave, 0.5f );
+            const bool waves = m_waves.on();
+            if ( waves )   // every sample: a slide moves the pitch
+                m_waves.control( m_pitchMod != 0.0f ? m_hz * std::pow( 2.0f, m_pitchMod / 12.0f ) : m_hz, sr2, m_os );
             m_accentGain += ( m_accentGainTarget - m_accentGain ) * m_accentSmooth;
             // 2x: two ladder steps, decimated back. 1x (Quality::Quest): one step, no decimator.
             float o[2] = { 0.0f, 0.0f };
@@ -251,7 +255,7 @@ void Acid::process( float *L, float *R, int total )
                 m_sq *= m_sqDecay;
                 m_pulse *= m_pulseDecay;
                 m_sweep += ( m_pulse - m_sweep ) * m_sweepCharge;
-                o[j] = m_ladder.tick( m_osc.next(), g, m_kMod, LadderComp );
+                o[j] = m_ladder.tick( waves ? m_waves.tick( m_osc.next() ) : m_osc.next(), g, m_kMod, LadderComp );
             }
             float y = m_os == 2 ? m_down.process( o[0], o[1] ) : o[0];
             if ( m_squelch )

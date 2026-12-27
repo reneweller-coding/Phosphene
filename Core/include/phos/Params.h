@@ -284,6 +284,27 @@ enum : int
     TONE,
     LEVEL,
     TAIL_LIMIT,
+    CLICK_TYPE,    ///< what strikes (KickClickE, 27.12.2026)
+    KNOCK,         ///< the skin's level
+    KNOCK_HZ,      ///< its pitch
+    KNOCK_DECAY,   ///< its time to -60 dB
+    COUNT
+};
+}
+/** @brief A mono synth's further oscillators (MonoWaves.h, 27.12.2026): the same knobs in the bass and in the acid. */
+namespace waves
+{
+enum : int
+{
+    TABLE,        ///< the first oscillator's wavetable, 0 the saw and pulse
+    TABLE_POS,    ///< its place in it
+    SCAN,         ///< how far the places walk
+    SCAN_HZ,      ///< how fast
+    WAVE2,        ///< the second oscillator's wavetable, 0 none
+    POSITION2,    ///< its place in it
+    OSC2_PITCH,   ///< its interval
+    OSC_MIX,      ///< the first alone .. the second alone
+    FM,           ///< its phase modulation of the first
     COUNT
 };
 }
@@ -380,7 +401,8 @@ enum : int
     MX8_SRC,
     MX8_DST,
     MX8_AMOUNT,
-    COUNT
+    WAVES,   ///< the further oscillators (waves::, 27.12.2026)
+    COUNT = WAVES + waves::COUNT
 };
 }
 /** @brief Parameters of the acid voice (module Acid, prefix "acid"). */
@@ -474,7 +496,8 @@ enum : int
     MX8_SRC,
     MX8_DST,
     MX8_AMOUNT,
-    COUNT
+    WAVES,   ///< the further oscillators (waves::, 27.12.2026)
+    COUNT = WAVES + waves::COUNT
 };
 }
 /** @brief Parameters of a polyphonic engine (module Poly, the six instances of PolyInstance). */
@@ -638,6 +661,26 @@ enum : int
     MX8_SRC,
     MX8_DST,
     MX8_AMOUNT,
+    /** @name The second body and the motion (27.12.2026; PadLayer.h), oscillator 2's own table, the sub
+     *  @{ */
+    TONE,
+    TONE_MIX,
+    TONE_COLOUR,
+    TONE_WALK,
+    TONE_RATE,
+    DUST,
+    AIR,
+    LOW,
+    MOTION,
+    MOTION_DEPTH,
+    MOTION_RATE,
+    MOTION_TINT,
+    OSC2_TABLE,      ///< 0: the voice's own table; else a table's index + 1
+    OSC2_POSITION,   ///< the place in it (its movements are the first table's)
+    SUB,             ///< the sub oscillator's level
+    SUB_WAVE,        ///< sine, triangle, saw, square
+    SUB_OCTAVE,      ///< one or two octaves down
+    /** @} */
     COUNT
 };
 }

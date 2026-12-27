@@ -2,6 +2,25 @@
 
 ## Next (25.12.2026, not released)
 
+**New sounds in every bank** (27.12.2026). The presets of a group used to stand on a grid of eight by eight, two to six
+knobs in even steps, and neighbours sounded alike. Now a preset is a design of its own over the whole synth. Many more
+were drafted than there are places; all were played and measured, and those least like each other stayed. None whistles
+far over its keys, none is silent, none dies under a held key. The names and numbers are the old ones, the sounds behind
+them are not: **sets and projects saved before sound different.**
+
+**Pads, wide, deep and cosmic** (27.12.2026). Every melodic voice, the pad and the drone first of all, has a second
+layer of fifteen soft spectra, from strings and monks to glass and nebula, with dust, air, a sine under the lowest note
+and nine motions, from the ensemble of the seventies to bands that breathe against each other. Wide does not mean out of
+tune: nothing is detuned against the root. The second oscillator has a wavetable of its own, and there is a sub.
+Half of the pads open slowly: the filter swells over seconds under the held chord.
+
+**A bass and a 303 with more to say** (27.12.2026). Both take any wave between sine, triangle, saw and pulse or one of
+the wavetables, a second oscillator, a sub with a wave of its own, the filter's modes and an envelope for the filter.
+
+**Kicks with more than one beater** (27.12.2026). The kick had one click, a burst of noise. Now there are six -- noise, a
+tick, a crack of three strokes, wood, grit and a snap -- and a damped skin over the body, from a low thud to a high knock.
+Both join after the body, so the kick stays locked to the bass and is gone before it comes in.
+
 **Many more sounds** (25.12.2026). 136 new preset groups of 64 behind the ones that were there, 17,920 presets instead of
 9,216, and twelve new wavetables (an organ, a bell, a reed, a soprano, a growl, a folded sine, an overtone singer and more). The composer draws from all of them, and
 two tracks in a row share a kind of sound about half as often as before. The softest leads and arps are as loud as

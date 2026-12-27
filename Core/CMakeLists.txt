@@ -12,6 +12,7 @@ add_library(PhospheneCore STATIC
     src/Acid.cpp
     src/JawariString.cpp
     src/Poly.cpp
+    src/PadLayer.cpp
     src/WaveTable.cpp
     src/WaveTableDrawn.cpp
     src/WaveTableFile.cpp

@@ -266,7 +266,7 @@ size_t waveTableLibraryBytes();
  * the voice that asked sounds its built-in fallback instead -- the same graceful path a machine
  * without the pack at all takes.
  *
- * The default (192 MB) is about a hundred tables, which is a set of sixteen or so tracks with every
+ * The default (400 MB; 192 until 27.12.2026) is about two hundred tables, a long set's with every
  * voice drawing a different table every time. The Quest sets its own, smaller one, and pairs it with
  * setWaveTableFrameLimit(), which makes each table cheaper rather than rarer.
  * @param[in] bytes  the ceiling; 0 means no ceiling

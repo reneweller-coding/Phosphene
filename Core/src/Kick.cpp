@@ -161,6 +161,8 @@ void Kick::update( const float *v, int keyRoot )
     m_clickFilter.setQ( v[kick::CLICK_TONE], 0.9f, static_cast<float>( m_sr ) );
     m_clickDecay =
         static_cast<float>( std::exp( -Ln1000 / ( std::max( 0.5e-3, v[kick::CLICK_DECAY] * 0.001 ) * m_sr ) ) );
+    m_layer.set( static_cast<int>( std::lround( v[kick::CLICK_TYPE] ) ), v[kick::CLICK_TONE], v[kick::KNOCK],
+                 v[kick::KNOCK_HZ], v[kick::KNOCK_DECAY], m_sr );
     m_toneHz = v[kick::TONE];
     m_toneFilter.setQ( m_toneHz, 0.7071f, static_cast<float>( m_sr ) );
     m_level = dbToGain( v[kick::LEVEL] );
@@ -357,7 +359,13 @@ float Kick::voiceSample( Voice &v, float &click )
     v.m_e1 *= v.m_d1;
     v.m_e2 *= v.m_d2;
     click = 0.0f;
-    if ( v.m_click > 1.0e-5f )
+    if ( m_layer.again( v.m_n ) ) v.m_click = 0.85f;
+    if ( v.m_click > 1.0e-5f && !m_layer.noise() )
+    {
+        click = m_layer.click( v.m_layer, v.m_click, m_noise ) * m_clickLevel * v.m_velocity;
+        v.m_click *= m_clickDecay;
+    }
+    else if ( v.m_click > 1.0e-5f )
     {
         const float nz = m_noise.bipolar() * v.m_click + ( v.m_n == 0 ? 1.0f : 0.0f );
         float       lp, bp, hp;
@@ -365,6 +373,7 @@ float Kick::voiceSample( Voice &v, float &click )
         click = bp * m_clickFilter.m_k * m_clickLevel * ClickGain * v.m_velocity;
         v.m_click *= m_clickDecay;
     }
+    click += m_layer.skin( v.m_layer ) * v.m_velocity;
     ++v.m_n;
     return body;
 }

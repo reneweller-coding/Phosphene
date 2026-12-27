@@ -388,13 +388,23 @@ void Engine::prepare( double sampleRate, int /*maxBlockSize*/, const Quality &qu
 
 void Engine::ensureVoiceTables()
 {
-    int want[PolyInstances];
-    int n = 0;
+    int  want[2 * PolyInstances + 4];
+    int  n = 0;
+    auto add = [&]( int param, int shift )   // shift 1: the list has an entry before the tables
+    {
+        const int t = static_cast<int>( std::lround( m_params.get( param ) ) ) - shift;
+        if ( t >= NumBuiltinWaveTables && t < NumWaveTables ) want[n++] = t;
+    };
     for ( int i = 0; i < PolyInstances; ++i )
     {
-        const int t =
-            static_cast<int>( std::lround( m_params.get( m_params.base( ModuleE::POLY, i ) + poly::TABLE ) ) );
-        if ( t >= NumBuiltinWaveTables && t < NumWaveTables ) want[n++] = t;
+        add( m_params.base( ModuleE::POLY, i ) + poly::TABLE, 0 );
+        add( m_params.base( ModuleE::POLY, i ) + poly::OSC2_TABLE, 1 );
+    }
+    for ( const int first :
+          { m_params.base( ModuleE::BASS ) + bass::WAVES, m_params.base( ModuleE::ACID ) + acid::WAVES } )
+    {
+        add( first + waves::TABLE, 1 );
+        add( first + waves::WAVE2, 1 );
     }
     if ( n > 0 ) ensureWaveTables( want, n );
 }
@@ -1120,11 +1130,12 @@ void Engine::renderSegment( float *L, float *R, int offset, int count )
 {
     flushParams();
     if ( count <= 0 ) return;
-    m_kick.process( m_kickBuf.data(), count );
-    m_bass.process( m_bassBuf.data(), count );
-    m_perc.process( m_percL.data(), m_percR.data(), count );
-    m_acid.process( m_acidL.data(), m_acidR.data(), count );
-    for ( int k = 0; k < PolyInstances; ++k ) m_poly[k].process( m_polyL[k].data(), m_polyR[k].data(), count );
+    if ( m_dryParts & 1u ) m_kick.process( m_kickBuf.data(), count );
+    if ( m_dryParts & 2u ) m_bass.process( m_bassBuf.data(), count );
+    if ( !m_dry ) m_perc.process( m_percL.data(), m_percR.data(), count );
+    if ( m_dryParts & 4u ) m_acid.process( m_acidL.data(), m_acidR.data(), count );
+    for ( int k = 0; k < PolyInstances; ++k )
+        if ( m_dryParts & ( 8u << k ) ) m_poly[k].process( m_polyL[k].data(), m_polyR[k].data(), count );
     // The voice's modulation insert, between the voice and its strip (Engine.h, m_polyFlanger). Its LFO
     // reads the absolute beat of each sample, so a bar rendered alone moves exactly as the same bar
     // inside a whole render and the host's block boundaries decide nothing.
@@ -1145,6 +1156,24 @@ void Engine::renderSegment( float *L, float *R, int offset, int count )
                                            beat );
             }
         }
+    }
+    if ( m_dry )
+    {
+        for ( int i = 0; i < count; ++i )
+        {
+            const size_t s = static_cast<size_t>( i );
+            float        l = m_kickBuf[s] + m_bassBuf[s] + m_acidL[s], r = m_kickBuf[s] + m_bassBuf[s] + m_acidR[s];
+            for ( int k = 0; k < PolyInstances; ++k )
+            {
+                l += m_polyL[k][s];
+                r += m_polyR[k][s];
+            }
+            L[offset + i] = l;
+            R[offset + i] = r;
+        }
+        m_chunkPos += count;
+        m_samples += static_cast<uint64_t>( count );
+        return;
     }
     m_sfx.processSplit( m_sfxL.data(), m_sfxR.data(), m_subBuf.data(), m_sfxWetL.data(), m_sfxWetR.data(), count );
     m_texture.process( m_texL.data(), m_texR.data(), count );
