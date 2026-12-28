@@ -11,7 +11,7 @@ seed 42 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Full-On, bass Rolling/Gall
   harmony: pendulum, 16 bars each: im7 viisus4 im7 viisus4; second half loop: itriad iiitriad viisus2 ivtriad; breakdown moves 8 bars each: im7 vitriad viisus2 im7
   parts: 1 1 1 1 0 1 1; acid 16 steps squelch -1; arp style 5; lead window 64, counter mode 2, density band 1
   lead 1: archetype 5 cell 3737 set-motif ops 0+0 4+0 0+0 0+1 0+0 4+0 0+0 1-1
-  lead 2: archetype 0 cell ddb5 corpus ops 0-1 5-1 0+0 0+0 0+0 5+1 0+1 1-1
+  lead 2: archetype 0 cell ddb5 corpus ops 0-1 5-1 0+0 7+0 0+0 5+1 0+1 1-1
   form: template 0, hand-over 0, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
     Groove @ 32 x16 energy 0.61..0.61 scale 0 roll 0 pdb 0/0 cut 0
@@ -207,7 +207,7 @@ seed 42 track 3: bars 448..703, 144.5 BPM, E Phrygian, Progressive, bass Skip/Of
   perc: layers 6 (hats 2), hat mode 2, clap 1, order 0 7 4 9 2 8
   harmony: pendulum, 16 bars each: iquartal ivsus2 iquartal ivsus2; breakdown moves 8 bars each: im7 visus2 viiquartal im7
   parts: 1 1 0 1 1 1 1; acid 16 steps squelch 0; arp style 4; lead window 65, counter mode 2, density band 0
-  lead 1: archetype 1 cell 5d9d corpus ops 0-1 1+0 0+0 0+1 0+1 1+0 0+0 1-1
+  lead 1: archetype 1 cell 5d9d corpus ops 0-1 1+0 0+0 7+1 0+1 1+0 0+0 1-1
   lead 2: archetype 2 cell 5d9d corpus ops 0+0 5+0 0+0 5+0 0+0 5+0 0+0 1+0
   form: template 1, hand-over 32, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
@@ -301,47 +301,47 @@ seed 42 track 3: bars 448..703, 144.5 BPM, E Phrygian, Progressive, bass Skip/Of
     beat       0 length   128 velocity 100
     beat     576 length    96 velocity 105
     place Rain on Roof / Deep Rain on Roof, tuned +0 semitones, fine +0 / +0 cents
-bars    0..  15:   270 notes 3e057d61c43d0d10,  2276 controls 64031f852f641c08
-bars   16..  31:   429 notes b40cc36b5e34f0de,    99 controls e42c5fb7f816e7b9
-bars   32..  47:   690 notes 2cae50d36f5ef661,   202 controls d65dbae1fc513b3a
-bars   48..  63:   803 notes 8f180e22b3881f53,   206 controls e94010e01c35304a
-bars   64..  79:  1204 notes 5899dbbc1d094419,   212 controls 179ae985c8e1a0a6
-bars   80..  95:  1322 notes 13dbae91af7687ee,   175 controls 5b24f3bcb79698b6
-bars   96.. 111:  1203 notes 77f5f411ff7ef0b4,   170 controls 77d417c989212c06
-bars  112.. 127:    27 notes 196ddbb7cbc9165a,   187 controls f74ac6f3a8ca55ec
-bars  128.. 143:    91 notes 61e35484469d4aa2,   152 controls 867e6b6972feef47
-bars  144.. 159:   605 notes 9c6d28664df77081,   191 controls dc884f37f39bddeb
-bars  160.. 175:  1236 notes fe6c34922f84e12c,   159 controls a1effbfda6e9d7b2
-bars  176.. 191:  1415 notes 2c7416f4530145d4,   211 controls 525739f23f256609
-bars  192.. 207:  1400 notes 799059d9621e0015,   178 controls 81e40b8aedd6c0a3
-bars  208.. 223:  1433 notes 621d17b5483c86e3,   167 controls 9b24c4f22e021832
-bars  224.. 239:   580 notes 3ecc5672d84220a6,  1913 controls 74473524a62efdc8
-bars  240.. 255:   463 notes d81a7b46d430a68b,   196 controls b1709266834b1efb
-bars  256.. 271:   790 notes 169b1b8b22e65ca2,   678 controls 7270d45b632e88b1
-bars  272.. 287:   947 notes 325e733a5e2dff5c,   146 controls 71c1dc7d636bb967
-bars  288.. 303:   946 notes ab9679cf9de33966,   141 controls 23375fe7c00c4a53
-bars  304.. 319:   666 notes d233e8660db858aa,   181 controls b01b3af1f80fdcf5
-bars  320.. 335:   961 notes e5ed4269619de651,   191 controls 01275d319dd5f61b
-bars  336.. 351:  1109 notes 3ec721902e9206ba,   161 controls 3b658ad172e6e347
-bars  352.. 367:  1123 notes b57d1f826d21efcd,   160 controls 692a4e4422f445e8
-bars  368.. 383:   148 notes 531268b17089edba,   173 controls 0e315dc8877df0ef
-bars  384.. 399:   333 notes fa08ae0f3ba2e114,   139 controls 273b271a9573823b
-bars  400.. 415:   758 notes 9734e3ef90aae3c2,   185 controls 65aef37b5c1c22d7
-bars  416.. 431:  1350 notes 07bf274a220190f9,   201 controls 06b7c17674514bc4
-bars  432.. 447:  1350 notes a129ba0462a12ff4,   162 controls 3d041802a6092ac9
-bars  448.. 463:   574 notes 9fe0a583c7b00cdb,  1910 controls 8fd4cfced18f63bf
-bars  464.. 479:   457 notes a2d4f9760c3699eb,   193 controls c5ad5ab53563ea9d
-bars  480.. 495:   717 notes 195b0e8f4f48f461,   691 controls 74ede8a6fc685ace
-bars  496.. 511:   906 notes 79e43304c1715c06,   159 controls 7c019a81cbcdd519
-bars  512.. 527:   913 notes 98178b1fc2486b25,   160 controls 430ee01fb9749554
-bars  528.. 543:   916 notes b7d0268b519758fc,   159 controls 4d614b3d600c4f1f
-bars  544.. 559:   789 notes 74f7267b01aa89f5,   209 controls f0526bac3e6113cf
-bars  560.. 575:  1136 notes e54c9096104e9ccd,   203 controls 9987c6a52a7851a4
-bars  576.. 591:  1378 notes 94dec4956f8cc024,   176 controls d1ed7a8d75237ce6
-bars  592.. 607:    38 notes 4154678f0e9e8587,   188 controls 7dbd28b8378826b7
-bars  608.. 623:   306 notes 8f2153b238e11a23,   194 controls a4a4e4a482744ddd
-bars  624.. 639:  1216 notes c8c26c679c71bbac,   154 controls 96e40875c4bd7c68
-bars  640.. 655:  1632 notes 0741a27ae4084852,   214 controls 5b7e214fbf74d8a6
-bars  656.. 671:  1593 notes 7be03ca5771f27ee,   175 controls b0b82cb32a745883
-bars  672.. 687:   568 notes 9b9b479131f6ce72,  1942 controls 799d02bd1d6dac7e
-bars  688.. 703:   542 notes 258f5eaed34ca900,   222 controls 1a18d1d3a54dd30f
+bars    0..  15:   270 notes 676d2e50bba7ae78,  2532 controls 2541fa874a439ca2
+bars   16..  31:   429 notes e5cd15ad951b1b32,   107 controls 5c8262770784b018
+bars   32..  47:   690 notes 74b3612c544323f9,   210 controls 744c809bdc8d6ef3
+bars   48..  63:   802 notes b3ac1152f0590f83,   214 controls 8e542b0647c5059d
+bars   64..  79:  1202 notes 0bc7fb6a66d863b4,   220 controls 22ff59e29faf9ae8
+bars   80..  95:  1317 notes 3566d3bc63cfecc8,   183 controls 366db6e63c2c6626
+bars   96.. 111:  1200 notes 0170bd8a1b886f64,   178 controls 12e712c51673532e
+bars  112.. 127:    27 notes 2338791f90cbd946,   195 controls fb1810bf36d4860d
+bars  128.. 143:    91 notes 8113e87508d95fde,   160 controls d9fbc3ba923ed064
+bars  144.. 159:   603 notes b0150bb7f4ce329a,   199 controls e6ca95b59a29248c
+bars  160.. 175:  1235 notes 67abce3e439dbc0e,   167 controls 5742ba05638b9814
+bars  176.. 191:  1416 notes 0fd4ad63d114b710,   219 controls d07c2f33ae9aef82
+bars  192.. 207:  1402 notes 6d64197e26615d0e,   186 controls f863bcb35121cce4
+bars  208.. 223:  1433 notes 177211eda90d7b35,   175 controls 661c11591d51cf10
+bars  224.. 239:   580 notes 9d3e1f99e39bbbe6,  2125 controls c77d513ea6bf8305
+bars  240.. 255:   463 notes 846b9ca45ea216e3,   204 controls c86e4669fe7ba8de
+bars  256.. 271:   790 notes 64494a556d989212,   722 controls 8442fb20d45e1ca9
+bars  272.. 287:   947 notes b619200bb5698c68,   146 controls 71c1dc7d636bb967
+bars  288.. 303:   946 notes 7029e4a909af438f,   141 controls 23375fe7c00c4a53
+bars  304.. 319:   666 notes 8b67e4d9c9bdae37,   181 controls b01b3af1f80fdcf5
+bars  320.. 335:   961 notes 196e02db51cf954a,   191 controls 01275d319dd5f61b
+bars  336.. 351:  1109 notes da4d5854052f2732,   161 controls 3b658ad172e6e347
+bars  352.. 367:  1123 notes d8574f11510690ad,   160 controls 692a4e4422f445e8
+bars  368.. 383:   148 notes 0d37ca623e451c8e,   173 controls 522222376c711c80
+bars  384.. 399:   333 notes 6c67a0daf784a4e4,   139 controls e40a8a3e03fbb05e
+bars  400.. 415:   758 notes dc6783c9fb05dab2,   185 controls 65aef37b5c1c22d7
+bars  416.. 431:  1350 notes 19f5eae76fb5d829,   201 controls 06b7c17674514bc4
+bars  432.. 447:  1350 notes f417d84f08876635,   162 controls 3d041802a6092ac9
+bars  448.. 463:   574 notes af867e8a479a0067,  2114 controls c69626df234dfc13
+bars  464.. 479:   457 notes c61ad78e7934dc37,   193 controls d560395bffeeded4
+bars  480.. 495:   717 notes 195b0e8f4f48f461,   743 controls 655010b818316f56
+bars  496.. 511:   900 notes f6c1e42de152f366,   167 controls 18c11aecb0afad83
+bars  512.. 527:   908 notes 3c1edaebafacf8c5,   168 controls 454713bf511ac479
+bars  528.. 543:   911 notes 7a3250983d0bf90a,   167 controls a882031d76328d9d
+bars  544.. 559:   783 notes e030bf53eddb3809,   217 controls f941be6819081027
+bars  560.. 575:  1133 notes 14b53506f13e9e36,   211 controls 219fb55d0e2eaaba
+bars  576.. 591:  1372 notes 5e84d3f7a25d040b,   184 controls b5c8436cd4995e35
+bars  592.. 607:    38 notes 954e06e88440ffd3,   196 controls eada8c73d3d63a55
+bars  608.. 623:   303 notes f62e5c083ea44d4d,   202 controls 18b81173fb0d8754
+bars  624.. 639:  1210 notes ae55e4992704fbe4,   162 controls 6ab053febf57b68c
+bars  640.. 655:  1626 notes 14432dacb3fa7074,   222 controls 70e3f7aa6d3f0317
+bars  656.. 671:  1587 notes 6d22e96896c1edca,   183 controls 91573d133a4f2ce5
+bars  672.. 687:   568 notes 94c371485aca6266,  2154 controls 11be97b08412279c
+bars  688.. 703:   542 notes b670d2bb7f8f2e60,   230 controls 3c6d8778484cc52b

@@ -8,7 +8,7 @@
  "Core/include/@/fx/Dynamics.h": "752f9cae81ba1abdc57e9a49a2a8d72d45c7fe74fc8700c5f522784d969b7960",
  "Core/src/fx/Dynamics.cpp": "7910db3c0367d0ef2f51af1fce5bc42034a3fd3a7b86bb5ed3a1ae3757f4c83e",
  "Core/include/@/PresetDraw.h": "19a74270cdd8e17560eceac351c95f2f0fa8add460dcd1f553bcc6bb87503591",
- "Core/include/@/PresetWiden.h": "d046383f26396b2b519bacafc8381aaee471691cd9023d19054bd617aef11fa6",
+ "Core/include/@/PresetWiden.h": "f1194617d200153dafb25cc2790aa286bc3ac1b6ea6c5b8aa609d1f9973001a9",
  "Core/include/@/Fft.h": "458fa82f895dcdcde3755487d5fc2a96f22eddcbbc60963b848b7cb913af0140",
  "Core/include/@/Halfband.h": "94085cf98cdca452a9c81aa505ae1b63d8e4d8b1709844d87174826a7384dc68",
  "Core/src/Halfband.cpp": "c2fa5616fee06ef74919b0a61bc8d6c4aa4f0cf817d86b31d0fa45032ce26cae",

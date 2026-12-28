@@ -290,6 +290,7 @@ SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int 
                         widenKick( d );
                     else
                         widenMono( d, voice );
+                    landSweep( d, 140.0f );   // (inside a sixteenth: testHarmonyAuditBank)
                 }
                 SoundPreset sp;
                 sp.m_group = grp.m_name;

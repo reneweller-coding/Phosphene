@@ -14,6 +14,7 @@
 #include "phos/Dsp.h"
 #include "phos/Params.h"
 #include "phos/PresetDraw.h"
+#include "phos/Modulation.h"
 #include "phos/PadLayer.h"
 #include "phos/WaveTableFile.h"
 #include <algorithm>
@@ -81,7 +82,7 @@ inline void widenPoly( PresetDraw &d, const std::string &voice, const std::strin
         d.set( "pos_decay", d.ratio( 80.0f, 3000.0f ) );
     }
     if ( pulse ) d.move( 3, d.between( 0.15f, 0.4f ), d.ratio( 0.1f, held ? 1.2f : 4.0f ) );
-    d.set( "detune", held ? d.between( 0.05f, 0.6f ) : d.get( "detune" ) * d.ratio( 0.3f, 1.3f ) );
+    d.set( "detune", held ? d.between( 0.05f, 0.6f ) : std::min( 0.9f, d.get( "detune" ) * d.ratio( 0.3f, 1.3f ) ) );
     d.set( "mix", d.between( 0.1f, 0.95f ) );
     // The second oscillator: another kind, often with a table of its own, an octave away or beside the first.
     if ( d.get( "osc2" ) < 0.5f && d.chance( 0.55f ) )
@@ -161,6 +162,28 @@ inline void widenPoly( PresetDraw &d, const std::string &voice, const std::strin
 }
 
 constexpr int SwellDraws = 160;   ///< the pads' and the drones' draws from here on open their filter slowly
+
+/**
+ * @brief Lets a pitch sweep land: the modulation envelope's release goes on at the speed of its decay (five thirds of it),
+ *        and the sweep is no longer than it may be. The groups name the two knobs as one turn; a free draw turns every knob
+ *        by itself, and a note let go of halfway stayed beside its pitch through the whole tail (28.12.2026, 544 of
+ *        Phosphene's 559 sweeping presets). Nothing where the envelope does not move the pitch.
+ * @param[in,out] d        the preset, after everything else has been drawn
+ * @param[in]     longest  the longest decay, ms
+ */
+inline void landSweep( PresetDraw &d, float longest )
+{
+    for ( int s = 1; s <= 8; ++s )
+    {
+        const std::string slot = "mx" + std::to_string( s );
+        if ( d.get( slot + "_src" ) != static_cast<float>( ModSourceE::MOD_ENV ) ||
+             d.get( slot + "_dst" ) != static_cast<float>( ModDestE::PITCH ) || d.get( slot + "_amount" ) == 0.0f )
+            continue;
+        d.set( "menv_decay", std::min( longest, d.get( "menv_decay" ) ) );
+        d.set( "menv_release", d.get( "menv_decay" ) * 5.0f / 3.0f );
+        return;
+    }
+}
 
 /**
  * @brief A pad or a drone whose filter opens slowly and closes again: five groups in thirty-two had given it any way to go
