@@ -648,6 +648,7 @@ struct BarPlan
     bool  m_offbeatHat = false;   ///< the closed hat plays its eighth offbeat whether or not it is a layer
     float m_hatLevel = 1.0f;      ///< velocity factor of the hats that offbeatHat and quietHats add
     bool  m_openHats = false;     ///< drop 2: the open hat on every offbeat
+    bool  m_handBed = false;      ///< a drop: the hand drums play softly where the layers leave them out (28.12.2026)
     bool  m_ride = false;         ///< drop 2: the ride plays whether or not it is one of the layers
     bool  m_crash = false;        ///< a crash on the one (a drop's downbeat, every sixteenth bar of a drop)
     int   m_cycleBar = 0;         ///< bar within the section's 32-bar cycle (the micro rules: 8, 16, 24, 32)

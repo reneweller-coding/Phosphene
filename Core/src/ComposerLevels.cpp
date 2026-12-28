@@ -685,7 +685,9 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
                     : 0;   // beat runs over the whole probe, so beat/4 is its bar
             n.m_pitch = static_cast<uint8_t>( std::clamp( root + rel, 0, 127 ) );
             n.m_velocity = static_cast<uint8_t>(
-                std::clamp( static_cast<int>( std::lround( 110.0f * style.m_slotVel[slot] ) ), 1, 127 ) );
+                std::clamp( static_cast<int>( std::lround( 110.0f * style.m_slotVel[slot] *
+                                                           own.m_accent[( beat % ( 2 * BeatsPerBar ) ) * 3 + slot] ) ),
+                            1, 127 ) );
             notes.push_back( n );
         }
     }
@@ -812,6 +814,7 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
         spec.m_offbeatHat = bp.m_offbeatHat;
         spec.m_hatLevel = bp.m_hatLevel;
         spec.m_openHats = bp.m_openHats;
+        spec.m_handBed = bp.m_handBed;
         spec.m_ride = bp.m_ride;
         composePercBar( p, plan.m_perc, plan.m_percSeed, b, sourceBar( b ), plan.m_bpm, plan.m_key, plan.m_scale, spec,
                         notes );

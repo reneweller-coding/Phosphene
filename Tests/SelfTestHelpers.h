@@ -490,8 +490,13 @@ inline double measureLock( const char *settings, double bpm, double &spread, dou
         // silently (TestSupport.h, buf). The presence probe is off -- nothing here is about levels.
         const std::string cfg =
             fmt( "compose.bpm=%g ", bpm ) +
-            "compose.bass_variation=0 compose.kick_pattern=Four master.clip=Off master.limiter=Off master.clipper=Off "
+            // Rolling by name (28.12.2026): since 25.12.2026 the seed draws the pattern, and a gallop has no note where this
+            // measures one.
+            "compose.bass_variation=0 compose.bass_pattern=Rolling compose.kick_pattern=Four master.clip=Off master.limiter=Off master.clipper=Off "
             "master.comp_ratio=1 master.auto_gain=Off master.auto_tone=Off compose.level_match=Off compose.presence_match=Off "
+            // The balance learns from what it hears (21.10.2026): it bent the bare bass by 0.35 degrees a beat and the bare
+            // kick otherwise. In the mix both pass the same one, and their relation stays.
+            "master.balance=0 master.resonance=0 "
             "compose.acid_amount=0 compose.lead_amount=0 compose.arp_amount=0 compose.pad_amount=0 compose.sfx_amount=0 "
             "compose.sound_presets=0 "   // the settings' timbre (bite, sub octave, cutoff), not a preset's (26.09.2026)
             + std::string( settings ) + " " + solo;
@@ -518,9 +523,9 @@ inline double measureLock( const char *settings, double bpm, double &spread, dou
     // Nothing but the part being measured: since Phase 5 a core carries acid, arp and pad as well, and
     // their energy leaks into a projection that is only two fundamental periods long.
     const char *const OnlyKick =
-        "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1";
+        "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.texture_mute=1 mix.vocal_mute=1 mix.field_mute=1";
     const char *const OnlyBass =
-        "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1";
+        "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.texture_mute=1 mix.vocal_mute=1 mix.field_mute=1";
     const std::vector<float> kickY = render( OnlyKick, true ), bassY = render( OnlyBass, false );
     const double             f0 = midiToHz( 30 );
     const double             beat = 60.0 / bpm * sr;
@@ -717,12 +722,12 @@ inline double measureFreeLock( double bpm, const char *rhythm, int &onsets, int 
     int                    coreBeat = 0;
     uint64_t               seed = 1;
     std::vector<NoteEvent> notes;
-    const std::string      base =
-        fmt( "compose.bpm=%g compose.bass_rhythm=%s compose.bass_variation=1 bass.kick_lock=Bass follows kick "
-             "compose.kick_pattern=Four master.clip=Off master.limiter=Off master.clipper=Off master.comp_ratio=1 "
-             "master.auto_gain=Off master.auto_tone=Off compose.level_match=Off compose.acid_amount=0 compose.lead_amount=0 "
-             "compose.arp_amount=0 compose.pad_amount=0 compose.sfx_amount=0 compose.sound_presets=0",
-             bpm, rhythm );   // the knobs' timbre, not a preset's (26.09.2026)
+    const std::string      base = fmt(
+        "compose.bpm=%g compose.bass_rhythm=%s compose.bass_variation=1 bass.kick_lock=Bass follows kick "
+        "compose.kick_pattern=Four master.clip=Off master.limiter=Off master.clipper=Off master.comp_ratio=1 master.balance=0 master.resonance=0 "
+        "master.auto_gain=Off master.auto_tone=Off compose.level_match=Off compose.acid_amount=0 compose.lead_amount=0 "
+        "compose.arp_amount=0 compose.pad_amount=0 compose.sfx_amount=0 compose.sound_presets=0",
+        bpm, rhythm );   // the knobs' timbre, not a preset's (26.09.2026)
     auto render = [&]( const char *solo, bool keepKick )
     {
         auto e = std::make_unique<Engine>();
@@ -759,9 +764,9 @@ inline double measureFreeLock( double bpm, const char *rhythm, int &onsets, int 
         return y;
     };
     const char *const OnlyKick =
-        "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1";
+        "mix.bass_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.texture_mute=1 mix.vocal_mute=1 mix.field_mute=1";
     const char *const OnlyBass =
-        "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1";
+        "mix.kick_mute=1 mix.perc_mute=1 mix.acid_mute=1 mix.lead_mute=1 mix.arp_mute=1 mix.pad_mute=1 mix.counter_mute=1 mix.stab_mute=1 mix.drone_mute=1 mix.sfx_mute=1 mix.texture_mute=1 mix.vocal_mute=1 mix.field_mute=1";
     const std::vector<float> kickY = render( OnlyKick, true ), bassY = render( OnlyBass, false );
 
     // The first bass onset of every beat of the window, with its pitch.

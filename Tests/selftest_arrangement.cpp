@@ -239,7 +239,8 @@ void testArrangement()
                 }
                 unsigned mask = 0;
                 for ( int l = 0; l < PercLanes; ++l )
-                    if ( count[l] >= minBars ) mask |= 1u << l;
+                    // The congas' partner comes and goes with them (28.12.2026) and is no layer of its own.
+                    if ( count[l] >= minBars && l != tp.m_perc.m_partner ) mask |= 1u << l;
                 return mask;
             };
             for ( int si = 0; si < tp.m_form.m_count; ++si )

@@ -1307,7 +1307,7 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
     uint64_t laneSeeds[PercLanes];
     for ( int l = 0; l < PercLanes; ++l ) laneSeeds[l] = laneSeedOf( index, l );
     t.m_percSeed = mixSeed( trackSeed( index ) ^ SaltPerc, 0 );
-    t.m_perc = makePercPlan( p, t.m_percSeed, index == 0, laneSeeds );
+    t.m_perc = makePercPlan( p, t.m_percSeed, index == 0, laneSeeds, t.m_style );
     t.m_melodySeed = mixSeed( trackSeed( index ) ^ SaltMelody, 0 );
     // The colour -- how many notes of acid, lead and arp are the flat second or the augmented second --
     // follows the style profile and the track's place on the energy arc (Farbood's dissonance). Since
@@ -1652,6 +1652,23 @@ OwnBass drawOwnBass( uint64_t trackSeed, int slots, float bassVar )
         const bool          on = ownHole && slots > 1 && ( hole == 0 || ( slots == 3 && own.uniform() < 0.35f ) );
         for ( int b = 0; on && b < BeatsPerBar; ++b )
             if ( ( beats >> b ) & 1 ) o.m_holes |= 1u << ( b * 3 + slot );
+    }
+    // Accents (28.12.2026, round "groove"): three notes of the two-bar line struck harder and three softer, always the same
+    // ones, and a slope within the beat. The bass's level does not follow the velocity, its filter does (Bass.cpp), and so do
+    // the records: their notes are equally loud, but in the packs' bass loops their brightness spreads by 1.7 dB.
+    // The first note behind the kick has none: it is the one whose phase is locked to the kick (Bass::knobPhase), and it keeps
+    // one timbre from beat to beat.
+    static const float Slope[4][3] = {
+        { 1.0f, 1.0f, 1.0f }, { 1.0f, 0.95f, 1.05f }, { 1.0f, 1.06f, 0.98f }, { 1.0f, 0.93f, 1.03f }
+    };
+    const float *slope = Slope[own.below( 4 )];
+    const float  much = std::min( 1.0f, 2.5f * bassVar );
+    for ( int i = 0; i < 24; ++i ) o.m_accent[i] = 1.0f + much * ( slope[i % 3] - 1.0f );
+    for ( int k = 0; k < 6 && slots > 1; ++k )
+    {
+        const int beat = own.below( 8 );
+        const int slot = 1 + own.below( slots - 1 );
+        o.m_accent[beat * 3 + slot] *= 1.0f + much * ( k % 2 == 0 ? 0.12f : -0.12f );
     }
     return o;
 }
@@ -2170,7 +2187,10 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                 n.m_part = PartE::BASS;
                 n.m_pitch = static_cast<uint8_t>( std::clamp( pitch, 0, 127 ) );
                 n.m_velocity = static_cast<uint8_t>(
-                    std::clamp( static_cast<int>( std::lround( 110.0f * style.m_slotVel[slot] ) ), 1, 127 ) );
+                    std::clamp( static_cast<int>(
+                                    std::lround( 110.0f * style.m_slotVel[slot] *
+                                                 own.m_accent[( ( inTrack & 1 ) * BeatsPerBar + beat ) * 3 + slot] ) ),
+                                1, 127 ) );
                 out.push_back( n );
             }
         }
@@ -2188,6 +2208,7 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
         spec.m_offbeatHat = bp.m_offbeatHat;
         spec.m_hatLevel = bp.m_hatLevel;
         spec.m_openHats = bp.m_openHats;
+        spec.m_handBed = bp.m_handBed;
         spec.m_ride = bp.m_ride;
         spec.m_cycleBar = bp.m_cycleBar;
         composePercBar( p, plan.m_perc, plan.m_percSeed, bar, inTrack, plan.m_bpm, plan.m_key, plan.m_scale, spec,

@@ -994,6 +994,7 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         layers = maxLayers - hold - ( cycleGroup < 2 && maxLayers > 2 ? 1 : 0 );
         bp.m_crash = b % 16 == 0;
         bp.m_shaker = true;
+        bp.m_handBed = true;
         if ( useAcid ) parts |= bAcid;
         if ( useLead ) parts |= bLead;
         if ( useArp ) parts |= bArp;

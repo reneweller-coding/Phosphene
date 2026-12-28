@@ -229,7 +229,11 @@ void Bass::process( float *out, int n )
     const double subInc = f0 / m_sr;
     // Key tracking relative to E1 (MIDI 28), the bottom of the usual psytrance bass register.
     const float track = m_keyTrack * static_cast<float>( m_pitch - 28 ) / 12.0f;
-    const float velScale = 1.0f - m_velCut + m_velCut * m_velocity;
+    // The composer's accents lie close around its usual velocity, and there the filter follows them much more steeply than the
+    // knob's plain line (28.12.2026): at the default knob 12 % more velocity opens the envelope by a sixth.
+    const float usual = 110.0f / 127.0f;
+    const float accent = std::clamp( ( m_velocity - usual ) / usual, -0.25f, 0.25f );
+    const float velScale = ( 1.0f - m_velCut + m_velCut * m_velocity ) * ( 1.0f + 5.0f * m_velCut * accent );
     for ( int i = 0; i < n; ++i )
     {
         // The modulation, every 16 samples on the absolute count (26.09.2026): where the host cuts its blocks must

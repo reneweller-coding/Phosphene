@@ -247,6 +247,7 @@ struct OwnBass
     int      m_octaveSlot = -1;    ///< the slot that jumps an octave on every second beat, -1 for none
     bool     m_rest = false;       ///< the first note of a phrase's last beat is left out
     unsigned m_holes = 0;          ///< the slots left out, bit beat * 3 + slot
+    float    m_accent[24] = {};    ///< the velocity of each slot of two bars, 1 = as written; index beat * 3 + slot
 };
 /**
  * @brief Draws the habits of a track's bass, for the bars it plays and for the probe that measures it.

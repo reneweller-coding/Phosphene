@@ -1,5 +1,30 @@
 # Phosphene release notes
 
+## Unreleased
+
+**Percussion that grooves** (28.12.2026). Every percussion lane used to say one bar over and over, with one step turned in
+the fourth. Now a figure runs over one, two, three or four bars and comes round with its changes, as in real psytrance
+kits. A stroke after a gap is hit hard, a stroke before another leads into it softly, and ghost notes lead into the hard
+ones. The lanes strike less often and leave each other room, and in some tracks hats and hand drums come a few milliseconds
+late behind the straight kick and bass.
+
+**Hand drums that answer each other** (28.12.2026). Rim, tom, zap and blip hardly ever played, and the congas came late
+and alone. Now one of them answers the congas in every track, chosen by the style, and stays out of their steps. In the
+drops both go on softly under the hats, where they used to stop.
+
+**Hats that lean forward** (28.12.2026). The last sixteenth before the kick is louder than the first one after it; both
+were equal. Their accents run over two bars, a first one and one that answers it. In many tracks the closed hat opens once
+every two or four bars.
+
+**Every style has its own drums** (28.12.2026). All five played the same percussion from the same seed. Goa now leans on hand
+drums and shaker, Progressive plays fewer strokes with more sway, Dark Forest has long figures with many ghost notes,
+Hi-Tech is dense and straight.
+
+**A bass with accents** (28.12.2026). Some of its notes open the filter further and some less, always the same ones. Their
+loudness stays even, as in the bass loops of sample packs.
+
+Tracks composed before sound different: the same seed plays another groove.
+
 ## 1.7.0 (28.12.2026): every sound new, cosmic pads, basses with a line of their own
 
 **New sounds in every bank** (27.12.2026). The presets of a group used to stand on a grid of eight by eight, two to six

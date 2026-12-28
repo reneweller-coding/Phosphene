@@ -84,6 +84,8 @@ enum class FillTypeE : int
     COUNT
 };
 
+constexpr int PercFigureBars = 4;   ///< bars a lane's figure has at most
+
 /** @brief Percussion decisions that hold for a whole track. */
 struct PercPlan
 {
@@ -93,10 +95,23 @@ struct PercPlan
     bool m_clapBackbeat = true;   ///< clap on 2 and 4
     int  m_pulses[PercLanes] = {};     ///< Euclidean onsets per bar for the Euclidean roles
     int  m_rotation[PercLanes] = {};   ///< and their rotation
-    /// The lane's own loop (24.12.2026), bit 0 the bar's first step: a Euclidean lane's strokes, and of the closed hat and
-    /// the shaker the steps beside the off-beat.
-    uint16_t m_loop[PercLanes] = {};
-    uint16_t m_turn[PercLanes] = {};              ///< the steps of the loop that change in the last bar of every four
+    /**
+     * @name The lane's own figure (28.12.2026, round "groove"), bit 0 a bar's first step
+     *
+     * Until then every lane said one bar over and over, with one step turned in every fourth. In a hundred percussion lanes of
+     * fifty psytrance kits a third repeat after a bar, a quarter after two, a third after four and seven after three. Of a
+     * Euclidean lane the figure holds every stroke, of the closed hat and the shaker the steps beside the off-beat.
+     * @{ */
+    int      m_span[PercLanes] = {};   ///< bars until the figure comes round, 1..PercFigureBars, 0 = no figure
+    uint16_t m_figure[PercLanes][PercFigureBars] = {};   ///< the strokes
+    uint16_t m_ghost[PercLanes][PercFigureBars] = {};    ///< the ghost notes: very soft strokes beside the figure's own
+    uint16_t m_accent[PercLanes][PercFigureBars] = {};   ///< which of the strokes are struck hard
+    uint16_t m_soft[PercLanes][PercFigureBars] = {};   ///< and which softly; for the hats also off-beats that step back
+    /** @} */
+    int   m_partner = -1;    ///< the lane that answers the congas and comes and goes with them (28.12.2026), -1 = none
+    int   m_openStep = 0;    ///< the off-beat on which the closed hat opens once a phrase (28.12.2026), 0 = none
+    int   m_openEvery = 2;   ///< the phrase: 2 or 4 bars
+    float m_lag = 0.0f;   ///< how late the odd sixteenths of hats, shaker and hand percussion come, in ms (28.12.2026)
     uint16_t m_clapPickup = 0;                    ///< soft claps in the last bar of every eight
     float    m_macro[3] = {};                     ///< sound recipe: brightness, tightness, grit (-1..1)
     int      m_engineOverride[PercLanes] = {};    ///< -1 = the knob
@@ -119,9 +134,11 @@ struct PercPlan
  * @param[in] firstTrack  the first track keeps the kit's sound exactly (no recipe, no overrides)
  * @param[in] laneSeeds   one seed per lane for its Euclidean pattern, or null to derive them from @p seed; a pattern
  *                        lane is a lockable unit (PLAN 6.8), so its pattern hangs off its own seed
+ * @param[in] style       the track's style (StyleIdE), or -1 for the one the knobs select
  * @return the percussion plan
  */
-PercPlan makePercPlan( const ParamStore &p, uint64_t seed, bool firstTrack, const uint64_t *laneSeeds = nullptr );
+PercPlan makePercPlan( const ParamStore &p, uint64_t seed, bool firstTrack, const uint64_t *laneSeeds = nullptr,
+                       int style = -1 );
 
 /**
  * @brief What the form asks of the percussion in one bar (Form.h, the instrumentation matrix).
@@ -148,6 +165,7 @@ struct PercBarSpec
     float m_hatLevel = 1.0f;      ///< velocity factor of what quietHats, shaker and offbeatHat add
     bool  m_openHats = false;     ///< the open hat on every offbeat (drop 2)
     bool  m_ride = false;         ///< the ride plays whether or not it is a layer (drop 2)
+    bool  m_handBed = false;      ///< the hand drums play softly where the layers leave them out (28.12.2026, a drop)
     int m_cycleBar = -1;   ///< bar within the section's 32-bar cycle, -1 = unknown (the fill falls back on barInTrack)
     /** @} */
 };
