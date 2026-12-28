@@ -250,7 +250,11 @@ void dumpDecisions( Composer &composer, const ParamStore &params, uint64_t seed,
             // after it, and a snapshot has to say what the composer does, not where the table's rows ended up.
             hc.add( tick( c.m_beat ) );
             hc.add( tick( c.m_length ) );
-            hc.add( std::llround( static_cast<double>( c.m_value ) * 1000.0 ) );
+            // Four digits of the value, not its thousandths (28.12.2026): a cutoff of some thousand hertz has no more in a
+            // float, and the last bit of one is another compiler's.
+            char value[32];
+            std::snprintf( value, sizeof( value ), "%.4g", static_cast<double>( c.m_value ) + 0.0 );
+            hc.add( std::string( value ) );
             hc.add( c.m_param >= 0 && c.m_param < params.count() ? params.key( c.m_param )
                                                                  : std::to_string( c.m_param ) );
             hc.add( static_cast<int>( c.m_kind ) );

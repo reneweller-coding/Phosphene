@@ -1031,7 +1031,8 @@ void Engine::dispatch( const NoteEvent &in, double late )
             // The send chain detunes each phrase by its own few hertz, up or down, and opens the flanger.
             Rng r;
             r.seed( pick ^ 0x4D4F54ull );
-            const float hz = ( 8.0f + 17.0f * r.uniform() ) * ( r.below( 2 ) == 0 ? 1.0f : -1.0f );
+            float hz = 8.0f + 17.0f * r.uniform();
+            if ( r.below( 2 ) != 0 ) hz = -hz;
             m_sendMotion = Motion{ e.m_beat, std::max( 1.0, static_cast<double>( e.m_length ) ), hz, 0.3f };
             break;
         }

@@ -648,7 +648,10 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
         static const int Line[3] = { AcidI, LeadI, ArpI };
         int              best = 0;
         for ( int k = 1; k < 3; ++k )
-            if ( amounts[Line[k]] * r.uniform() > amounts[Line[best]] * r.uniform() ) best = k;
+        {
+            const float it = amounts[Line[k]] * r.uniform(), held = amounts[Line[best]] * r.uniform();
+            if ( it > held ) best = k;
+        }
         m.m_present[Line[best]] = amounts[Line[best]] > 0.0f;
     }
     for ( int k : { CounterI, StabI, DroneI } ) m.m_present[k] = r.uniform() < amounts[k];
@@ -670,7 +673,10 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
         static const int Voice[3] = { LeadI, ArpI, StabI };
         int              best = 0;
         for ( int k = 1; k < 3; ++k )
-            if ( amounts[Voice[k]] * r.uniform() > amounts[Voice[best]] * r.uniform() ) best = k;
+        {
+            const float it = amounts[Voice[k]] * r.uniform(), held = amounts[Voice[best]] * r.uniform();
+            if ( it > held ) best = k;
+        }
         m.m_present[Voice[best]] = amounts[Voice[best]] > 0.0f;
     }
     m.m_key = ( ( key % 12 ) + 12 ) % 12;

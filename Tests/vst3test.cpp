@@ -274,6 +274,8 @@ int main( int argc, char **argv )
                 instance->processBlock( buf, midi );
             }
         };
+        juce::MemoryBlock first;   // the plugin as it was loaded, for the sections after this one
+        instance->getStateInformation( first );
         juce::Random rng( 7 );
         for ( auto *p : ours ) p->setValueNotifyingHost( rng.nextFloat() );
         settle();
@@ -293,6 +295,10 @@ int main( int argc, char **argv )
         juce::MemoryBlock again;
         instance->getStateInformation( again );
         check( again == state, "the state comes back through the wrapper, byte for byte" );
+        // And the plugin as it was: every knob at random stayed for the sections below, and whether the stems' outputs
+        // carried anything hung on the draw. With the knobs of 1.7.0 it was silence (28.12.2026).
+        instance->setStateInformation( first.getData(), static_cast<int>( first.getSize() ) );
+        settle();
     }
 
     // ---------------------------------------------------------------- rates, and a second instance

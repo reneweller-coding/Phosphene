@@ -81,7 +81,13 @@ inline void widenPoly( PresetDraw &d, const std::string &voice, const std::strin
         d.set( "pos_env", d.chance( 0.5f ) ? d.between( -0.7f, 0.7f ) : 0.0f );
         d.set( "pos_decay", d.ratio( 80.0f, 3000.0f ) );
     }
-    if ( pulse ) d.move( 3, d.between( 0.15f, 0.4f ), d.ratio( 0.1f, held ? 1.2f : 4.0f ) );
+    // The rate is drawn before the amount, here and below, and in statements of their own: two draws among a call's arguments
+    // have no order in C++, and Linux, macOS and Android take them the other way round than Windows (28.12.2026).
+    if ( pulse )
+    {
+        const float hz = d.ratio( 0.1f, held ? 1.2f : 4.0f );
+        d.move( 3, d.between( 0.15f, 0.4f ), hz );
+    }
     d.set( "detune", held ? d.between( 0.05f, 0.6f ) : std::min( 0.9f, d.get( "detune" ) * d.ratio( 0.3f, 1.3f ) ) );
     d.set( "mix", d.between( 0.1f, 0.95f ) );
     // The second oscillator: another kind, often with a table of its own, an octave away or beside the first.
@@ -113,8 +119,15 @@ inline void widenPoly( PresetDraw &d, const std::string &voice, const std::strin
     d.scale( "env_amount", 0.5f, 1.7f );
     d.scale( "filter_decay", 0.4f, 2.5f );
     if ( d.chance( 0.5f ) )
-        d.move( 6, d.between( 0.04f, held ? 0.25f : 0.14f ), d.ratio( held ? 0.03f : 0.1f, held ? 0.6f : 4.0f ) );
-    if ( d.chance( 0.35f ) ) d.move( 4, d.between( 0.1f, 0.45f ), d.ratio( 0.05f, 1.5f ) );
+    {
+        const float hz = d.ratio( held ? 0.03f : 0.1f, held ? 0.6f : 4.0f );
+        d.move( 6, d.between( 0.04f, held ? 0.25f : 0.14f ), hz );
+    }
+    if ( d.chance( 0.35f ) )
+    {
+        const float hz = d.ratio( 0.05f, 1.5f );
+        d.move( 4, d.between( 0.1f, 0.45f ), hz );
+    }
     if ( held )
     {
         d.set( "amp_attack", drone ? d.ratio( 200.0f, 4000.0f ) : d.ratio( 20.0f, 2500.0f ) );
