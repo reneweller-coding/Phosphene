@@ -135,9 +135,11 @@ Sektionslängen, Bass-Onsets, Kick-Spektrum), nicht nur behauptet. Werkzeug: `To
   Tonika), lässt die Drone ihre Quinte weg und hält die Oktave -- die Sexte läge einen Halbton darüber.
 - **Bass ist Orgelpunkt mit eigener Linie** (6.5, 25.12.2026): Terz, Quarte, Quinte, Sexte, Septime darunter und Sekunde als
   feste Töne einer Zwei-Takt-Linie; b2 und Leitton im Bass nur als Auftakt (höchstens zwei Sechzehntel am Taktende).
-  "Bass Follows Chords" folgt dem Grundton, den das Pad hält, nur wo das Pad spielt, und die Drone geht mit.
+  Wo das Pad spielt, gehen Bass und Drone auf dessen Grundton ("Bass Follows Chords", seit 28.12.2026 an: der Nutzer
+  hörte den liegenden Bass unter fremden Akkorden als falsch). Ohne Pad, also in den meisten Drops, bleibt der
+  Orgelpunkt. Unter G#3 liegt kein Padton im Sekundabstand zu Bassoktave, Drone oder Acid-Grundton.
 - **Die b2 ist in Phrygisch eine Stufe** für Acid und Lead (E–F–E), auch betont (Lead: Zählzeit 2 und 4) und
-  gehalten, höchstens ein Viertel der Noten; übrige Farbtöne bleiben Nachbartöne. Lead und Counter schlagen auf
+  gehalten, im Lead höchstens jede zwölfte Note (28.12.2026, vorher ein Viertel); übrige Farbtöne bleiben Nachbartöne. Lead und Counter schlagen auf
   1 und 3 nie im Halbton- oder Nonenabstand zusammen. Der Tonanteil eines Effekts landet nie auf b2 oder
   Leitton. Die phrygische b2 gehört
   Lead und Arp als kurzer Akzent (Farbton-Slots); auf dem bII des Pendels hält das Pad die Tonika mit kleiner Sexte.

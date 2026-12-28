@@ -166,6 +166,7 @@ constexpr int ArpHighest = 79;   ///< G5: highest arp note
 /// word that the pads lie very high (their mean was D4); pad.hp_floor went from 140 to 100 Hz with it.
 constexpr int PadLowest = 38;
 constexpr int PadHighest = 67;   ///< G4: highest pad note
+constexpr int LowSecondsTop = 56;   ///< G#3: under it no pad note stands a second from the bass, the drone or the acid
 constexpr int PadFoundationLowest =
     30;   ///< F#1: lowest note of the sub foundation (22.09.2026; was D2 -- the brief wants octave 1 or 2)
 constexpr int    AcidVariants = 3;                             ///< A, A', A'' of one acid cell
@@ -272,6 +273,14 @@ struct MelodyContext
      * beats the two share, over 80 tracks). In such a run the drone holds its root and the octave over it.
      */
     bool m_droneBare = false;
+    /**
+     * @brief The low notes the pad meets in this bar (28.12.2026): MIDI notes, 0 for none.
+     *
+     * The bass's octave partial, the drone's root in both its octaves and the acid's tonic. A pad note under G3 a second from one of them beats
+     * at ten to twenty hertz -- E2 and F#2 are 82 and 92 Hz --, so it sounds an octave higher (liftLowSeconds). The composer
+     * fills it (Composer.cpp, meetLowNotes); 0 leaves the voicing as it is.
+     */
+    int m_low[4] = { 0, 0, 0, 0 };
 };
 
 /**
@@ -405,8 +414,10 @@ struct MelodyPlan
      * @name Harmony (rebuilt 22.09.2026, round "Harmonik")
      *
      * The user's brief: psytrance pads do not play cadences over a moving bass, they set *modal
-     * tension over a bass that stays on the tonic* (the Bordun principle; compose.bass_follows_chords
-     * is off by default for exactly that). So the core of a track is a **pendulum** of two chords --
+     * tension over a bass that stays on the tonic* (the Bordun principle). Heard on a whole piece, the
+     * tonic under a chord that does not hold it was a wrong note, not a tension: since 28.12.2026 bass
+     * and drone go to the pad's root where the pad plays (compose.bass_follows_chords, on by default),
+     * and stay on the tonic in the drops without one. The core of a track is a **pendulum** of two chords --
      * i <-> bII (Phrygian family), i <-> bVII, i <-> iv, i <-> bVI, i <-> v -- expressed over the
      * four slots the lines' material is built on, changing every 4, 8 or 16 bars; and each chord has a
      * **type** from Harmony.h that the style likes and the mode allows. The main breakdown, the one
@@ -659,6 +670,17 @@ bool padHoldsMinorSixth( const MelodyPlan &m, const BarPlan &bp, int barInTrack 
  */
 void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int barInTrack, int scale, const BarPlan &bp,
                        std::vector<NoteEvent> &out, const MelodyContext &ctx = {} );
+
+/**
+ * @brief Moves the notes of a pad voicing that stand a second from a low note of another voice up an octave.
+ *
+ * Under LowSecondsTop a second is a beating, not a colour (28.12.2026: bass and pad "do not fit"; 14 % of the time two notes
+ * stood so, against 1 to 2 % in trance and psytrance kits). A note that would double another of the voicing's is left out.
+ * @param[in] voicing  the pad's MIDI notes, ascending
+ * @param[in] low      the low notes of the other voices (MelodyContext::m_low), 0 for none
+ * @return the notes to play, ascending
+ */
+std::vector<int> liftLowSeconds( const std::vector<int> &voicing, const int ( &low )[4] );
 
 /**
  * @brief The pad voicing of a bar without kick and bass: the root in F#1 .. F2, an octave under the voicing's

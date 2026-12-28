@@ -1487,6 +1487,23 @@ std::vector<SectionMark> Composer::sections( const ParamStore &p, int bars ) con
     return out;
 }
 
+static bool followsHere( const TrackPlan &plan, int inTrack );
+static int overChord( int scale, int chordDeg, int over );
+static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<NoteEvent> &out, size_t from );
+static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPlan &bp, int bassNote, int shift );
+
+/**
+ * @brief Whether the incoming track's pad may sound over the outgoing bass: the same key, a fourth or a fifth apart.
+ * @param[in] owner  the outgoing track
+ * @param[in] guest  the incoming track
+ * @return true where the keys blend
+ */
+static bool blendsInKey( const TrackPlan &owner, const TrackPlan &guest )
+{
+    const int move = ( ( guest.m_key - owner.m_key ) % 12 + 12 ) % 12;
+    return move == 0 || move == 5 || move == 7;
+}
+
 /**
  * @brief The incoming track's share of a bar of the DJ overlap (19.09.2026, round "arrangement").
  *
@@ -1516,15 +1533,14 @@ std::vector<SectionMark> Composer::sections( const ParamStore &p, int bars ) con
  * the outgoing track's stands and the incoming one is dropped.
  */
 void Composer::transitionBar( const ParamStore &params, int track, int bar, std::vector<NoteEvent> &out,
-                              std::vector<ControlEvent> *controls ) const
+                              std::vector<ControlEvent> *controls, bool follow, int bassNote ) const
 {
     const TrackPlan &guest = m_plans[static_cast<size_t>( track )];
     const TrackPlan &owner = m_plans[static_cast<size_t>( track - 1 )];
     const int        inTrack = bar - guest.m_firstBar;
     const double     barBeat = static_cast<double>( bar ) * BeatsPerBar;
     const BarPlan    bp = planBar( guest.m_form, availabilityOf( guest ), guest.m_sectionSeed, inTrack );
-    const int        move = ( ( guest.m_key - owner.m_key ) % 12 + 12 ) % 12;
-    const bool       consonant = move == 0 || move == 5 || move == 7;
+    const bool       consonant = blendsInKey( owner, guest );
 
     if ( controls != nullptr )
     {
@@ -1595,17 +1611,39 @@ void Composer::transitionBar( const ParamStore &params, int track, int bar, std:
                     out );
     if ( consonant )
     {
-        const size_t from = out.size();
-        composeMelodyBar( params, guest.m_melody, bar, inTrack, guest.m_scale, bp, out,
-                          melodyContext( guest, bp, inTrack ) );
+        const size_t  from = out.size();
+        MelodyContext context = melodyContext( guest, bp, inTrack );
+        meetLowNotes( context, guest, bp, bassNote,
+                      follow ? bassChordShift( padChordAt( guest.m_melody, guest.m_form, inTrack ), guest.m_scale, 0 )
+                             : 0 );
+        composeMelodyBar( params, guest.m_melody, bar, inTrack, guest.m_scale, bp, out, context );
+        // Where the outgoing bass goes with this pad (composeBars), the drone does too, and no note is a b9 over it.
+        if ( follow ) followWithDrone( guest, bassRootNote( guest.m_key, 0 ), out, from );
         const int flat9 = ( owner.m_key + 1 ) % 12;
-        out.erase( std::remove_if(
-                       out.begin() + static_cast<std::ptrdiff_t>( from ), out.end(), [&]( const NoteEvent &e )
-                       { return ( e.m_part == PartE::PAD || e.m_part == PartE::DRONE ) && e.m_pitch % 12 == flat9; } ),
-                   out.end() );
+        if ( !follow )
+            out.erase(
+                std::remove_if(
+                    out.begin() + static_cast<std::ptrdiff_t>( from ), out.end(), [&]( const NoteEvent &e )
+                    { return ( e.m_part == PartE::PAD || e.m_part == PartE::DRONE ) && e.m_pitch % 12 == flat9; } ),
+                out.end() );
     }
     composeSfxBar( guest.m_form, static_cast<double>( guest.m_firstBar ) * BeatsPerBar, inTrack, out,
                    fieldNoteSemis( params, guest ) );
+}
+
+/**
+ * @brief An interval over the tonic, carried onto a chord by steps of the mode: as many degrees over the chord's root.
+ * @param[in] scale     the scale's index
+ * @param[in] chordDeg  the chord's degree, 0 = the tonic
+ * @param[in] over      the interval over the tonic, in semitones, up or down
+ * @return the interval over the chord's root in semitones; @p over itself where it is no tone of the mode
+ */
+static int overChord( int scale, int chordDeg, int over )
+{
+    for ( int d = -14; d <= 14; ++d )
+        if ( scaleDegree( scale, d ) == over )
+            return scaleDegree( scale, chordDeg + d ) - scaleDegree( scale, chordDeg );
+    return over;
 }
 
 /**
@@ -1690,6 +1728,27 @@ static int bassLineFrom( const FormPlan &form )
 }
 
 /**
+ * @brief Tells the pad's writer which low notes it meets in a bar (28.12.2026; MelodyContext::m_low, liftLowSeconds).
+ * @param[in,out] ctx       the bar's context
+ * @param[in]     plan      the track whose pad it is
+ * @param[in]     bp        that track's bar
+ * @param[in]     bassNote  the note the bass stands on in this bar, 0 where none plays
+ * @param[in]     shift     how far the drone goes with the chord (followWithDrone), in semitones
+ */
+static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPlan &bp, int bassNote, int shift )
+{
+    auto plays = [&]( MelodyPartE part )
+    { return ( bp.m_parts & partBit( part ) ) != 0 && plan.m_melody.m_present[mpIndex( part )]; };
+    shift = ( ( shift % 12 ) + 12 ) % 12;
+    if ( shift > 6 ) shift -= 12;
+    ctx.m_low[0] = bassNote > 0 ? bassNote + 12 : 0;   // the bass's octave partial, as loud as its fundamental
+    // Both octaves of the drone: on a silent floor it holds the upper one beside the root where the pad has the sixth.
+    ctx.m_low[1] = plays( MelodyPartE::DRONE ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::DRONE )] + shift : 0;
+    ctx.m_low[2] = ctx.m_low[1] > 0 ? ctx.m_low[1] + 12 : 0;
+    ctx.m_low[3] = plays( MelodyPartE::ACID ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )] : 0;
+}
+
+/**
  * @brief With Bass Follows Chords on, the drone goes where the bass goes (25.09.2026).
  *
  * A drone left on the tonic while the bass moves to another root stands a step or a semitone against it -- the
@@ -1729,6 +1788,17 @@ static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<No
             piece.m_beat = at;
             piece.m_length = static_cast<float>( cut - at );
             piece.m_pitch = static_cast<uint8_t>( std::clamp( static_cast<int>( whole.m_pitch ) + shift, 0, 127 ) );
+            // Under an acid line the drone leaves a moved chord to the pad and the bass (28.12.2026): the line stands on
+            // the tonic, and the drone's root would lie a step beside it in the same octave.
+            const int acidRoot = plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )];
+            if ( shift != 0 && plan.m_melody.m_present[mpIndex( MelodyPartE::ACID )] && piece.m_pitch < LowSecondsTop &&
+                 std::abs( static_cast<int>( piece.m_pitch ) - acidRoot ) <= 2 &&
+                 ( planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed, inTrack ).m_parts &
+                   partBit( MelodyPartE::ACID ) ) != 0 )
+            {
+                at = cut;
+                continue;
+            }
             NoteEvent *before = pieces.empty() ? nullptr : &pieces.back();
             if ( before != nullptr && before->m_pitch == piece.m_pitch &&
                  std::fabs( before->m_beat + before->m_length - at ) < 1e-9 )
@@ -1882,7 +1952,7 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                     trackStartControls( p, solo, static_cast<double>( bar ) * BeatsPerBar, *controls,
                                         ControlScopeE::FLOOR );
                 std::vector<NoteEvent> guest;
-                transitionBar( p, incoming, bar, guest, controls );
+                transitionBar( p, incoming, bar, guest, controls, p.getBool( cb + compose::BASS_FOLLOWS_CHORDS ), 0 );
                 out.insert( out.end(), guest.begin(), guest.end() );
                 continue;
             }
@@ -1906,6 +1976,20 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             const PadChord pcd = padChordAt( plan.m_melody, plan.m_form, inTrack );
             shift = bassChordShift( pcd, plan.m_scale, baseRoot );
             chordDeg = shift == 0 ? 0 : pcd.m_degree;
+        }
+        // Over the DJ overlap the pad that sounds is the incoming track's, and the outgoing bass goes with it (28.12.2026).
+        bool guestLeads = false;
+        if ( follow && incoming >= 0 )
+        {
+            const TrackPlan &guest = m_plans[static_cast<size_t>( incoming )];
+            guestLeads = blendsInKey( plan, guest ) && followsHere( guest, bar - guest.m_firstBar );
+            if ( guestLeads )
+            {
+                const PadChord pcd = padChordAt( guest.m_melody, guest.m_form, bar - guest.m_firstBar );
+                shift = guest.m_key + bassChordShift( pcd, guest.m_scale, 0 ) - baseRoot;
+                shift = ( ( shift % 12 ) + 12 ) % 12;
+                if ( shift > 6 && baseRoot + shift - 12 >= 28 ) shift -= 12;   // the nearer octave, never under E1
+            }
         }
         const int root = baseRoot + shift;
 
@@ -2143,14 +2227,16 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                                         ? 0.25 * ( step[s] + BassRhythm::noteSpan( mask, beat * 4 + step[s] ) )
                                         : ( s + 1 < pat.m_count ? pat.m_pos[s + 1] : 1.0 );
                 int          pitch = root;
-                // The learned phrase (Composer.h): the interval of this slot from the bass root. It is
-                // read against `baseRoot` and not against `root`, because the alphabet of the model is
-                // intervals to the *tonic* -- adding a chord degree on top would carry a learned
-                // interval out of the scale. compose.bass_follows_chords therefore has no effect on a
-                // learned bass, which the self test checks and docs/PLAN.md 6.9 records as a limit.
+                // The learned phrase (Composer.h): the interval of this slot from the bass root. The alphabet of the
+                // model is intervals to the *tonic*; under another chord the line goes along by steps of the mode, so
+                // it keeps its shape and stays in the scale (28.12.2026: before, it stayed home alone while pad and
+                // drone moved).
                 if ( plan.m_bassNeural )
-                    pitch =
-                        baseRoot + plan.m_bassRel[secondary ? 1 : 0][( barInBassPhrase * BeatsPerBar + beat ) * 3 + s];
+                {
+                    const int over =
+                        plan.m_bassRel[secondary ? 1 : 0][( barInBassPhrase * BeatsPerBar + beat ) * 3 + s];
+                    pitch = root + ( shift == 0 ? over : overChord( plan.m_scale, chordDeg, over ) );
+                }
                 if ( family && !lineHere && figure < 0 && beat % 2 == 1 && s == own.m_octaveSlot ) pitch += 12;
                 if ( lineHere && figure < 0 )
                 {
@@ -2214,7 +2300,10 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
         composePercBar( p, plan.m_perc, plan.m_percSeed, bar, inTrack, plan.m_bpm, plan.m_key, plan.m_scale, spec,
                         out );
         const size_t melodyFrom = out.size();
-        composeMelodyBar( p, plan.m_melody, bar, inTrack, plan.m_scale, bp, out, melodyContext( plan, bp, inTrack ) );
+        MelodyContext context = melodyContext( plan, bp, inTrack );
+        meetLowNotes( context, plan, bp, bp.m_bassBeats != 0 && !bp.m_floorSilent ? root : 0,
+                      follow && followsHere( plan, inTrack ) ? shift : 0 );
+        composeMelodyBar( p, plan.m_melody, bar, inTrack, plan.m_scale, bp, out, context );
         if ( follow ) followWithDrone( plan, baseRoot, out, melodyFrom );
         {
             const PadChord pcd = padChordAt( plan.m_melody, plan.m_form, inTrack );
@@ -2229,7 +2318,7 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
             // The percussion shares the kit's lanes: where both tracks hit one lane at the same moment the
             // outgoing track's hit stands (transitionBar).
             std::vector<NoteEvent> guest;
-            transitionBar( p, incoming, bar, guest, controls );
+            transitionBar( p, incoming, bar, guest, controls, follow && guestLeads, root );
             for ( const NoteEvent &n : guest )
             {
                 bool taken = false;

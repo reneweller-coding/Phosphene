@@ -1125,8 +1125,10 @@ void testBassModel()
     const bool  haveModel = sharedBassModel( &note ) != nullptr;
     check( haveModel, "the shared bass model loads (Core/data/bass.phosmdl)", note );
 
-    const char *kBase = "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.track_bars=64";
-    auto        composeWith = [&]( const char *extra, uint64_t seed, int bars, std::vector<NoteEvent> &out )
+    // (The bass stays on the tonic here: what is measured is the line itself. Block 5 lets it follow.)
+    const char *kBase =
+        "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.track_bars=64 compose.bass_follows_chords=0";
+    auto composeWith = [&]( const char *extra, uint64_t seed, int bars, std::vector<NoteEvent> &out )
     {
         ParamStore q;
         q.parseText( kBase );
@@ -1291,9 +1293,8 @@ void testBassModel()
                     rPat, hNeu, hPat ) );
     }
 
-    // 5. The documented limit: the alphabet is intervals to the *tonic*, so a learned line cannot be
-    //    re-transposed by a chord degree without leaving the scale, and compose.bass_follows_chords
-    //    therefore does nothing to it. Measured here so the limit is a fact and not a sentence.
+    // 5. With compose.bass_follows_chords both basses go along with the pad's chords. The learned line goes by steps of
+    //    the mode (28.12.2026; it used to stay on the tonic alone while pad and drone moved), so it never leaves the scale.
     {
         std::vector<NoteEvent> off, on, patOff, patOn;
         // Pads on throughout (25.09.2026): the bass follows only where the track's pad sounds -- where there is
@@ -1310,25 +1311,25 @@ void testBassModel()
             return out;
         };
         const auto a = bassOnly( off ), b = bassOnly( on ), c = bassOnly( patOff ), d = bassOnly( patOn );
-        // The group figure of Form.cpp is applied in both modes and does count from the chord's
-        // degree, so it is the one thing a learned bass still lets the chord move. It sits on beat 1
-        // of a bar; anything that moves anywhere else would mean the learned line itself was
-        // transposed, which is what this check exists to forbid.
-        int neuralMoved = 0, neuralMovedOffGroupBeat = 0, patternMoved = 0;
+        int        neuralMoved = 0, patternMoved = 0, offScale = 0;
         for ( size_t i = 0; i < std::min( a.size(), b.size() ); ++i )
-            if ( a[i]->m_pitch != b[i]->m_pitch )
-            {
-                ++neuralMoved;
-                const double inBar = a[i]->m_beat - 4.0 * std::floor( a[i]->m_beat / 4.0 );
-                if ( !( inBar >= 1.0 && inBar < 2.0 ) ) ++neuralMovedOffGroupBeat;
-            }
+            if ( a[i]->m_pitch != b[i]->m_pitch ) ++neuralMoved;
         for ( size_t i = 0; i < std::min( c.size(), d.size() ); ++i )
             if ( c[i]->m_pitch != d[i]->m_pitch ) ++patternMoved;
-        check( neuralMovedOffGroupBeat == 0 && patternMoved > 20 * neuralMoved,
-               "compose.bass_follows_chords moves the pattern bass; of the learned one it moves only the group figure",
-               fmt( "%d of %zu learned notes moved, all on beat 1 (the group figure); "
-                    "%d of %zu pattern notes moved",
-                    neuralMoved, a.size(), patternMoved, c.size() ) );
+        ParamStore q;
+        q.parseText( kBase );
+        q.parseText( "compose.pad_amount=1 compose.bass_model=Neural compose.bass_follows_chords=1" );
+        Composer  composer( 31337 );
+        TrackPlan t = composer.track( q, 0 );
+        for ( const NoteEvent *e : b )   // the first track's own bars, before the next one blends in
+            if ( e->m_beat < ( t.m_firstBar + t.m_form.m_handover ) * 4.0 &&
+                 !inScale( t.m_scale, ( ( e->m_pitch - t.m_key ) % 12 + 12 ) % 12 ) )
+                ++offScale;
+        check( neuralMoved * 10 > static_cast<int>( a.size() ) && patternMoved * 10 > static_cast<int>( c.size() ) &&
+                   offScale == 0,
+               "compose.bass_follows_chords moves the pattern bass and the learned one, and neither leaves the scale",
+               fmt( "%d of %zu learned notes moved, %d off the scale; %d of %zu pattern notes moved", neuralMoved,
+                    a.size(), offScale, patternMoved, c.size() ) );
     }
 }
 

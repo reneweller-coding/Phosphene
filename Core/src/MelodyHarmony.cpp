@@ -523,6 +523,24 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
     return { root, fifth };
 }
 
+std::vector<int> liftLowSeconds( const std::vector<int> &voicing, const int ( &low )[4] )
+{
+    std::vector<int> out;
+    for ( int pitch : voicing )
+    {
+        const bool beats = std::any_of( std::begin( low ), std::end( low ),
+                                        [&]( int other )
+                                        {
+                                            return other > 0 && std::max( pitch, other ) < LowSecondsTop &&
+                                                   pitch != other && std::abs( pitch - other ) <= 2;
+                                        } );
+        if ( beats ) pitch += 12;
+        if ( std::find( out.begin(), out.end(), pitch ) == out.end() ) out.push_back( pitch );
+    }
+    std::sort( out.begin(), out.end() );
+    return out;
+}
+
 std::vector<int> foundationVoicing( const std::vector<int> &voicing )
 {
     if ( voicing.size() < 2 ) return voicing;

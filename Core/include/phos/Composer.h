@@ -964,9 +964,11 @@ private:
      * @param[in]     bar       the bar
      * @param[in,out] out       the notes, added to
      * @param[in,out] controls  the controls, added to, or null
+     * @param[in]     follow    whether the outgoing bass goes with the incoming pad in this bar; its drone does then too
+     * @param[in]     bassNote  the note the outgoing bass stands on
      */
     void transitionBar( const ParamStore &params, int track, int bar, std::vector<NoteEvent> &out,
-                        std::vector<ControlEvent> *controls ) const;
+                        std::vector<ControlEvent> *controls, bool follow, int bassNote ) const;
     /**
      * @brief The tonic drone's slow evolution (19.09.2026): every MelodyPlan::droneEvolveBars bars a new
      *        target for its cutoff, table position and detune, ramped over the whole period, around the

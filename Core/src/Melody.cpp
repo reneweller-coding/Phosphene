@@ -999,7 +999,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     const int        mode = bp.m_scale >= 0 ? bp.m_scale : m.m_scale;
     std::vector<int> padHeld;
     if ( const std::vector<int> *v = padVoicingAt( m, bp, barInTrack ) )
-        for ( const int pitch : *v )
+        for ( const int pitch : liftLowSeconds( *v, ctx.m_low ) )
         {
             // (The third is the lead's while the bass runs, see the pad below.)
             const int iv = ( ( pitch - v->front() ) % 12 + 12 ) % 12;
@@ -1320,8 +1320,8 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         MelodyNote held;
         held.m_velocity = 90;
         const double            barBeats = static_cast<double>( BeatsPerBar );
-        const std::vector<int> &v =
-            ( chord.m_inBreak ? breakVoicing : ( chord.m_secondSet ? voicing2 : voicing ) )[chord.m_slot];
+        const std::vector<int>  v = liftLowSeconds(
+            ( chord.m_inBreak ? breakVoicing : ( chord.m_secondSet ? voicing2 : voicing ) )[chord.m_slot], ctx.m_low );
         // Intro, breakdown, buildup and outro hold whatever figure the track drew (round "Figuren").
         const bool carpet = bp.m_type == SectionTypeE::INTRO || bp.m_type == SectionTypeE::BREAK ||
                             bp.m_type == SectionTypeE::OUTRO || bp.m_type == SectionTypeE::BUILD;

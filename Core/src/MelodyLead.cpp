@@ -1091,6 +1091,52 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
         for ( const double v : w ) any += v;
         m.m_leadJumpStep = jr.uniform() < 0.67f && any > 0.0 ? drawIndex( jr, w, 16 ) : -1;
     }
+    // ---- 4c. the b2 as a colour, not as a home (28.12.2026). Over the tonic that bass, drone and acid hold, the Phrygian
+    // second grates each time it comes; in the packs' leads it takes 4 % of the time, here one track in ten had it on 15 %
+    // of its notes and more. At most one note in twelve keeps it, the same step of every bar; the others go to a free note
+    // beside it, the minor third or the tonic first.
+    if ( inScale( scale, 1 ) )
+    {
+        int count[16] = {}, notes = 0;
+        for ( const std::vector<MelodyNote> &ph : m.m_lead )
+            for ( const MelodyNote &n : ph )
+            {
+                ++notes;
+                if ( pcOf( n.m_rel ) == 1 ) ++count[n.m_step % 16];
+            }
+        int  left = notes / 12;
+        bool keep[16] = {};
+        for ( int at = 15; at >= 0; --at )   // the latest first: the b2 that leads into the next bar's root
+        {
+            keep[at] = count[at] > 0 && count[at] <= left;
+            if ( keep[at] ) left -= count[at];
+        }
+        for ( int w = 0; w < 2; ++w )
+        {
+            std::vector<MelodyNote>       &ph = m.m_lead[w];
+            const std::vector<MelodyNote> &other =
+                m.m_lead[1 - w];   // the phrases alternate: its end runs into this one
+            const size_t n = ph.size();
+            for ( size_t i = 0; i < n; ++i )
+            {
+                if ( pcOf( ph[i].m_rel ) != 1 || keep[ph[i].m_step % 16] ) continue;
+                const int from = ph[i].m_rel;
+                const int before = i > 0 ? ph[i - 1].m_rel : ( other.empty() ? hi + 1 : other.back().m_rel );
+                const int after = i + 1 < n ? ph[i + 1].m_rel : ( other.empty() ? hi + 1 : other.front().m_rel );
+                // A free note of the line: in the mode, no colour tone (those only lead into the tonic), unlike both
+                // its neighbours.
+                for ( const int d : { 2, -1, 3, -3, 4, -4, 5, -5, 6, -6 } )
+                {
+                    const int c = from + d;
+                    if ( c < lo || c > hi || c == before || c == after || pcOf( c ) == 1 ||
+                         !inScale( scale, pcOf( c ) ) || isLineColourTone( scale, pcOf( c ) ) )
+                        continue;
+                    ph[i].m_rel = static_cast<decltype( ph[i].m_rel )>( c );
+                    break;
+                }
+            }
+        }
+    }
     // ---- 5. slides, on the final pitches: a tension degree stepping onto a stable one, adjacent
     // notes no more than a whole tone apart, by the cell note's coin (so the modes agree).
     for ( int w = 0; w < 2; ++w )

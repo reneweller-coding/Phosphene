@@ -23,7 +23,12 @@ Hi-Tech is dense and straight.
 **A bass with accents** (28.12.2026). Some of its notes open the filter further and some less, always the same ones. Their
 loudness stays even, as in the bass loops of sample packs.
 
-Tracks composed before sound different: the same seed plays another groove.
+**Bass and drone go with the pad** (28.12.2026). The bass used to stay on the tonic under every chord, and where the chord
+did not hold that note it sounded wrong. Now bass and drone move to the pad's root wherever the pad plays, in the DJ mix
+too; in drops without a pad the bass still stays home. Bass Follows Chords in the Set tab switches it off. Pad notes also
+keep clear of the low notes of bass, drone and acid, and the lead leans on the flat second less often.
+
+Tracks composed before sound different: the same seed plays another groove and another bass line.
 
 ## 1.7.0 (28.12.2026): every sound new, cosmic pads, basses with a line of their own
 
