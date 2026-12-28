@@ -37,6 +37,7 @@ constexpr LineRoleE F = LineRoleE::FIRST;    ///< short for the table below
 constexpr LineRoleE S = LineRoleE::SECOND;   ///< short for the table below
 
 constexpr int   Cells = 10;                  ///< how many figures of a beat there are
+/** @brief The figures: which tone of the line each of a beat's slots plays. */
 const LineRoleE Cell[Cells][LineSlots] = {   // with their shares in the packs, percent of all beats
     { T, F, T }, { T, T, T }, { T, T, F },   // 20, 12.5, 11
     { T, F, F }, { T, O, T }, { T, O, O },   // 8.5, 7, 3

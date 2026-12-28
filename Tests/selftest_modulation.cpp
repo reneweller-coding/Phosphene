@@ -327,6 +327,7 @@ struct PooledSynth
     int         m_base;       ///< its lowest note
     const char *m_key;        ///< its knobs' prefix
 };
+/** @brief The banks whose drafts are played and measured. */
 const PooledSynth PooledSynths[] = {
     { "Kick", ModuleE::KICK, 0, PartE::KICK, pool::PlayE::SEQUENCE, 36, "kick" },
     { "Bass", ModuleE::BASS, 0, PartE::BASS, pool::PlayE::BASS, 40, "bass" },

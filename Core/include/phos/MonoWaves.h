@@ -45,7 +45,10 @@ public:
         m_gain2 = std::sin( mix );
         m_fm = 0.4f * v[waves::FM];
     }
-    /** @brief Whether anything here is heard. */
+    /**
+     * @brief Whether anything here is heard.
+     * @return true if so
+     */
     bool on() const { return m_first != nullptr || m_second != nullptr; }
     /**
      * @brief A note begins from a phase.

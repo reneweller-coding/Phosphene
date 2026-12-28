@@ -1,6 +1,6 @@
 # Phosphene release notes
 
-## Next (25.12.2026, not released)
+## 1.7.0 (28.12.2026): every sound new, cosmic pads, basses with a line of their own
 
 **New sounds in every bank** (27.12.2026). The presets of a group used to stand on a grid of eight by eight, two to six
 knobs in even steps, and neighbours sounded alike. Now a preset is a design of its own over the whole synth. Many more

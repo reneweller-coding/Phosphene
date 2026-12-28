@@ -203,6 +203,13 @@ always harmonic: a ratio in between makes the bell and struck-metal spectra that
 under a chord. A second oscillator stays within a few cents of its interval, and the pad's partner
 plays in unison or an octave up, never a fifth, which would stack a second chord on the first.
 
+The second layer lies behind the oscillators: Second Body chooses one of fifteen soft spectra -- strings, choir, monks,
+organ, pipes, glass, hollow, octaves, brass, breath, abyss, nebula, overtone, fantasia, reeds --, Body Mix blends it in,
+Body Colour goes from its dark to its bright frame, and Body Walk lets every key wander between the two. Dust breaks the
+tone into grains, Air adds breath, Low a sine under the lowest note. Motion goes over all of it: Ensemble, Phaser,
+Flanger, Vowel, Rotary, Dimension, Endless, Tide or Bloom, with its Depth, Rate and Tint. Nothing of it is detuned
+against the root: the bands are centred on the harmonics.
+
 A pad never holds a minor ninth -- no note a semitone above the tonic that bass and drone play, none a
 semitone above its own root -- nor the leading tone under the tonic, nor a tritone over its root. Held for
 bars, those intervals sound wrong rather than dark; the genre makes its dissonance with the sound (clusters,
@@ -517,9 +524,10 @@ index, the level or the pan moves the dot as the latest note's voice moves. A kn
 exactly what it shows.
 
 The factory bank holds 2048 presets for each synth (the kick and the drone 1792): groups -- Hoover, Acid
-Lead, Vocal Formant, Sitar Lead, Rolling, Forest Croak, Classic 303, Ping-Pong Acid ... -- of sixty-four each. A group is a grid of eight
-adjectives from dark to bright (the lead's run from Umbral to Supernova) and eight nouns of its own
-(the Hoover's from Hoover to Titan), so "Umbral Mentasm" is the darkest of the Hoovers' second column
+Lead, Vocal Formant, Sitar Lead, Rolling, Forest Croak, Classic 303, Ping-Pong Acid ... -- of sixty-four each. Every preset is a design
+of its own; a group is a grid of eight
+adjectives from dark to bright (the lead's run from Umbral to Supernova) and eight nouns of its own, from the
+stillest to the most moving (the Hoover's from Hoover to Titan), so "Umbral Mentasm" is the darkest of the Hoovers' second column
 and "Supernova Titan" the brightest of its last. Each preset brings the filter model its group suits
 and modulation from its group's recipes: a slow LFO on the cutoff, the wavetable scanned by an LFO or
 the mod envelope, a hoover's pitch dive, a vibrato that fades in. Your own presets are listed under

@@ -34,15 +34,27 @@ public:
         : m_p( p ), m_synth( synth.back() == '_' ? synth : synth + "." ), m_r( r )
     {
     }
-    /** @brief Whether the synth has knob @p key. */
+    /**
+     * @brief Whether the synth has a knob.
+     * @param[in] key  the knob
+     * @return true if so
+     */
     bool has( const std::string &key ) const { return m_p.find( m_synth + key ) >= 0; }
-    /** @brief A knob's value (0 where the synth has none). */
+    /**
+     * @brief A knob's value.
+     * @param[in] key  the knob
+     * @return it, 0 where the synth has none
+     */
     float get( const std::string &key ) const
     {
         const int id = m_p.find( m_synth + key );
         return id < 0 ? 0.0f : m_p.get( id );
     }
-    /** @brief Sets a knob, within its range; nothing where the synth has none. */
+    /**
+     * @brief Sets a knob, within its range; nothing where the synth has none.
+     * @param[in] key  the knob
+     * @param[in] value  its value
+     */
     void set( const std::string &key, float value )
     {
         const int id = m_p.find( m_synth + key );
@@ -50,17 +62,43 @@ public:
         const ParamDesc &d = m_p.desc( id );
         m_p.set( id, std::clamp( value, d.m_minValue, d.m_maxValue ) );
     }
-    /** @brief Whether a chance of @p c comes up. */
+    /**
+     * @brief Whether a chance comes up.
+     * @param[in] c  the chance, 0..1
+     * @return true if so
+     */
     bool chance( float c ) { return m_r.uniform() < c; }
-    /** @brief Evenly between two values. */
+    /**
+     * @brief Evenly between two values.
+     * @param[in] lo  the lower one
+     * @param[in] hi  the upper one
+     * @return the value
+     */
     float between( float lo, float hi ) { return lo + ( hi - lo ) * m_r.uniform(); }
-    /** @brief Evenly between two values as an ear counts them. */
+    /**
+     * @brief Evenly between two values as an ear counts them.
+     * @param[in] lo  the lower one
+     * @param[in] hi  the upper one
+     * @return the value
+     */
     float ratio( float lo, float hi ) { return lo * std::pow( hi / lo, m_r.uniform() ); }
-    /** @brief One of the numbers under @p n. */
+    /**
+     * @brief One of the numbers under a limit.
+     * @param[in] n  the limit
+     * @return 0 .. n - 1
+     */
     int below( int n ) { return m_r.below( n ); }
-    /** @brief The dice. */
+    /**
+     * @brief The dice.
+     * @return the random numbers
+     */
     Rng &rng() { return m_r; }
-    /** @brief Multiplies a knob by a factor between @p lo and @p hi. */
+    /**
+     * @brief Multiplies a knob by a factor between two.
+     * @param[in] key  the knob
+     * @param[in] lo  the lower one
+     * @param[in] hi  the upper one
+     */
     void scale( const std::string &key, float lo, float hi ) { set( key, get( key ) * ratio( lo, hi ) ); }
     /**
      * @brief A free LFO on a free slot of the matrix.

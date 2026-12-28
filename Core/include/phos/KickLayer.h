@@ -69,11 +69,15 @@ public:
         m_skinDecay = static_cast<float>( std::exp( -6.9077553 / ( std::max( 1.0f, skinMs ) * 0.001 * sr ) ) );
         m_again = static_cast<int>( 0.0052 * sr );
     }
-    /** @brief Whether the click is the band of noise (the kick's own), struck once or thrice. */
+    /**
+     * @brief Whether the click is the band of noise (the kick's own), struck once or thrice.
+     * @return true if so
+     */
     bool noise() const { return m_click == KickClickE::NOISE || m_click == KickClickE::CRACK; }
     /**
      * @brief Whether the noise is struck once more.
      * @param[in] n  samples since the kick's start
+     * @return true if so
      */
     bool again( int64_t n ) const { return m_click == KickClickE::CRACK && ( n == m_again || n == 2 * m_again + 7 ); }
     /**

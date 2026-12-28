@@ -393,9 +393,12 @@ std::array<const char *, NumWaveTables + 1> tablesAfter( const char *first )
     for ( size_t i = 0; i < static_cast<size_t>( NumWaveTables ); ++i ) names[i + 1] = WaveTableNames[i];
     return names;
 }
-const std::array<const char *, NumWaveTables + 1> MonoTableNames = tablesAfter( "Saw / Pulse" );
-const std::array<const char *, NumWaveTables + 1> SecondWaveNames = tablesAfter( "Off" );
-const char *const MonoIntervalNames[] = { "Octave Below", "Unison", "Octave", "Octave + Fifth", "2 Octaves" };
+const std::array<const char *, NumWaveTables + 1> MonoTableNames =
+    tablesAfter( "Saw / Pulse" );   ///< the first oscillator: its own wave or a table
+const std::array<const char *, NumWaveTables + 1> SecondWaveNames =
+    tablesAfter( "Off" );   ///< the second oscillator: none or a table
+const char *const MonoIntervalNames[] = { "Octave Below", "Unison", "Octave", "Octave + Fifth",
+                                          "2 Octaves" };   ///< its interval
 /// A mono synth's further oscillators (waves::).
 #define PHOS_WAVES                                                                                                     \
     { "table", "Table", "", 0.0f, static_cast<float>( NumWaveTables ), 0.0f, CurveE::CHOICE, MonoTableNames.data() },  \
@@ -632,8 +635,8 @@ const std::array<const char *, NumWaveTables + 1> SecondTableNames = []()
     for ( size_t i = 0; i < static_cast<size_t>( NumWaveTables ); ++i ) names[i + 1] = WaveTableNames[i];
     return names;
 }();
-const char *const SubWaveNames[] = { "Sine", "Triangle", "Saw", "Square" };
-const char *const SubOctaveNames[] = { "-1 Octave", "-2 Octaves" };
+const char *const SubWaveNames[] = { "Sine", "Triangle", "Saw", "Square" };   ///< the sub oscillator's wave
+const char *const SubOctaveNames[] = { "-1 Octave", "-2 Octaves" };           ///< its octave
 
 /** @brief A polyphonic voice (lead, counter, arp, stab, pad, drone). */
 const ParamDesc PolyParams[poly::COUNT] = {
