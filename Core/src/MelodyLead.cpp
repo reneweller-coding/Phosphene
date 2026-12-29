@@ -762,7 +762,7 @@ void makeLead( MelodyPlan &m, int key, int scale, uint64_t seed, double temperat
             // One rhythm over eight bars was all a phrase had; half the lines of the packs have two. The fourth bar, where the
             // first half of the phrase closes, is the place.
             if ( b == 3 && er.uniform() < 0.45f && cellLegal( ( mask & 0xFFu ) | ( ( mask & 0xFFu ) << 8 ) ) &&
-                 ( mask & 0xFFu ) != ( mask >> 8 ) )
+                 ( mask & 0xFFu ) != ( static_cast<unsigned>( mask ) >> 8 ) )
                 op = static_cast<int>( CellOpE::ECHO_HALF );
             m.m_leadOps[w][b] = static_cast<int8_t>( op );
         }

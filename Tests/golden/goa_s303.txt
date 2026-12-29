@@ -232,9 +232,9 @@ bars  240.. 255:   494 notes 59f9fa49a7c58839,   230 controls d31f339833841b0e
 bars  256.. 271:   837 notes 7f1e3051a5b48ca8,   735 controls 90dd2abc383bca54
 bars  272.. 287:   899 notes 823153fc2e8e3df5,   156 controls 57a5cb981ed4b859
 bars  288.. 303:   891 notes 6c9bdfdf130f70f4,   209 controls 00b83ddbc2a24da8
-bars  304.. 319:  1362 notes 9301ec573dd3f365,   206 controls d2bf1320328e67ce
-bars  320.. 335:  1381 notes 0abcd4981ac0192f,   178 controls 072264c4d5deb0f3
-bars  336.. 351:   314 notes 4fa55b6788e0421a,   187 controls ef5b2a207afc1a32
+bars  304.. 319:  1363 notes 693faffb59b51669,   206 controls d2bf1320328e67ce
+bars  320.. 335:  1382 notes 31c24790e87521a7,   178 controls 072264c4d5deb0f3
+bars  336.. 351:   314 notes eade1f8c4e85942e,   187 controls ef5b2a207afc1a32
 bars  352.. 367:   748 notes faf552694efac183,   194 controls e8fd6b46e33a22db
 bars  368.. 383:  1368 notes 42f4c5a0a4127130,   153 controls d2803d0cc76e099c
 bars  384.. 399:  1564 notes 05dc29df672009c3,   214 controls 5d5d29eb9c73a606

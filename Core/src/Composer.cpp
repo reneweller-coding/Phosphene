@@ -1745,6 +1745,7 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
     // Both octaves of the drone: on a silent floor it holds the upper one beside the root where the pad has the sixth.
     ctx.m_low[1] = plays( MelodyPartE::DRONE ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::DRONE )] + shift : 0;
     ctx.m_low[2] = ctx.m_low[1] > 0 ? ctx.m_low[1] + 12 : 0;
+    if ( ctx.m_low[2] > 0 && ctx.m_low[2] < DroneLowest + 12 ) ctx.m_low[2] += 12;   // it stays above D3
     ctx.m_low[3] = plays( MelodyPartE::ACID ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )] : 0;
 }
 
@@ -1755,7 +1756,9 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
  * literature the user brought: where the bass follows, "geht typischerweise alles mit". Each drone note that
  * composeMelodyBar placed from @p from on is cut at the chord blocks it spans (and where the bass stops or starts
  * following, followsHere), and every piece moves by the bass's shift there (bassChordShift), to the nearer octave
- * so the drone keeps its register. Pieces that would repeat the pitch before them are joined back.
+ * so the drone keeps its register. A chord that stands in the upper octave (D3 and up) stays there, an octave higher
+ * where the shift would carry its root below D3: down there kick and bass have the floor (29.12.2026). Pieces that would
+ * repeat the pitch before them are joined back.
  * @param[in]     plan      the track
  * @param[in]     baseRoot  the bass's root note on the tonic, MIDI
  * @param[in,out] out       the bar's notes; the drone's are replaced by their pieces
@@ -1764,10 +1767,21 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
 static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<NoteEvent> &out, size_t from )
 {
     std::vector<NoteEvent> pieces;
+    // The root of the chord that starts at a beat: its lowest note, whatever the order they stand in.
+    std::vector<std::pair<double, int>> roots;
+    for ( size_t k = from; k < out.size(); ++k )
+        if ( out[k].m_part == PartE::DRONE ) roots.emplace_back( out[k].m_beat, static_cast<int>( out[k].m_pitch ) );
+    auto rootAt = [&roots]( double beat, int pitch )
+    {
+        for ( const auto &r : roots )
+            if ( std::fabs( r.first - beat ) < 1e-9 ) pitch = std::min( pitch, r.second );
+        return pitch;
+    };
     for ( size_t k = from; k < out.size(); ++k )
     {
         if ( out[k].m_part != PartE::DRONE ) continue;
         const NoteEvent whole = out[k];
+        const int       root = rootAt( whole.m_beat, whole.m_pitch );
         const double    end = whole.m_beat + whole.m_length;
         double          at = whole.m_beat;
         while ( at < end - 1e-9 )
@@ -1784,6 +1798,7 @@ static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<No
             int          shift = on ? bassChordShift( pcd, plan.m_scale, baseRoot ) : 0;
             shift = ( ( shift % 12 ) + 12 ) % 12;
             if ( shift > 6 ) shift -= 12;
+            if ( root >= DroneLowest + 12 && root + shift < DroneLowest + 12 ) shift += 12;
             NoteEvent piece = whole;
             piece.m_beat = at;
             piece.m_length = static_cast<float>( cut - at );
