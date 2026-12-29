@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "name": "Phosphene",
   "designWidth": 1288,
   "designHeight": 860,
@@ -266,7 +266,7 @@
       "unit": "",
       "min": 0.0,
       "max": 1.0,
-      "default": 0.0,
+      "default": 1.0,
       "curve": "toggle"
     },
     {

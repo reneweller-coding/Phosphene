@@ -39,7 +39,7 @@ footer { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #ccd2dc; colo
 </style></head><body>
 <div class="cover">
 <h1>Phosphene</h1>
-<p class="sub">Manual &middot; version 1.7.0</p>
+<p class="sub">Manual &middot; version 1.8.0</p>
 <img src="tab-0-set.png" alt="">
 <p class="facts">1689 parameters &middot; 18 tabs &middot; 4 perform macros &middot; every picture in this manual is the plugin drawing itself at design size</p>
 </div>
@@ -117,7 +117,7 @@ footer { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #ccd2dc; colo
 <tr><td>Bass Gate</td><td class="key">compose.bass_gate</td><td class="rng">0.2 .. 1</td><td class="rng">0.7</td></tr>
 <tr><td>Bass Variation</td><td class="key">compose.bass_variation</td><td class="rng">0 .. 1</td><td class="rng">0.4</td></tr>
 <tr><td>Bass Register</td><td class="key">compose.bass_register</td><td class="rng">-12 .. 12 st</td><td class="rng">0</td></tr>
-<tr><td>Bass Follows Chords</td><td class="key">compose.bass_follows_chords</td><td class="rng">off / on</td><td class="rng">off</td></tr>
+<tr><td>Bass Follows Chords</td><td class="key">compose.bass_follows_chords</td><td class="rng">off / on</td><td class="rng">on</td></tr>
 <tr><td>Bass Model</td><td class="key">compose.bass_model</td><td class="rng">Pattern | Neural</td><td class="rng">Pattern</td></tr>
 <tr><td>Bass Rhythm</td><td class="key">compose.bass_rhythm</td><td class="rng">Pattern | Corpus</td><td class="rng">Pattern</td></tr>
 </table>
@@ -368,7 +368,7 @@ footer { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #ccd2dc; colo
 <div class="topic">
 <h2>7. Percussion</h2>
 <p>Twelve lanes, each a complete voice: a tone with its own pitch envelope and FM, four modal sets, the 808 square stack, noise with clap bursts, a filter, a low cut, drive, choke and panning. The role of a lane decides what it plays in the groove and which General MIDI note it exports as.</p>
-<p>The patterns are euclidean, rotated to a middle amount of syncopation rather than to none, and the decisions are made per four-bar phrase. Every lane is high-passed at 150 Hz at the least: the bottom of the mix belongs to the kick and the bass, and a tom that reaches into it takes the floor away.</p>
+<p>The patterns are euclidean, rotated to a middle amount of syncopation rather than to none, and the decisions are made per four-bar phrase. A figure runs over one, two, three or four bars: a stroke after a gap is hit hard, a stroke before another leads into it softly. One of rim, tom, zap and blip answers the congas and stays out of their steps; which one, and how dense the kit plays, follows the style. Every lane is high-passed at 150 Hz at the least: the bottom of the mix belongs to the kick and the bass, and a tom that reaches into it takes the floor away.</p>
 <p>On a metal lane, Noise trades against the square stack: at 1 the squares keep 20 % of their level. Six summed squares are six steady tones, and a cymbal made mostly of them rings like feedback. The default hats and ride therefore run almost all noise, with their low cuts at 3 .. 3.5 kHz.</p>
 <figure><img src="tab-4-percussion.png" alt=""><figcaption>The Percussion tab.</figcaption></figure>
 <p>The 12 lanes of the kit share one table; lane 1 is printed here and the others are the same controls under the keys <code>perc2.*</code> to <code>perc12.*</code>.</p>
@@ -2368,5 +2368,5 @@ double click     a knob back to its default</pre>
 <h2>25. Updates</h2>
 <p>Phosphene looks for a newer release at most once a day, when its window opens, by asking GitHub for the latest release of the project -- nothing else is sent, and nothing is installed by itself. When there is one, the header says so and a click opens the release page. The check can be switched off here on the help page or in the settings, and Check now asks at once.</p>
 </div>
-<footer>Phosphene 1.7.0 &middot; generated from the plugin: the parameter tables and the pictures come out of the running editor (Tools/manual/make_manual.py).</footer>
+<footer>Phosphene 1.8.0 &middot; generated from the plugin: the parameter tables and the pictures come out of the running editor (Tools/manual/make_manual.py).</footer>
 </body></html>
