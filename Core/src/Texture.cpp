@@ -26,15 +26,22 @@ constexpr double PiD = 3.141592653589793;   ///< pi
 constexpr float BowlGain = 0.08f;     ///< -22 dB
 constexpr float DroneGain = 0.064f;   ///< -24 dB
 /** @} */
+/**
+ * @brief The didgeridoo's harmonics that are no octave of its root or fifth, against a tube's: -12 dB (29.12.2026), so
+ *        that they colour the tone and none of them is it.
+ */
+constexpr double DidgeOffKey = 0.25;
+/** @brief What the didgeridoo loses in level by that, made good: 5.2 dB in the mean of the keys. */
+constexpr float DidgeMakeup = 1.82f;
 
 /**
- * @brief The harmonics of the jaw harp's drone its mouth resonance may rest on: octaves of the root and of the fifth,
- *        the two tones over a root that every scale of the set has (Texture.h).
+ * @brief The harmonics of the drone the resonance of jaw harp and didgeridoo may rest on: octaves of the root and of the
+ *        fifth, the two tones over a root that every scale of the set has (Texture.h).
  */
 constexpr int JawRests[] = { 4, 6, 8, 12, 16, 24, 32, 48 };
 
 /**
- * @brief The resting frequency of the jaw harp's resonance nearest to @p hz: a harmonic of the drone out of JawRests.
+ * @brief The resting frequency of the resonance nearest to @p hz: a harmonic of the drone out of JawRests.
  * @param[in] f0     the drone's fundamental, Hz
  * @param[in] hz     where the resonance would rest untuned
  * @param[in] above  a harmonic the result must lie above (0: none) -- the upper rest stays over the lower one
@@ -197,10 +204,16 @@ void Texture::trigger( SfxTypeE type, int samples, float velocity, double late, 
         // the whole falling as k^-0.7 up to 5 kHz; the jaw harp's buzz brighter, k^-0.4 up to 6 kHz.
         const bool didge = type == SfxTypeE::DIDGERIDOO;
         v.m_harmonics = std::min( Voice::MaxHarmonics, static_cast<int>( ( didge ? 5000.0 : 6000.0 ) / v.m_f0 ) );
+        // Of the didgeridoo's, those that are octaves of the root or the fifth stand out (DidgeOffKey).
+        auto inKey = []( int k )
+        {
+            while ( ( k & 1 ) == 0 ) k >>= 1;
+            return k == 1 || k == 3;
+        };
         for ( int k = 1; k <= v.m_harmonics; ++k )
-            v.m_hw[k - 1] =
-                static_cast<float>( didge ? std::pow( static_cast<double>( k ), -0.7 ) * ( ( k & 1 ) ? 1.0 : 0.55 )
-                                          : std::pow( static_cast<double>( k ), -0.4 ) );
+            v.m_hw[k - 1] = static_cast<float>( didge ? std::pow( static_cast<double>( k ), -0.7 ) *
+                                                            ( ( k & 1 ) ? 1.0 : 0.55 ) * ( inKey( k ) ? 1.0 : DidgeOffKey )
+                                                      : std::pow( static_cast<double>( k ), -0.4 ) );
         // Eight eighths per bar: beat one always, three to five more.
         uint8_t   mask = 1;
         const int extra = 2 + v.m_rng.below( 3 ) + ( type == SfxTypeE::JAW_HARP ? 1 : 0 );
@@ -279,15 +292,22 @@ void Texture::voiceSample( Voice &v, float &outL, float &outR )
         {
             const float src = harmonics( v.m_ph, v.m_hw, v.m_harmonics );
             // The vocal tract's formant follows the accents with a 40 ms lag: "doo-da-da-doo".
-            v.m_formant += ( v.m_target - v.m_formant ) * m_step40;
+            // Both ends rest on harmonics of the key's root or fifth (jawRest; 29.12.2026).
+            if ( v.m_sweepSeen != m_didgeFormant )
+            {
+                v.m_sweepSeen = m_didgeFormant;
+                const double lo = jawRest( v.m_f0, 350.0 * std::pow( 2.0, 2.3 * ( 0.6 * m_didgeFormant + 0.1 ) ) );
+                v.m_restLo = static_cast<float>( lo );
+                v.m_restHi =
+                    static_cast<float>( jawRest( v.m_f0, 350.0 * std::pow( 2.0, 2.3 * ( 0.6 * m_didgeFormant + 0.4 ) ),
+                                                 static_cast<int>( std::lround( lo / v.m_f0 ) ) ) );
+            }
+            const float goal = v.m_target > 0.5f ? v.m_restHi : v.m_restLo;
+            v.m_formant += ( goal - v.m_formant ) * m_step40;
+            if ( v.m_formant < 100.0f ) v.m_formant = goal;
             // The formant filter follows every sixteenth sample of the voice (10.11.2026): its centre moves with a
             // 40 ms lag, and a power and a tangent a sample were most of what the bed cost.
-            if ( ( v.m_pos & 15 ) == 0 )
-            {
-                const float fc =
-                    static_cast<float>( 350.0 * std::pow( 2.0, 2.3 * ( 0.6 * m_didgeFormant + 0.4 * v.m_formant ) ) );
-                v.m_f2.setQ( fc, 4.0f, sr );
-            }
+            if ( ( v.m_pos & 15 ) == 0 ) v.m_f2.setQ( v.m_formant, 4.0f, sr );
             float lp, bp, hp;
             v.m_f2.tick( src, lp, bp, hp );
             const float formantOut = bp * v.m_f2.m_k;
@@ -301,7 +321,7 @@ void Texture::voiceSample( Voice &v, float &outL, float &outR )
                                               static_cast<float>( std::sin( PiD * ( inBar2 - 7.5 ) / 0.5 ) )
                                         : 0.0f;
             v.m_accent += ( ( v.m_target > 0.5f ? 1.0f : 0.0f ) - v.m_accent ) * m_step30;
-            s = ( 0.25f * src + formantOut ) * dip * ( 0.75f + 0.25f * v.m_accent ) * 0.35f + inhale;
+            s = ( 0.25f * src + formantOut ) * dip * ( 0.75f + 0.25f * v.m_accent ) * ( 0.35f * DidgeMakeup ) + inhale;
             amp = fadeIn * fadeOut;
         }
         else

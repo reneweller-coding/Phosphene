@@ -82,7 +82,9 @@
  * **The bass never moves.** The mode is a property of the melodic layer alone. The bass root, the
  * bass register, its gate limit, the learned bass phrase and the chord shift of
  * compose.bass_follows_chords all read the *track's* mode, never a section's, so the bass part of a
- * render with interchange on is bit-identical to one with it off (self test, "modal interchange").
+ * render with interchange on is bit-identical to one with it off (self test, "modal interchange"). Since
+ * 29.12.2026 a section borrows only a mode that has its chords on the same roots and with all their tones
+ * (Composer::makeTrack): the bass goes with the pad, and a borrowed bVI stood a semitone beside it.
  * @author Rene Weller
  */
 #pragma once
@@ -630,6 +632,7 @@ struct BarPlan
     int          m_groupFigure = -1;    ///< bass figure at beat 1 of the group's last bar, -1 = none
     int          m_group = 0;           ///< eight-bar group within the track
     uint8_t      m_partsNext = 0;       ///< the parts of the following bar (an acid slide needs a note to slide into)
+    bool         m_leadPickup = false;   ///< the lead comes back in the next bar, inside a drop: it may pick up (29.12.2026)
     int8_t       m_scale = -1;          ///< the section's mode for the melodic layer, -1 = the track's
     /** @brief Kick and bass rest for the whole bar (and it is no pre-drop break): the floor under 140 Hz
      *         belongs to the pad's sub foundation or the drone's low octave (19.09.2026). */

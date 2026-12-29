@@ -288,6 +288,7 @@ int main( int argc, char **argv )
     run( "testHarmonyAudit.unisonCentre", testHarmonyAuditUnisonCentre );
     run( "testHarmonyAudit.bank", testHarmonyAuditBank );
     run( "testHarmonyAudit.jawHarp", testHarmonyAuditJawHarp );
+    run( "testHarmonyAudit.bed", testHarmonyAuditBed );
     run( "testFilterModels.levels", testFilterModelsLevels );
     run( "testModulation.blockSize", testModulationBlockSize );
     run( "testModulation.sync", testModulationSync );

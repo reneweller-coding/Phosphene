@@ -33,6 +33,7 @@ add_library(PhospheneCore STATIC
     src/Form.cpp
     src/FormSfx.cpp
     src/Melody.cpp
+    src/MelodyFit.cpp
     src/MelodyHarmony.cpp
     src/MelodyLead.cpp
     src/MelodyParts.cpp

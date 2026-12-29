@@ -2463,17 +2463,21 @@ void testVoicesScore()
                 ++answerNotes;
                 if ( leadOnsets.count( std::llround( e.m_beat * 4.0 ) ) != 0 ) ++onAttack;
             }
-            if ( RuleRef::colour( sc, pc ) ) ++colour;
+            // Read against the bar's chord since 29.12.2026: root and fifth are the chord's, a colour tone it has is a chord
+            // tone. The tonic is the key's.
+            const BarHarmony h = harmonyOfBar( t, bar - t.m_firstBar );
+            const int        over = ( pc - h.m_root + 12 ) % 12;
+            if ( RuleRef::colour( sc, pc ) && !h.has( pc ) ) ++colour;
             if ( !answerMode ) continue;
             ++answerModeNotes;
             if ( pc == 0 ) ++tonic;
-            ++pcCount[pc];
+            ++pcCount[over];
             // An answer ends where the next counter note is more than a beat away.
             const bool last = i + 1 == counter.size() || counter[i + 1]->m_beat - e.m_beat > 1.0 + 1e-9;
             if ( last )
             {
                 ++answers;
-                if ( pc == 0 || pc == 7 )
+                if ( over == 0 || over == 7 )
                     ++answersResting;
                 else if ( offRest.size() < 80 )
                     offRest += fmt( " bar %d step %.0f pc %d;", bar, ( e.m_beat - bar * BeatsPerBar ) * 4.0, pc );
@@ -2506,7 +2510,7 @@ void testVoicesScore()
                                                            answers > 5 && answersResting * 8 >= answers * 7 );
         check(
             colour == 0 && answerRules,
-            "counter-lead: no colour tone in any mode; in the answer mode the tonic as its centre and seven in eight answers ending on the tonic or the fifth",
+            "counter-lead: no colour tone outside the chord in any mode; in the answer mode the tonic, and the chord's root and fifth, as its centre and seven in eight answers ending on one of those two",
             fmt(
                 "%d colour tones, tonic %.0f %% of %d answer-mode notes (commonest class %d with %d), %d of %d answers end on 1 or 5%s",
                 colour, answerModeNotes > 0 ? 100.0 * tonic / answerModeNotes : 0.0, answerModeNotes,
@@ -2519,7 +2523,7 @@ void testVoicesScore()
         std::map<double, std::vector<int>> hits;
         for ( const NoteEvent &e : ev )
             if ( e.m_part == PartE::STAB ) hits[e.m_beat].push_back( e.m_pitch );
-        int           onBeat = 0, notRoot = 0, tooMany = 0, wrongSection = 0, colourNotes = 0;
+        int           onBeat = 0, notRoot = 0, tooMany = 0, wrongSection = 0, offChord = 0;
         std::set<int> stabBars;
         int           coreBars = 0;
         for ( const auto &kv : hits )
@@ -2534,14 +2538,11 @@ void testVoicesScore()
             std::vector<int> v = kv.second;
             std::sort( v.begin(), v.end() );
             if ( v.size() > 4 ) ++tooMany;
-            // The chord's root from the scale table: the chord's own, or the tonic where it is a colour tone.
-            int rootPc = RuleRef::chordRoot(
-                s.m_scale, padChordAt( t.m_melody, t.m_form, bar - t.m_firstBar )
-                               .m_degree );   // the pad's chord, set 2 behind the main breakdown (23.09.2026)
-            if ( RuleRef::colour( s.m_scale, rootPc ) ) rootPc = 0;
-            if ( ( ( v[0] - t.m_key - rootPc ) % 12 + 12 ) % 12 != 0 ) ++notRoot;
+            // The chord of the bar, as every voice has it (29.12.2026); until then suspensions of the stab's own.
+            const BarHarmony h = harmonyOfBar( t, bar - t.m_firstBar );
+            if ( ( ( v[0] - t.m_key - h.m_root ) % 12 + 12 ) % 12 != 0 ) ++notRoot;
             for ( int x : v )
-                if ( RuleRef::colour( s.m_scale, x - t.m_key ) ) ++colourNotes;
+                if ( !h.has( x - t.m_key ) ) ++offChord;
         }
         for ( int b = 0; b < bars; ++b )
         {
@@ -2551,10 +2552,10 @@ void testVoicesScore()
         }
         const double share = coreBars > 0 ? static_cast<double>( stabBars.size() ) / coreBars : 0.0;
         check(
-            hits.size() > 20 && onBeat == 0 && notRoot == 0 && tooMany == 0 && colourNotes == 0,
-            "stabs: chords of at most four notes in root position on off-beat sixteenths, never on the kick, no colour tone",
-            fmt( "%zu hits, %d on a beat, %d not in root position, %d with more than four notes, %d colour notes",
-                 hits.size(), onBeat, notRoot, tooMany, colourNotes ) );
+            hits.size() > 20 && onBeat == 0 && notRoot == 0 && tooMany == 0 && offChord == 0,
+            "stabs: chords of at most four notes in root position on off-beat sixteenths, never on the kick, tones of the bar's chord alone",
+            fmt( "%zu hits, %d on a beat, %d not in root position, %d with more than four notes, %d notes off the chord",
+                 hits.size(), onBeat, notRoot, tooMany, offChord ) );
         check( wrongSection == 0 && share > 0.05 && share < 0.5,
                "stabs only in grooves and drops, and sparse enough to stay a surprise",
                fmt( "%d hits outside a core, stabs in %.0f %% of the core bars", wrongSection, 100.0 * share ) );
@@ -3255,9 +3256,10 @@ void testDialogueScore()
             counterN += n;
             const int mode = std::clamp( plan.m_melody.m_counterMode, 0, NumCounterModes - 1 );
             ++modeSeen[mode];
+            // An answer's last note rests on the chord since 29.12.2026: up to a beat; until then an eighth at most.
             const bool ok = mode == static_cast<int>( CounterModeE::HOCKET )
                                 ? longest <= 0.25 + 1e-3   // the lengths are floats in the score
-                            : mode == static_cast<int>( CounterModeE::ANSWER ) ? longest <= 0.3 + 1e-3
+                            : mode == static_cast<int>( CounterModeE::ANSWER ) ? longest <= 0.9 + 1e-3
                             : mode == static_cast<int>( CounterModeE::ECHO )   ? longest <= 0.8 + 1e-3
                                                                                : longest >= 3.0;
             if ( !ok )
@@ -3278,7 +3280,7 @@ void testDialogueScore()
             leadN > 500 && counterN > 100 && modeBad == 0 && modes >= 2 && leadMax >= 0.4 && counterSus == 0.0f &&
                 leadSus >= 0.5f && counterDec <= 80.0f && leadDec >= 300.0f && leadGlide > 0.0f &&
                 counterGlide == 0.0f && counterLevel >= -3.0f - 1e-6f,
-            "the counter's gate is its mode's -- hocket whips, answers an eighth at most, echoes the lead's length, timbral notes a bar -- on a whip recipe at -3 dB",
+            "the counter's gate is its mode's -- hocket whips, answers at most a beat on their last note, echoes the lead's length, timbral notes a bar -- on a whip recipe at -3 dB",
             fmt(
                 "%d counter notes in modes echo/answer/timbral/hocket %d/%d/%d/%d, %d tracks off their mode's gate%s; lead longest %.3f beats; "
                 "sustain %.2f against %.2f; filter decay %.0f against %.0f ms; glide %.0f against %.0f ms; counter level %.1f dB",

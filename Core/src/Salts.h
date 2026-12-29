@@ -84,6 +84,7 @@ constexpr uint64_t SaltBed = 0x4245440000000009ull;       ///< the shamanic bed'
 constexpr uint64_t SaltFxRide = 0x46585244000000Aull;     ///< the modulation effects' section ride (19.09.2026)
 constexpr uint64_t SaltVariant =
     0x564152490000000Bull;   ///< the voices' and the bed's variants (19.09.2026, round "voices")
+constexpr uint64_t SaltPassage = 0x504153530000000Eull;   ///< which line plays in which group of a section (29.12.2026)
 constexpr uint64_t SaltClimax = 0x434C494D0000000Cull;   ///< drop 2's squelches (19.09.2026, round "arrangement")
 }   // namespace form
 
@@ -101,6 +102,7 @@ constexpr uint64_t SaltCounter = 0x434F554E5445000Aull;   ///< the counter-lead'
 constexpr uint64_t SaltStab = 0x535441420000000Bull;      ///< the stab's rhythm and material (19.09.2026)
 constexpr uint64_t SaltDrone = 0x44524F4E4500000Cull;     ///< the drone's octave and evolution (19.09.2026)
 constexpr uint64_t SaltColour = 0x434F4C4F55520009ull;    ///< the colour slots of a line (18.09.2026)
+constexpr uint64_t SaltBreath = 0x425245415448000Dull;   ///< where the lead breathes and picks up again (29.12.2026)
 }   // namespace melody
 
 /** @brief Salts of the percussion (Rhythm.cpp). */
@@ -153,6 +155,7 @@ inline constexpr uint64_t All[] = {
     form::SaltFxRide,
     form::SaltVariant,
     form::SaltClimax,
+    form::SaltPassage,
     melody::SaltChords,
     melody::SaltAcid,
     melody::SaltLead,
@@ -164,6 +167,7 @@ inline constexpr uint64_t All[] = {
     melody::SaltStab,
     melody::SaltDrone,
     melody::SaltColour,
+    melody::SaltBreath,
     rhythm::SaltPlan,
     rhythm::SaltPhrase,
     rhythm::SaltFill,

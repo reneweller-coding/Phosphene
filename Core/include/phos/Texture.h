@@ -24,7 +24,10 @@
  *    source with the odd harmonics strong (a tube closed at the lips); the player's vocal tract moves a
  *    formant over it -- the "wow" -- in a rhythm, and circular breathing leaves a short dip and an
  *    inhale every couple of bars. Additive harmonics up to 5 kHz, a resonant band pass whose centre
- *    follows an eighth-note accent pattern drawn per event, and a breath every two bars.
+ *    follows an eighth-note accent pattern drawn per event, and a breath every two bars. Its formant moves
+ *    between octaves of the root and of the fifth like the jaw harp's, and the harmonics that are neither
+ *    are weak (29.12.2026): the loudest tone was the fifth, seventh, ninth or eleventh harmonic, by the key
+ *    -- in F# a held E 31 cents flat.
  *  - **Jaw harp: a buzzing reed through a sweeping mouth resonance.** A plucked lamella rich in
  *    harmonics, the mouth a narrow resonance that picks out one harmonic after another as it moves --
  *    the "boing". Plucked on an eighth-note pattern; every pluck swings the resonance the other way.
@@ -133,9 +136,9 @@ private:
         float                m_formant = 0.0f;          ///< the formant's position
         float                m_target = 0.0f;           ///< where it goes
         bool                 m_up = false;              ///< the jaw harp's sweep goes up on this pluck (it alternates)
-        float                m_restLo = 900.0f;         ///< the jaw harp's resonance at rest: the lower end, Hz
+        float                m_restLo = 900.0f;         ///< the resonance at rest (both instruments): the lower end, Hz
         float                m_restHi = 900.0f;         ///< ... the upper end, Hz
-        float                m_sweepSeen = -1.0f;       ///< the Jaw Harp Sweep the two ends were worked out for
+        float                m_sweepSeen = -1.0f;       ///< the Jaw Harp Sweep, or Didge Formant, the ends were worked out for
         Svf                  m_f1;                      ///< the first formant
         Svf                  m_f2;                      ///< the second formant
         Svf                  m_hp1;                     ///< the high pass: first section

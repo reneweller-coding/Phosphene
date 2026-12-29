@@ -110,6 +110,45 @@ uint32_t rd32( const uint8_t *p )
     return uint32_t( p[0] ) | ( uint32_t( p[1] ) << 8 ) | ( uint32_t( p[2] ) << 16 ) | ( uint32_t( p[3] ) << 24 );
 }
 
+/** @brief A phrase of the shipped pack in which the speaker holds a vowel long enough to be heard as a note. */
+struct PhraseTone
+{
+    int      m_index;     ///< the phrase's place in the pack
+    uint32_t m_samples;   ///< its length: another pack's phrase in this place gets no tone
+    float    m_tone;      ///< the MIDI note of the loudest partial while it is held
+};
+/**
+ * @brief The phrases with a held tone, measured 29.12.2026 over all 196: the loudest partial between 80 Hz and 3 kHz
+ *        carries 35 % of the power and stays within 70 cents for 0.2 s or longer (windows of 128 and 256 ms).
+ *
+ * In the other 174 the voice glides, 0.13 s on one note in the median, and has no pitch to tune. In these 22 the vowel
+ * stood wherever the speaker and the free shift left it.
+ */
+constexpr PhraseTone PhraseTones[] = {
+    {   6,  31200, 70.71f },
+    {  14,  34079, 69.10f },
+    {  27,  45040, 64.37f },
+    {  35,  35360, 74.49f },
+    {  37,  43040, 61.94f },
+    {  50,  95200, 66.29f },
+    {  54,  93599, 71.62f },
+    {  60,  27360, 74.03f },
+    {  62,  26720, 70.15f },
+    {  83,  89759, 67.10f },
+    {  84,  17920, 63.69f },
+    {  85,  97441, 70.44f },
+    {  91,  28000, 76.88f },
+    {  99,  40480, 69.15f },
+    { 150,  46559, 68.09f },
+    { 154,  80800, 68.42f },
+    { 156,  41760, 74.36f },
+    { 157,  58080, 70.12f },
+    { 158,  36640, 70.66f },
+    { 162,  47839, 69.78f },
+    { 172,  17759, 74.83f },
+    { 185,  47839, 79.02f },
+};
+
 /**
  * @brief Parses a voice pack (PHOSVX01) into its phrases; false, with a reason in @p error, if it is not one.
  * @param[in]  f      the pack's bytes
@@ -158,6 +197,8 @@ bool parse( const std::vector<uint8_t> &f, std::vector<VoicePhrase> &out, std::s
         p.m_throwAt = std::min<uint32_t>( p.m_throwAt, samples );
         p.m_chopStart = std::min<uint32_t>( p.m_chopStart, samples );
         p.m_chopLength = std::min<uint32_t>( p.m_chopLength, samples - p.m_chopStart );
+        for ( const PhraseTone &t : PhraseTones )
+            if ( t.m_index == static_cast<int>( k ) && t.m_samples == samples ) p.m_tone = t.m_tone;
         out.push_back( std::move( p ) );
     }
     if ( at + 8 > n || std::memcmp( f.data() + at, "PHOSVXE1", 8 ) != 0 )
@@ -292,6 +333,18 @@ void Vocal::update( const float *v, int keyRoot )
     m_width = v[vocal::WIDTH];
 }
 
+float Vocal::shiftToKey( float tone, float semis, int pc )
+{
+    float best = 1e9f;
+    for ( const int step : { 0, 5, 7 } )
+    {
+        const float at = tone + semis, note = static_cast<float>( pc + step );
+        const float to = note + 12.0f * std::round( ( at - note ) / 12.0f ) - at;
+        if ( std::fabs( to ) < std::fabs( best ) ) best = to;
+    }
+    return semis + best;
+}
+
 int Vocal::active() const
 {
     return ( m_voice[0].m_on ? 1 : 0 ) + ( m_voice[1].m_on ? 1 : 0 );
@@ -324,13 +377,13 @@ void Vocal::trigger( SfxTypeE type, int samples, float velocity, double late, do
     // half of it, or up by half of it.
     static const float Shift[5] = { 0.0f, 0.0f, -1.0f, -0.5f, 0.5f };
     const float        semis = Shift[v.m_rng.below( 5 )] * m_pitch;
-    const double       ratio = std::pow( 2.0, semis / 12.0 );
     const int          pc = ( ( m_keyRoot % 12 ) + 12 ) % 12;
     if ( spoken )
     {
         v.m_phrase = v.m_rng.below( phrases );
         const VoicePhrase &p = voicePhrase( v.m_phrase );
-        v.m_rate = static_cast<double>( p.m_sampleRate ) / m_sr * ratio;
+        const double shift = p.m_tone > 0.0f ? shiftToKey( p.m_tone, semis, pc ) : semis;
+        v.m_rate = static_cast<double>( p.m_sampleRate ) / m_sr * std::pow( 2.0, shift / 12.0 );
         if ( type == SfxTypeE::SPOKEN_WORD )
         {
             v.m_length = static_cast<long long>( static_cast<double>( p.m_samples.size() ) / v.m_rate ) + 1;

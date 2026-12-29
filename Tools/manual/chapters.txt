@@ -128,8 +128,8 @@ fundamental.
 The bass is a pedal on the root. Its figures at the phrase ends may touch the b2 or the leading tone only as a
 pickup -- at most two sixteenths, at the end of the bar, into the next downbeat; anywhere else the figure takes
 the fifth, because under the drone's tonic those notes are a minor ninth in the low register. Bass Follows
-Chords (Set tab) moves the bass to the root the pad holds, and only where the pad plays; the drone moves with
-it.
+Chords (Set tab) moves the bass to the root the pad holds, where the pad plays, and in Goa, Full-On and
+Progressive also where the arpeggio alone changes the chords; the drone moves with it.
 
 The Bass Scope renders one eighth note of the bass on the key's root with the values that play right now
 (the knobs plus the track's recipe; stopped, the knobs): its waveform, the filter's cutoff over the note
@@ -174,7 +174,11 @@ Everything but the kick and the bass is high-passed at its own fundamental, whic
 voices of supersaw out of the bass register.
 
 As in the acid, the Phrygian b2 is one of the lead's degrees, on beats 2 and 4 and off the beat; beats 1 and 3
-take a tone of the tonic chord.
+take a tone of the bar's chord, the one the pad, the arpeggio and the bass play, and a short note beside it steps into it.
+
+The lead breathes: at the end of every second, fourth or eighth bar it comes to rest on a held note, and in some tracks
+two or three quick notes lead into the next phrase. In a drop lead, acid and arpeggio play in passages of eight to 24
+bars and take turns, two of the three at a time or all of them.
 
 == Counter ==
 
@@ -216,13 +220,14 @@ A pad never holds a minor ninth -- no note a semitone above the tonic that bass 
 semitone above its own root -- nor the leading tone under the tonic, nor a tritone over its root. Held for
 bars, those intervals sound wrong rather than dark; the genre makes its dissonance with the sound (clusters,
 noise, drones), and the Phrygian b2 belongs to the lead and the acid. Where the progression swings to the
-bII, the pad stays on the tonic and adds the minor sixth instead (E - B - E - C over E). The major seventh is a
+bII, the pad stays on the tonic and adds the minor sixth instead (E - C - G over E). The third always stands a tenth over
+the root, never low beside it. The major seventh is a
 rare colour, on bVI and bIII only.
 
 == Stab ==
 
 Short chord hits on the off-beats and the phrase ends, the punctuation of a groove. They are voiced
-from the track's harmony and kept out of the lead's register.
+from the chord of the bar and kept out of the lead's register.
 
 == Drone ==
 
@@ -357,7 +362,7 @@ lead further back and the far room open; a buildup narrows the pad, pulls the pl
 the far room out and lifts the lines' high pass, and the drop opens it all again within a bar -- the lead at
 the front, the pad at its full width again, the pad and drone ducking deeper. In the intro and the breakdown, where
 pad and drone are often the only tonal voices, their unison stays within about six cents: held, a wider stack
-beats. While the bass plays, the pad leaves the third to the lead. On the last beat before every eight-bar
+beats. In Dark Forest and Hi-Tech the pad leaves its third out while the bass plays. On the last beat before every eight-bar
 change of a groove or a drop the effects are thrown into the plate for that one beat.
 
 Monitor (Master page): Mono, Sub (a low pass at 80 Hz, where the kick-bass gap and the tuning are judged) or

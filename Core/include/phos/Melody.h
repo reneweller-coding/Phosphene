@@ -33,6 +33,11 @@
  * tones: up, down, up-down, Euclidean or polymetric, or drawn from the corpus arp model inside those
  * streams (see the genre rules below).
  *
+ * **One harmony (29.12.2026, MelodyFit.cpp).** The cells are written against the tonic, or the arp's against its slot's
+ * chord; what sounds is each of them played over the bar's own chord (harmonyAt), which pad, bass, drone and stab read as
+ * well: long and stressed notes are chord tones, a short one outside steps into the chord. The lead breathes every second,
+ * fourth or eighth bar on a held tone and may pick up into its phrase; the lines play in passages (Form.cpp).
+ *
  * **Layers.** Which parts play in which bar is no longer decided here. Since Phase 5 the
  * instrumentation matrix of the form grammar (Form.h) answers that per bar from the section type and
  * the energy arc; this file only builds the material and plays the bar it is handed. Since 19.09.2026 the
@@ -40,8 +45,8 @@
  * lead, counter-lead, stab and arp in disjoint registers wherever two of them sound at once.
  *
  * **The new voices (19.09.2026, round "voices").** The counter-lead answers the lead in its held notes and
- * over its B phrase, an octave above it (makeCounter); the stab plays short root-position chords of the
- * arp's sus material on off-beat sixteenths (makeStab); the tonic drone holds root and fifth under a whole
+ * over its B phrase, an octave above it (makeCounter); the stab plays the bar's chord, short and in root
+ * position, on off-beat sixteenths (makeStab); the tonic drone holds root and fifth under a whole
  * run of the form -- its low octave where kick and bass rest, an octave up and quieter where they play.
  *
  * **Pads.** Four-note voicings in root position -- the root between D2 and C#3 (an octave higher until
@@ -177,7 +182,7 @@ constexpr double ArpGate = 0.2;                                ///< arp note len
 /** @name The new voices' registers (19.09.2026, round "voices")
  *  The counter-lead answers exactly an octave above the lead (CounterLowest above); the arp
  *  may leave G3..G5 upwards only to clear a lead it shares a bar with (composeMelodyBar); the stab's chord
- *  is rooted where the arp's anchor is and moves by octaves between D3 and C7 to clear the lead; the drone's root lies
+ *  is rooted between G3 and F#4 and moves by octaves between D3 and C7 to clear the lead; the drone's root lies
  *  in the pad's octave where kick and bass rest, and an octave over it where they play.
  *  @{ */
 constexpr int CounterLowest = 72;    ///< C5 (523 Hz): lowest counter-lead note
@@ -276,8 +281,8 @@ struct MelodyContext
     /**
      * @brief The low notes the pad meets in this bar (28.12.2026): MIDI notes, 0 for none.
      *
-     * The bass's octave partial, the drone's root in both its octaves and the acid's tonic. A pad note under G3 a second from one of them beats
-     * at ten to twenty hertz -- E2 and F#2 are 82 and 92 Hz --, so it sounds an octave higher (liftLowSeconds). The composer
+     * The bass's octave partial, the drone's root in both its octaves and the acid's root. A pad note under G3 a second from one of
+     * them beats at ten to twenty hertz -- E2 and F#2 are 82 and 92 Hz --, so it sounds an octave higher (liftLowSeconds). The composer
      * fills it (Composer.cpp, meetLowNotes); 0 leaves the voicing as it is.
      */
     int m_low[4] = { 0, 0, 0, 0 };
@@ -426,7 +431,7 @@ struct MelodyPlan
      * @{ */
     int  m_chordBars = 8;         ///< bars per chord in the cores (4, 8 or 16)
     int  m_chordDegree[4] = {};   ///< scale degree of each core chord (the pendulum over four slots)
-    int  m_chordType[4] = {};     ///< ChordType of each core chord (the pad's; the lines take the triad's tones)
+    int  m_chordType[4] = {};     ///< ChordType of each core chord (every voice takes its tones, harmonyAt)
     int  m_breakDegree[4] = {};   ///< the main breakdown's chords
     int  m_breakType[4] = {};     ///< and their types
     int  m_breakChordBars = 8;    ///< bars per chord in the main breakdown
@@ -436,8 +441,8 @@ struct MelodyPlan
      *  Auch Harmonie-Wechsel innerhalb eines Stueckes koennten wir erlauben". Beside the pendulum a track
      *  may play a *loop* -- the minor loops the literature grants Progressive and Full-On (i - bVI - bVII,
      *  i - bVII - bVI - bVII, i - iv - i - v, i - bIII - bVII - iv) in classical types (triads, sevenths) --
-     *  and behind the main breakdown a second progression. The Bordun stays: bass and lines anchor the
-     *  tonic (round "Harmonik"), so the change is the pad's and the stab's colour, not a modulation.
+     *  and behind the main breakdown a second progression. (The Bordun under it, bass and lines on the tonic of
+     *  round "Harmonik", went on 28. and 29.12.2026: all voices play the chord.)
      *  @{ */
     int  m_progression = 0;        ///< 0 pendulum, 1 loop (Loops in Melody.cpp)
     int  m_loop = -1;              ///< which loop, or -1
@@ -480,7 +485,7 @@ struct MelodyPlan
     std::vector<MelodyNote> m_counter[2];   ///< the counter-lead's two eight-bar phrases, one per lead phrase
     uint16_t m_stabMask[2] = { 0, 0 };      ///< the stab's onsets over two bars, a bit per sixteenth (never a beat)
     uint8_t  m_stabBars = 0;                ///< bit per bar of a four-bar phrase: which bars the stab plays
-    int      m_stabTones = 0;               ///< the stab chord's material: 0 sus2, 1 sus4, 2 add9 (root position)
+    int      m_stabTones = 0;               ///< the stab chord's layout: 0 with the octave, 1 open, 2 close (stabChord)
     bool     m_droneOctave = false;         ///< the drone adds the octave above its root where the pad is silent
     int      m_droneEvolveBars = 16;        ///< period of the drone's slow timbral evolution, 8, 16 or 32 bars
     /** @} */
@@ -506,6 +511,14 @@ struct MelodyPlan
         LeadLowest;          ///< MIDI note of the lead window's bottom (one octave wide; the counter's an octave above)
     int m_counterMode = 1;   ///< CounterMode of the track (Form.h)
     int m_leadJumpStep = -1;   ///< the sixteenth of the bar whose lead note plays an octave up (24.12.2026; -1: none)
+    /** @} */
+    /** @name One harmony, and a lead that breathes (29.12.2026; MelodyFit.cpp)
+     *  @{ */
+    bool m_tonal = true;      ///< Goa, Full-On, Progressive: full chords, and the arp carries their changes without a pad
+    int  m_breathEvery = 4;   ///< the lead rests at the end of every second, fourth or eighth bar
+    int  m_breathStep = 10;   ///< the sixteenth it comes to rest on at the latest in such a bar
+    int  m_breathEnd = 6;     ///< ... and in the phrase's last bar, whose note is held
+    int  m_pickup = 0;        ///< sixteenths of pickup into the next phrase, 0 for none
     /** @} */
     bool m_arpPolymeter = false;   ///< the arp runs a 3/16 cell against the 4/4 bar
     int  m_arpPulses = 0;          ///< Euclidean arps: onsets per bar (E(pulses, 16))
@@ -715,18 +728,6 @@ std::vector<int> arpHighTones( int scale, int degree, int key, int tones, int &a
 int arpLowTone( int scale, int degree, int key, int tones, int anchor );
 
 /**
- * @brief The stab's chord over a chord of the track, in root position (19.09.2026): the arp's anchor
- *        as the root, then sus2 (1 2 5 8), sus4 (1 4 5 8) or add9 (1 3 5 9) -- no colour tone, no
- *        imperfect fifth.
- * @param[in] scale   index into ScaleSteps
- * @param[in] degree  the chord's scale degree
- * @param[in] key     pitch class of the track's key
- * @param[in] tones   0 sus2, 1 sus4, 2 add9 (MelodyPlan::stabTones)
- * @return ascending MIDI notes, the root first
- */
-std::vector<int> stabChord( int scale, int degree, int key, int tones );
-
-/**
  * @brief A bar plan that plays every part the track has (the level-match probe).
  * @param[in] m  the melody's plan
  * @return the bar plan
@@ -734,13 +735,19 @@ std::vector<int> stabChord( int scale, int degree, int key, int tones );
 BarPlan allPartsBar( const MelodyPlan &m );
 
 /**
+ * @brief Under this note two neighbours of a pad voicing stand a fourth apart at least (29.12.2026): F3.
+ *
+ * A third on C3 beats at 33 Hz between its fundamentals and lies inside one critical band; from F3 up it opens.
+ */
+constexpr int LowThirdsTop = 53;
+/**
  * @brief Voices a chord of @p type on scale degree @p degree for the pad (rewritten 22.09.2026).
  *
  * Root position, open: the chord root lowest in D2 .. C#3, its fifth (the tritone for m(b5)) directly
  * above, and the type's colour tones above that at or over the octave -- root, fifth, and the colour
  * up high, which is the "Weite Lagen" of the brief and not the close triad in the low mids. Adjacent
- * upper voices stand at least a minor third and at most an octave apart, nothing above G4, at most
- * five voices. Among the placements that satisfy that, the one that moves least from @p previous
+ * upper voices stand at least a minor third -- under F3 a fourth, LowThirdsTop -- and at most an octave apart, nothing
+ * above G4, at most five voices. Among the placements that satisfy that, the one that moves least from @p previous
  * (or from a centred reference without one): the same voice leading rule as before.
  * @param[in] scale     the track's mode
  * @param[in] key       the key's pitch class
@@ -781,6 +788,59 @@ PadChord padChordAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
  */
 PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack );
 
+/** @brief What every melodic voice plays over in one bar (29.12.2026; harmonyAt). */
+struct BarHarmony
+{
+    bool     m_moves = false;   ///< a voice states the track's chords here; false: the tonic's triad for all
+    int      m_scale = 0;       ///< the bar's mode
+    int      m_degree = 0;      ///< the scale degree of the root (0 where the pad holds the tonic for the bII)
+    int      m_root = 0;        ///< the root in semitones over the key, 0..11
+    unsigned m_tones = 1;       ///< bit per pitch class over the key: the tones of the chord
+    PadChord m_chord;           ///< the progression's chord, whether or not it moves
+    /**
+     * @brief Whether a pitch class is a tone of the chord.
+     * @param[in] pcFromKey  semitones over the key, any octave
+     * @return true for a chord tone
+     */
+    bool has( int pcFromKey ) const { return ( ( m_tones >> ( ( pcFromKey % 12 + 12 ) % 12 ) ) & 1u ) != 0; }
+};
+/**
+ * @brief Whether the harmony of a bar moves: a pad sounds, or in a tonal style the arp outside a buildup.
+ *
+ * Bass and drone go along in exactly these bars (compose.bass_follows_chords). Until 29.12.2026 they went with the pad
+ * alone, and the arp changed its chords over a bass that stood still.
+ * @param[in] m   the melody's plan
+ * @param[in] bp  the bar's plan
+ * @return true where the voices follow the progression
+ */
+bool harmonyMoves( const MelodyPlan &m, const BarPlan &bp );
+/**
+ * @brief The one harmony of a bar, for the pad, the arp, the stab, the lines, the bass and the drone alike.
+ * @param[in] m           the melody's plan
+ * @param[in] bp          the bar's plan
+ * @param[in] barInTrack  the bar within the track
+ * @return the harmony; the tonic triad where nothing states a chord
+ */
+BarHarmony harmonyAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
+/**
+ * @brief The chord type a degree gets in a mode: @p type where the mode has it, else the triad or a suspension.
+ *
+ * A type is drawn for the track's own mode; a borrowed one may lack its ninth or its fourth.
+ * @param[in] scale   the mode
+ * @param[in] degree  the chord's degree
+ * @param[in] type    the drawn ChordType
+ * @return the ChordType to play
+ */
+int chordTypeIn( int scale, int degree, int type );
+/**
+ * @brief The stab's chord (19.09.2026; since 29.12.2026 the bar's own, not a suspension beside it), root lowest.
+ * @param[in] harmony  the bar's harmony
+ * @param[in] key      pitch class of the track's key
+ * @param[in] spread   0 with the octave on top, 1 open (the third as a tenth), 2 close (MelodyPlan::m_stabTones)
+ * @return ascending MIDI notes, four at most, the root between G3 and F#4
+ */
+std::vector<int> stabChord( const BarHarmony &harmony, int key, int spread );
+
 /**
  * @brief Total movement of the voices between two sorted voicings of equal size, in semitones.
  * @param[in] a  the first voicing
@@ -816,5 +876,12 @@ void composeSfxBar( const FormPlan &f, double trackBeat, int barInTrack, std::ve
  * @return the shift in semitones
  */
 int bassChordShift( const PadChord &chord, int scale, int bassRoot );
+/**
+ * @brief The same for a bar's harmony (harmonyAt), whose root the pad, the arp and the lines stand on.
+ * @param[in] harmony   the bar's harmony
+ * @param[in] bassRoot  the bass's root note on the tonic, MIDI
+ * @return the shift in semitones
+ */
+int bassChordShift( const BarHarmony &harmony, int bassRoot );
 
 }   // namespace phos

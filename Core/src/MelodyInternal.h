@@ -1,9 +1,10 @@
 /**
  * @file MelodyInternal.h
- * @brief What the melody's sources share (Melody.cpp, MelodyHarmony.cpp, MelodyLead.cpp, MelodyParts.cpp).
+ * @brief What the melody's sources share (Melody.cpp, MelodyFit.cpp, MelodyHarmony.cpp, MelodyLead.cpp, MelodyParts.cpp).
  *
  * Not part of the core's interface. The line machinery -- symbols, allowed sets, the constrained draw and the
- * repair of a drawn line -- is Melody.cpp's; the makers of the parts are the other three files'.
+ * repair of a drawn line -- is Melody.cpp's; the bar's chord and the lines over it are MelodyFit.cpp's; the makers of
+ * the parts are the other three files'.
  * @author Rene Weller
  */
 #pragma once
@@ -24,7 +25,7 @@
 
 namespace phos
 {
-/** @brief The melody's internals, shared by its four sources and by nothing else. */
+/** @brief The melody's internals, shared by its five sources and by nothing else. */
 namespace mel
 {
 
@@ -215,8 +216,66 @@ void enforceLine( const PitchModel &model, CorpusRoleIdE role, const DrawSource 
 bool lineKeeps( const std::vector<int> &rels, const std::vector<int> &steps, const LineRules &rules );
 /** @brief Draws the track's harmony: its progression (pendulum or loop), the chord length, a second half and the breakdown's chords. Defined in MelodyHarmony.cpp. */
 void makeChords( MelodyPlan &m, int scale, uint64_t seed, double temperature, const StyleProfile &style );
-/** @brief The stab's chord over one of the track's chords: root position, the arp's material (Melody.h). Defined in MelodyHarmony.cpp. */
-std::vector<int> stabChordImpl( int scale, int degree, int key, int tones );
+/** @brief One note of a line on its way from the plan to the bar's chord (fitLine; 29.12.2026). */
+struct FitNote
+{
+    int               m_step = 0;         ///< the sixteenth of the bar
+    int               m_len = 1;          ///< its length in sixteenths
+    int               m_written = 60;     ///< the pitch the plan wrote (moved with the chord for a loop), MIDI
+    bool              m_rest = false;     ///< the line comes to rest here: root or fifth of the chord
+    int               m_pitch = 60;       ///< the pitch to play, written by fitLine
+    const MelodyNote *m_note = nullptr;   ///< the plan's note, for its velocity and flags
+};
+constexpr int LeadFootBar = 2;   ///< the bar of a lead phrase, 0 .. 7, that holds its lowest note (29.12.2026)
+constexpr int LeadPeakBar = 4;   ///< ... and its highest: both in bars in which the lead never breathes (breathStep)
+/** @brief How strictly a voice keeps to the chord. */
+enum class FitE : int
+{
+    LINE = 0,   ///< a melody: every tone outside the chord steps into it
+    ARP,        ///< the arp: its ninth and its fourth may stand on a weak sixteenth
+    RUN         ///< the acid: a weak sixteenth may also hang, as a 303's does
+};
+/**
+ * @brief Realises a bar of a written line over the bar's chord (29.12.2026). Defined in MelodyFit.cpp.
+ *
+ * The line keeps its rhythm and, as far as the chord allows, its contour; each note takes the nearest pitch that fits.
+ * Beats one and three (the arp: every beat), notes of three sixteenths and more and resting notes take chord tones; a
+ * shorter note may stand outside the chord where it steps into it within a beat. The same bar over the same chord always
+ * gives the same notes, so a repetition stays one.
+ * @param[in,out] notes    the bar's notes in time order
+ * @param[in]     harmony  the bar's harmony
+ * @param[in]     key      the key's pitch class
+ * @param[in]     lo       the voice's lowest note
+ * @param[in]     hi       the voice's highest note
+ * @param[in]     kind     how strictly it keeps to the chord
+ * @param[in]     after    the first note of the next bar, MIDI, -1 where none follows closely
+ */
+void fitLine( std::vector<FitNote> &notes, const BarHarmony &harmony, int key, int lo, int hi, FitE kind,
+              int after = -1 );
+/**
+ * @brief Lets a line come to rest: what starts after @p latest is dropped, and the last note left is held. Defined in
+ *        MelodyFit.cpp.
+ * @param[in,out] notes   the bar's notes in time order
+ * @param[in]     latest  the last sixteenth a note may start on
+ * @param[in]     hold    the sixteenths the last note lasts at least
+ * @param[in]     end     the sixteenth it ends by
+ */
+void landLine( std::vector<FitNote> &notes, int latest, int hold, int end );
+/**
+ * @brief The sixteenth the lead comes to rest on in this bar at the latest. Defined in MelodyFit.cpp.
+ * @param[in] m           the melody's plan
+ * @param[in] barInTrack  the bar within the track
+ * @return the sixteenth, -1 where the lead runs through
+ */
+int breathStep( const MelodyPlan &m, int barInTrack );
+/**
+ * @brief Draws where the track's lead breathes and whether it picks up again (29.12.2026). Defined in MelodyFit.cpp.
+ * @param[in,out] m     the melody's plan
+ * @param[in]     seed  the melody's seed
+ */
+void makeBreath( MelodyPlan &m, uint64_t seed );
+/** @brief An interval moved by scale degrees. Defined in MelodyLead.cpp. */
+int transposeRel( int scale, int rootOffset, int rel, int steps );
 /**
  * @brief The lead: one cell, one archetype, one operator per bar. Defined in MelodyLead.cpp.
  * @param[in,out] m            the melody's plan

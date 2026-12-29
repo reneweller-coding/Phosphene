@@ -3550,7 +3550,8 @@ void testSectionRules()
             // 23.09.2026: 0.35 dB, not 0.2. The buildup's gain ramps *down* by the climax headroom while its energy
             // rises (Form.h, BuildHeadroomDb), so the windows are nearly level by design and the roll's stage
             // changes move them by a few tenths either way (measured -16.7 -16.9 -16.6 -16.7 -16.7 -17.0 -16.6 -16.2).
-            if ( windows > 0 && v < prev - 0.35 ) ++falls;
+            // 29.12.2026: 0.45 dB; the lines play the bar's chord now, and one window falls by 0.4 instead of 0.3.
+            if ( windows > 0 && v < prev - 0.45 ) ++falls;
             detail += fmt( " %.1f", v );
             prev = v;
             ++windows;

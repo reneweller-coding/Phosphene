@@ -63,17 +63,21 @@ constexpr int NumPendulums =
  *
  * The mode decides which of them exist (chordTypeFits), the pad's rule against rubs which of those it may
  * hold (padAvoidsRubs); this only says what the style reaches for among what is left. The b9 chords that
- * Goa, Dark and Hi-Tech leaned on and the dark styles' m(b5) cluster are gone (Harmony.h, 25.09.2026);
- * their weight went to the suspensions and the fourths, which keep a pad open and unresolved without the
- * rub. The major seventh stays a rare colour, at most 8 %.
+ * Goa, Dark and Hi-Tech leaned on and the dark styles' m(b5) cluster are gone (Harmony.h, 25.09.2026).
+ * The major seventh stays a rare colour, at most 8 %.
+ *
+ * 29.12.2026: triads and sevenths lead in Goa, Full-On and Progressive. Their weight had gone to the suspensions and
+ * the fourths, and with the third left out over the bass 75 % of what sounded as a chord was a bare fifth or a
+ * suspension, 11 % a triad; in 193 trance files 46 % are triads and 4 % suspensions. The user hears it as voices that
+ * do not belong together: nothing said which chord it was. Dark Forest and Hi-Tech stay open, and the lines with them.
  */
 const double TypeWeight[NumStyles][NumChordTypes] = {
     //  triad sus2  sus4  m7    m9    maj7  quartal
-    { 0.15, 0.20, 0.32, 0.05, 0.00, 0.08, 0.20 },   // Goa
-    { 0.20, 0.25, 0.25, 0.20, 0.05, 0.08, 0.05 },   // Full-On
-    { 0.05, 0.15, 0.10, 0.30, 0.25, 0.08, 0.20 },   // Progressive
-    { 0.10, 0.25, 0.20, 0.05, 0.00, 0.05, 0.35 },   // Dark Forest
-    { 0.05, 0.30, 0.15, 0.00, 0.00, 0.05, 0.45 },   // Hi-Tech
+    { 0.58, 0.07, 0.10, 0.12, 0.00, 0.08, 0.05 },   // Goa
+    { 0.58, 0.07, 0.07, 0.18, 0.05, 0.05, 0.00 },   // Full-On
+    { 0.32, 0.07, 0.06, 0.30, 0.17, 0.08, 0.00 },   // Progressive
+    { 0.35, 0.18, 0.17, 0.10, 0.00, 0.05, 0.15 },   // Dark Forest
+    { 0.30, 0.22, 0.15, 0.08, 0.00, 0.05, 0.20 },   // Hi-Tech
 };
 
 /** @brief How long a chord holds in the cores: 4, 8 or 16 bars, by style ("oft nur alle 4, 8 oder 16 Takte"). */
@@ -89,12 +93,12 @@ const double BarsWeight[NumStyles][3] = {
  * @brief The classical taste: triads and sevenths first, the suspensions after them -- what a loop progression
  *        is voiced with, so that a bVI or a bVII carries its third and the loop sounds like the progression it is.
  *
- * A loop is the answer to "sonst klingt immer alles schraeg": no suspension it could do without, and the major
- * seventh as rare as in the styles' own taste.
+ * A loop is the answer to "sonst klingt immer alles schraeg": no suspension it could do without (29.12.2026: 8 % in
+ * all, against 20 before), and the major seventh rare.
  */
 const double ClassicalWeight[NumChordTypes] = {
     //  triad sus2  sus4  m7    m9    maj7  quartal
-    0.50, 0.12, 0.08, 0.20, 0.05, 0.08, 0.03,
+    0.66, 0.04, 0.04, 0.18, 0.04, 0.04, 0.00,
 };
 
 /**
@@ -329,7 +333,9 @@ void makeChords( MelodyPlan &m, int scale, uint64_t seed, double temperature, co
 
 PadChord padChordAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
 {
-    PadChord c;
+    // The type as the bar's mode has it (29.12.2026): it was drawn for the track's own.
+    const int mode = bp.m_scale >= 0 && bp.m_scale < NumScales && m.m_mode[bp.m_scale].m_built ? bp.m_scale : m.m_scale;
+    PadChord  c;
     if ( bp.m_type == SectionTypeE::BREAK )
     {
         c.m_inBreak = true;
@@ -347,7 +353,7 @@ PadChord padChordAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
             c.m_barInBlock = bp.m_barInSection;
         }
         c.m_degree = m.m_breakDegree[c.m_slot];
-        c.m_type = m.m_breakType[c.m_slot];
+        c.m_type = chordTypeIn( mode, c.m_degree, m.m_breakType[c.m_slot] );
         return c;
     }
     c.m_blockBars = m.m_chordBars;
@@ -355,14 +361,14 @@ PadChord padChordAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
     c.m_barInBlock = barInTrack % m.m_chordBars;
     c.m_secondSet = m.m_secondHalf && bp.m_afterMainBreak;
     c.m_degree = c.m_secondSet ? m.m_chordDegree2[c.m_slot] : m.m_chordDegree[c.m_slot];
-    c.m_type = c.m_secondSet ? m.m_chordType2[c.m_slot] : m.m_chordType[c.m_slot];
+    c.m_type = chordTypeIn( mode, c.m_degree, c.m_secondSet ? m.m_chordType2[c.m_slot] : m.m_chordType[c.m_slot] );
     return c;
 }
 
 PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack )
 {
-    // The same answer from the form alone, for tests and tools that have no BarPlan in hand: the four
-    // fields padChordAt reads are the section's type, where in it the bar lies, how long it is, and
+    // The same answer from the form alone, for tests and tools that have no BarPlan in hand: the fields
+    // padChordAt reads are the section's type and mode, where in it the bar lies, how long it is, and
     // whether it is the breakdown before the climax drop.
     BarPlan        bp;
     const int      si = sectionOfBar( f, barInTrack );
@@ -370,6 +376,7 @@ PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack )
     bp.m_type = s.m_type;
     bp.m_barInSection = barInTrack - s.m_startBar;
     bp.m_sectionBars = s.m_bars;
+    bp.m_scale = static_cast<int8_t>( s.m_scale );
     if ( s.m_type == SectionTypeE::BREAK )
         for ( int j = si + 1; j < f.m_count; ++j )
         {
@@ -388,57 +395,6 @@ PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack )
         }
     }
     return padChordAt( m, bp, barInTrack );
-}
-
-namespace mel
-{
-
-/**
- * @brief The stab's chord over one of the track's chords: root position, the arp's material (Melody.h).
- *
- * The root is the arp's anchor (the chord root between G3 and F#4, the tonic where the chord root is
- * itself a colour tone); above it sus2 (1 2 5 8), sus4 (1 4 5 8) or add9 (1 3 5 9) -- "sus2/sus4/add9
- * material like the arp, root position" in the brief's words. A fifth that is not perfect is left out,
- * and no note is a colour tone.
- * @param[in] scale   the mode
- * @param[in] degree  the chord's degree
- * @param[in] key     the key's root
- * @param[in] tones   the tones
- * @return the MIDI notes
- */
-std::vector<int> stabChordImpl( int scale, int degree, int key, int tones )
-{
-    int d = degree;
-    if ( isColourTone( scale, scaleDegree( scale, d ) % 12 ) ) d = 0;
-    const int        rootPc = ( ( key + scaleDegree( scale, d ) ) % 12 + 12 ) % 12;
-    const int        root = ArpLowest + ( ( rootPc - ArpLowest ) % 12 + 12 ) % 12;   // G3 .. F#4
-    auto             iv = [&]( int k ) { return scaleDegree( scale, d + k ) - scaleDegree( scale, d ); };
-    std::vector<int> rel = { 0 };
-    if ( tones == 0 )
-        rel.push_back( iv( 1 ) );
-    else if ( tones == 1 )
-        rel.push_back( iv( 3 ) );
-    else
-        rel.push_back( iv( 2 ) );
-    if ( iv( 4 ) == 7 ) rel.push_back( 7 );
-    rel.push_back( tones == 2 ? 12 + iv( 1 ) : 12 );
-    std::vector<int> out;
-    for ( int x : rel )
-    {
-        const int p = root + x;
-        if ( isColourTone( scale, ( ( p - key ) % 12 + 12 ) % 12 ) ) continue;
-        out.push_back( p );
-    }
-    std::sort( out.begin(), out.end() );
-    out.erase( std::unique( out.begin(), out.end() ), out.end() );
-    return out;
-}
-
-}   // namespace mel
-
-std::vector<int> stabChord( int scale, int degree, int key, int tones )
-{
-    return stabChordImpl( scale, degree, key, tones );
 }
 
 void chordTones( int scale, int degree, int out[3] )
@@ -474,7 +430,7 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
     for ( int i = 1; i < n; ++i ) reference.push_back( root + iv[i] );
     const std::vector<int> &target = ( previous != nullptr && previous->size() >= 2 ) ? *previous : reference;
     // Every upper voice at its lowest octave over the fifth or one or two octaves up; the placement that
-    // moves least from the target among those with adjacent voices a minor third to an octave apart and
+    // moves least from the target among those with adjacent voices a minor third (a fourth under F3) to an octave apart and
     // nothing over G4. If no placement of all the colour tones fits (a high root under a wide chord), the
     // top one is dropped and the search runs again -- the chord keeps its character before its size.
     // (The lowest octave, not the table's: the quartal chord's seventh is listed at 22 and may stand at 10,
@@ -506,7 +462,7 @@ std::vector<int> voiceChord( int scale, int key, int degree, int type, const std
             for ( size_t k = 1; k < v.size() && ok; ++k )
             {
                 const int gap = v[k] - v[k - 1];
-                ok = gap >= 3 && gap <= 12;
+                ok = gap >= ( v[k - 1] < LowThirdsTop ? 5 : 3 ) && gap <= 12;
             }
             if ( !ok ) continue;
             int          cost = 0;

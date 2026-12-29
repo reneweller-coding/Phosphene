@@ -7,8 +7,8 @@
  * key held in the score and lost in six places of the sound. These sections hold the corrections: held pads and drones
  * narrow against the preset that really plays, the drone's fifth out from under a pad's minor sixth, the recordings
  * that carry a tone played in the key, two oscillators in unison centred on the note, the bank's pitch sweeps short
- * enough to land, and the jaw harp resting on harmonics of the key's root. The bowl's modes are testPsychedelia's
- * (selftest_mix.cpp), the whole FM ratios testPoly's (selftest_synths.cpp).
+ * enough to land, the jaw harp and the didgeridoo resting on harmonics of the key's root, the held vowels in the key.
+ * The bowl's modes are testPsychedelia's (selftest_mix.cpp), the whole FM ratios testPoly's (selftest_synths.cpp).
  * @author Rene Weller
  */
 #include "SelfTestHelpers.h"
@@ -16,6 +16,7 @@
 #include "phos/FieldPresets.h"
 #include "phos/SoundPresets.h"
 #include "phos/Texture.h"
+#include "phos/Vocal.h"
 
 using namespace phos;
 
@@ -473,6 +474,99 @@ void testHarmonyAuditJawHarp()
            "the jaw harp's resonance rests on octaves of the key's root or fifth in every key, louder than the harmonics "
            "beside them",
            detail );
+}
+
+/**
+ * @brief Harmony audit, part `.bed`: the didgeridoo sounds as the root or its fifth, and a vowel a speaker holds comes
+ *        to stand on a tone of the key.
+ *
+ * Until 29.12.2026 a tube's odd harmonics went through a free formant: the loudest tone was the fifth, seventh, ninth
+ * or eleventh harmonic, by the key (in F# an E 31 cents flat). And 22 of the 196 phrases hold a vowel for a fifth of a
+ * second or longer, which the free shift left between the notes.
+ */
+void testHarmonyAuditBed()
+{
+    section( "harmony audit: the didgeridoo and the held vowels stand in the key" );
+    const double sr = 48000.0;
+    ParamStore   p;
+    int          good = 0;
+    std::string  detail;
+    auto         inKey = []( int k )
+    {
+        while ( ( k & 1 ) == 0 ) k >>= 1;
+        return k == 1 || k == 3;
+    };
+    for ( int key = 0; key < 12; ++key )
+    {
+        Texture x;
+        x.prepare( sr );
+        std::vector<float> v = moduleValues( p, ModuleE::TEXTURE );
+        v[texture::DIDGE_BREATH] = 0.0f;
+        x.update( v.data(), key );
+        const size_t n = 1u << 19;
+        x.trigger( SfxTypeE::DIDGERIDOO, static_cast<int>( n ), 1.0f, 0.0, sr / 2.4, 4711 );
+        const std::vector<float>  y = renderMono( [&]( float *L, float *R, int k ) { x.process( L, R, k ); }, n );
+        const std::vector<double> pw = powerSpectrum( y.data(), n );
+        const double              f0 = midiToHz( 36 + key );
+        double                    top = 0.0, off = 0.0;
+        for ( int k = 2; k * f0 < 4500.0; ++k )
+        {
+            const size_t c = static_cast<size_t>( std::lround( k * f0 * n / sr ) );
+            const size_t half = static_cast<size_t>( std::lround( 10.0 * n / sr ) );
+            double       s = 0.0;
+            for ( size_t j = c - half; j <= c + half; ++j ) s += pw[j];
+            double &side = inKey( k ) ? top : off;
+            side = std::max( side, s );
+        }
+        const double under = powDb( top / std::max( off, 1e-30 ) );
+        good += under >= 6.0 ? 1 : 0;
+        detail += fmt( "%d: %.1f; ", key, under );
+    }
+    check( good == 12,
+           "in every key the loudest harmonic of the didgeridoo that is no octave of the root or fifth lies 6 dB and more "
+           "under the loudest that is one",
+           "dB by key " + detail );
+
+    // The table of held tones against the pack itself: in some window of 256 ms the loudest partial lies there.
+    const int count = loadVoicePack();
+    int       held = 0, found = 0;
+    for ( int k = 0; k < count; ++k )
+    {
+        const VoicePhrase &ph = voicePhrase( k );
+        if ( ph.m_tone <= 0.0f ) continue;
+        ++held;
+        const size_t n = 4096;
+        bool         there = false;
+        for ( size_t at = 0; at + n <= ph.m_samples.size() && !there; at += n / 8 )
+        {
+            const std::vector<double> pw = powerSpectrum( ph.m_samples.data() + at, n );
+            const double              bin = static_cast<double>( ph.m_sampleRate ) / static_cast<double>( n );
+            size_t                    m = static_cast<size_t>( 250.0 / bin );
+            for ( size_t j = m; j < static_cast<size_t>( 3000.0 / bin ); ++j )
+                if ( pw[j] > pw[m] ) m = j;
+            there = std::fabs( 69.0 + 12.0 * std::log2( static_cast<double>( m ) * bin / 440.0 ) - ph.m_tone ) < 0.5;
+        }
+        found += there ? 1 : 0;
+    }
+    double worstNote = 0.0, worstMove = 0.0;
+    for ( float tone = 60.0f; tone < 80.0f; tone += 0.13f )
+        for ( float semis : { 0.0f, -3.0f, -1.5f, 1.5f } )
+            for ( int pc = 0; pc < 12; ++pc )
+            {
+                const float shift = Vocal::shiftToKey( tone, semis, pc );
+                float       miss = 1e9f;
+                for ( int step : { 0, 5, 7 } )
+                {
+                    const float d = ( tone + shift - static_cast<float>( pc + step ) ) / 12.0f;
+                    miss = std::min( miss, 12.0f * std::fabs( d - std::round( d ) ) );
+                }
+                worstNote = std::max( worstNote, static_cast<double>( miss ) );
+                worstMove = std::max( worstMove, static_cast<double>( std::fabs( shift - semis ) ) );
+            }
+    check( held == 22 && found == held && worstNote < 0.01 && worstMove <= 2.51,
+           "the phrases with a held vowel have it where the table says, and the shift puts it on root, fourth or fifth",
+           fmt( "%d phrases with a tone, %d found in the pack; the note missed by %.3f, the shift moved by %.2f semitones",
+                held, found, worstNote, worstMove ) );
 }
 
 }   // namespace phostest

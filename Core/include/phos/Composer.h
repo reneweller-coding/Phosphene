@@ -395,6 +395,13 @@ inline int handoverBar( const TrackPlan &t )
  * @return the key's pitch class and the scale (compose.scale order)
  */
 std::pair<int, int> drawStartKey( StyleIdE style, uint64_t seed );
+/**
+ * @brief The chord every voice of a track plays bar @p inTrack over (Melody.h, harmonyAt; 29.12.2026).
+ * @param[in] plan     the track's plan
+ * @param[in] inTrack  the bar within the track
+ * @return the bar's harmony, against the track's key
+ */
+BarHarmony harmonyOfBar( const TrackPlan &plan, int inTrack );
 
 /**
  * @brief Where a polyphonic voice's filter stands at the end of a bar, beside its sound's own cutoff (23.12.2026): long

@@ -768,6 +768,71 @@ float sectionTrimDb( const FormPlan &f, int index, double u )
     return 0.0f;
 }
 
+/** @brief Which eight-bar groups of a core each line plays in, a bit per group from the lowest up (29.12.2026). */
+struct Passages
+{
+    uint8_t m_acid;   ///< the acid's groups
+    uint8_t m_lead;   ///< the lead's
+    uint8_t m_arp;    ///< the arp's
+};
+/**
+ * @brief A drop's passages: two lines on the downbeat, the third joins with the second group, and from then on one of
+ *        the three rests in nearly every group, so that each plays eight to 24 bars at a stretch.
+ *
+ * Until 29.12.2026 all three started on the drop's first beat and ran to its last: 32 bars of lead without a rest in the
+ * median, 56 of acid. In 193 trance files a melody plays 8, 16 or 32 bars at a stretch, a running figure the same.
+ * The second group has all three: the level probes listen there (ComposerLevels.cpp, sourceBar).
+ */
+constexpr Passages DropPassages[3] = {
+    //  acid        lead        arp       groups from the right
+    { 0b10110111, 0b11011011, 0b11101110 },   // the arp joins, the lead rests, the acid rests ...
+    { 0b11101110, 0b11011011, 0b10110111 },   // the acid joins ...
+    { 0b11011011, 0b10110111, 0b11101110 },   // the arp joins, the acid rests, the lead rests ...
+};
+/**
+ * @brief The climax drop's: all three for sixteen bars, then one after the other rests for eight, and all three to the
+ *        end. With two of three all along it stood back behind its own buildup (testClimax).
+ */
+constexpr Passages ClimaxPassages[3] = {
+    { 0b11110111, 0b11111011, 0b11101111 },   // the lead rests first, then the acid, then the arp
+    { 0b11101111, 0b11111011, 0b11110111 },   // the lead, the arp, the acid
+    { 0b11111011, 0b11110111, 0b11101111 },   // the acid, the lead, the arp
+};
+/** @brief A groove's: the acid comes in, or gives the word to the arp for a group (the pad where the track has none). */
+constexpr Passages GroovePassages[3] = {
+    { 0b11101110, 0, 0b10011001 },   // the arp or the pad for eight bars, then the acid
+    { 0b11011011, 0, 0b01100110 },   // the acid from the start, a rest in the third group
+    { 0b01101101, 0, 0b10011010 },   // ... in the second
+};
+
+/**
+ * @brief The bar a voice enters a breakdown in: its first quarter or half, on a line of eight bars.
+ *
+ * (29.12.2026: a quarter of 40 bars is bar ten, and the phrase, which counts from the track's first bar, was entered in
+ * its third.)
+ * @param[in] bars   the breakdown's length
+ * @param[in] share  the part of it that stays bare
+ * @return the bar within the section
+ */
+static int entryBar( int bars, double share )
+{
+    const int step = bars >= 16 ? 8 : 4;
+    return std::clamp( static_cast<int>( std::lround( bars * share / step ) ) * step, step, std::max( step, bars - step ) );
+}
+
+/**
+ * @brief Whether a voice of a breakdown rests in the group of eight bars from its entry: the third, and every third after
+ *        it, where more is to come.
+ * @param[in] bar   the bar since its entry
+ * @param[in] left  the bars it has in all
+ * @return true in a rest
+ */
+static bool breakRest( int bar, int left )
+{
+    const int group = bar / 8;
+    return group % 3 == 2 && ( group + 1 ) * 8 < left;
+}
+
 /**
  * @brief planBar, with one level of look-ahead for the parts of the following bar.
  * @param[in] f            the form
@@ -861,6 +926,14 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         figure = draw;
     }
 
+    // Which line plays in this group of a core, and which of acid and arp leads into a buildup (29.12.2026): their own
+    // stream, so nothing the section decided before moves.
+    Rng passage;
+    passage.seed( mixSeed( ss ^ SaltPassage, 0 ) );
+    const int     passages = passage.below( 3 );
+    const bool    acidFirst = passage.uniform() < 0.5f;
+    const uint8_t group = static_cast<uint8_t>( 1u << ( groupInSection % 8 ) );
+
     const int maxLayers = std::max( 1, a.m_percLayers );
     const int hatLayers = std::clamp( a.m_hatLayers, 1, maxLayers );
     uint8_t   parts = 0;
@@ -905,10 +978,18 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // (Rhythm.cpp puts them in that order behind the hats). The lead waits for drop 1.
         layers = std::min( maxLayers, hatLayers + 1 + groupInSection );
         bp.m_shaker = true;   // the intro's shaker stays: layers join here, none leaves
-        if ( a.m_part[mpIndex( MelodyPartE::ACID )] )
-            parts |= bAcid;
-        else if ( useArp )
-            parts |= bArp;   // no acid in this track: the arp is the rhythmic lead
+        // 29.12.2026: in passages of eight to 24 bars, the arp where the acid rests. It ran from the groove's first bar
+        // through the buildup to the drop's last, 74 bars in a quarter of the tracks.
+        {
+            const Passages &p = GroovePassages[passages];
+            if ( a.m_part[mpIndex( MelodyPartE::ACID )] )
+            {
+                if ( ( p.m_acid & group ) != 0 ) parts |= bAcid;
+                if ( useArp && ( p.m_arp & group ) != 0 ) parts |= bArp;
+            }
+            else if ( useArp && ( p.m_acid & group ) != 0 )
+                parts |= bArp;   // no acid in this track: the arp is the rhythmic lead
+        }
         break;
     case SectionTypeE::BUILD:
     {
@@ -919,8 +1000,13 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         const int rollStart = s.m_bars - std::max( 0, s.m_rollBars );
         const int pdbStart = s.m_bars - std::max( 0, s.m_pdbBars );
         layers = std::min( maxLayers, 1 + b / 4 );
-        if ( useAcid ) parts |= bAcid;
-        if ( useArp && b >= s.m_bars / 2 ) parts |= bArp;
+        // One after the other: one of acid and arp from the start, the other for the last half. Until 29.12.2026 always
+        // the acid first. The arp keeps the late entry where it is alone.
+        {
+            const int half = std::max( 4, ( s.m_bars / 2 + 4 ) / 8 * 8 );
+            if ( useAcid && b >= ( acidFirst || !useArp ? 0 : half ) ) parts |= bAcid;
+            if ( useArp && b >= ( acidFirst || !useAcid ? half : 0 ) ) parts |= bArp;
+        }
         // The hook before its drop (23.12.2026): in the buildup to drop 1 two tracks of three let the lead be heard
         // for the first half, its filter nearly shut (voiceFilterRun) -- a tune met before it arrives is a tune known
         // when it does. Its own stream, after every older draw.
@@ -995,9 +1081,15 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         bp.m_crash = b % 16 == 0;
         bp.m_shaker = true;
         bp.m_handBed = true;
-        if ( useAcid ) parts |= bAcid;
-        if ( useLead ) parts |= bLead;
-        if ( useArp ) parts |= bArp;
+        {
+            const Passages &p = s.m_climax ? ClimaxPassages[passages] : DropPassages[passages];
+            if ( useAcid && ( p.m_acid & group ) != 0 ) parts |= bAcid;
+            if ( useLead && ( p.m_lead & group ) != 0 ) parts |= bLead;
+            if ( useArp && ( p.m_arp & group ) != 0 ) parts |= bArp;
+            // A track with fewer lines keeps what it has where the table would leave the group to none of them.
+            if ( parts == 0 )
+                parts = static_cast<uint8_t>( ( useAcid ? bAcid : 0 ) | ( useLead ? bLead : 0 ) | ( useArp ? bArp : 0 ) );
+        }
         if ( s.m_climax )
         {
             bp.m_openHats = true;
@@ -1046,12 +1138,14 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // spiral; every other style has the bare pad carpet and the counter enters at the quarter --
         // in Dark Forest's sixteen-bar breakdown that is bar 5, in a 64-bar one bar 17.
         const bool counterBreak = useCounter && a.m_part[mpIndex( MelodyPartE::COUNTER )];
-        const int  counterFrom = s.m_spiral ? s.m_bars / 2 : s.m_bars / 4;
+        const int  counterFrom = entryBar( s.m_bars, s.m_spiral ? 0.5 : 0.25 ), voiceFrom = entryBar( s.m_bars, 0.25 );
+        // 29.12.2026: sixteen bars at a stretch, then a rest of eight.
         if ( s.m_spiral && a.m_part[mpIndex( MelodyPartE::ARP )] )
             parts |= bArp;
-        else if ( !counterBreak && b >= s.m_bars / 4 )
+        else if ( !counterBreak && b >= voiceFrom && !breakRest( b - voiceFrom, s.m_bars - voiceFrom ) )
             parts |= breakLead ? ( useLead ? bLead : 0 ) : ( useArp ? bArp : 0 );
-        if ( counterBreak && b >= counterFrom ) parts |= bCounter;
+        if ( counterBreak && b >= counterFrom && !breakRest( b - counterFrom, s.m_bars - counterFrom ) )
+            parts |= bCounter;
         bp.m_fills = false;
         if ( b == 0 ) bp.m_cutBeats = s.m_cutBeats;
         break;
@@ -1259,6 +1353,8 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
     // a note to slide into (the last bar of an acid section must not slide into silence).
     if ( lookAhead && barInTrack + 1 < f.m_bars )
         bp.m_partsNext = planBarImpl( f, a, sectionSeed, barInTrack + 1, false ).m_parts;
+    bp.m_leadPickup = s.m_type == SectionTypeE::DROP && b + 1 < s.m_bars && ( parts & bLead ) == 0 &&
+                      ( bp.m_partsNext & bLead ) != 0;
     return bp;
 }
 

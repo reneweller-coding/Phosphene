@@ -1,7 +1,8 @@
 /**
  * @file Melody.cpp
  * @brief The line machinery (symbols, allowed sets, the constrained draw and its repair), the melody plan, and the
- *        bars of the melodic parts. The parts' makers are in MelodyHarmony.cpp, MelodyLead.cpp and MelodyParts.cpp.
+ *        bars of the melodic parts. The parts' makers are in MelodyHarmony.cpp, MelodyLead.cpp and MelodyParts.cpp,
+ *        the bar's chord and how a written line is played over it in MelodyFit.cpp.
  * @author Rene Weller
  */
 #include "phos/Melody.h"
@@ -680,6 +681,9 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
         m.m_present[Voice[best]] = amounts[Voice[best]] > 0.0f;
     }
     m.m_key = ( ( key % 12 ) + 12 ) % 12;
+    m.m_tonal =
+        style.m_id == StyleIdE::GOA || style.m_id == StyleIdE::FULL_ON || style.m_id == StyleIdE::PROGRESSIVE;
+    makeBreath( m, seed );
     m.m_root[AcidI] = AcidLowest + ( ( key - 2 ) % 12 + 12 ) % 12;   // D3 .. C#4
     // 20.09.2026, round "dialogue": the lead's tonic moved down into the rule's window. With the root at
     // E4 .. D#5 and the window narrowed to C4 .. G4, the highest keys would have had a window of four
@@ -762,14 +766,17 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
         makeArp( tmp, key, sc, seed, temperature, colour, src );
         makeCounter( tmp, key, sc, seed );
         for ( int c = 0; c < 4; ++c )
-            tmp.m_padVoicing[c] = voiceChord( sc, key, tmp.m_chordDegree[c], tmp.m_chordType[c],
+            tmp.m_padVoicing[c] = voiceChord( sc, key, tmp.m_chordDegree[c],
+                                              chordTypeIn( sc, tmp.m_chordDegree[c], tmp.m_chordType[c] ),
                                               c > 0 ? &tmp.m_padVoicing[c - 1] : nullptr );
         for ( int c = 0; c < 4; ++c )
-            tmp.m_breakVoicing[c] = voiceChord( sc, key, tmp.m_breakDegree[c], tmp.m_breakType[c],
+            tmp.m_breakVoicing[c] = voiceChord( sc, key, tmp.m_breakDegree[c],
+                                                chordTypeIn( sc, tmp.m_breakDegree[c], tmp.m_breakType[c] ),
                                                 c > 0 ? &tmp.m_breakVoicing[c - 1] : nullptr );
         if ( m.m_secondHalf )
             for ( int c = 0; c < 4; ++c )
-                tmp.m_padVoicing2[c] = voiceChord( sc, key, tmp.m_chordDegree2[c], tmp.m_chordType2[c],
+                tmp.m_padVoicing2[c] = voiceChord( sc, key, tmp.m_chordDegree2[c],
+                                                   chordTypeIn( sc, tmp.m_chordDegree2[c], tmp.m_chordType2[c] ),
                                                    c > 0 ? &tmp.m_padVoicing2[c - 1] : nullptr );
         ModeMaterial &mm = m.m_mode[sc];
         for ( int i = 0; i < AcidCells; ++i ) mm.m_acid[i] = tmp.m_acid[i];
@@ -996,16 +1003,18 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     // seventh or a minor ninth from a tone sounding there moves to the nearest tone of the mode that is none from any of
     // them. The minor second over the tonic drone stays: it is the style's colour, a sixteenth at a time. An anchor, a lead
     // note on beat 1 or 3, moves to a tone of the tonic chord or not at all.
-    const int        mode = bp.m_scale >= 0 ? bp.m_scale : m.m_scale;
+    const BarHarmony harmony = harmonyAt( m, bp, barInTrack );
+    // The pad's third over a running bass: Dark Forest and Hi-Tech leave it to the lines (see the pad below).
+    const bool openPad = !m.m_tonal && bp.m_bassBeats != 0 && !bp.m_floorSilent;
+    auto       leftOut = [&]( const std::vector<int> &v, int pitch )
+    {
+        const int iv = ( ( pitch - v.front() ) % 12 + 12 ) % 12;
+        return openPad && v.size() > 2 && ( iv == 3 || iv == 4 );
+    };
     std::vector<int> padHeld;
     if ( const std::vector<int> *v = padVoicingAt( m, bp, barInTrack ) )
         for ( const int pitch : liftLowSeconds( *v, ctx.m_low ) )
-        {
-            // (The third is the lead's while the bass runs, see the pad below.)
-            const int iv = ( ( pitch - v->front() ) % 12 + 12 ) % 12;
-            if ( !( bp.m_bassBeats != 0 && !bp.m_floorSilent && v->size() > 2 && ( iv == 3 || iv == 4 ) ) )
-                padHeld.push_back( pitch );
-        }
+            if ( !leftOut( *v, pitch ) ) padHeld.push_back( pitch );
     auto grates = []( const std::vector<int> &held, int pitch )
     {
         for ( const int h : held )
@@ -1016,21 +1025,28 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         }
         return false;
     };
-    int tonicTones[3];
-    chordTones( mode, 0, tonicTones );
-    auto giveWay = [&]( const std::vector<int> &held, int pitch, int lo, int hi, bool anchor )
+    auto giveWay = [&]( const std::vector<int> &held, int pitch, int lo, int hi )
     {
         if ( !grates( held, pitch ) ) return pitch;
-        for ( const int d : { -1, 1, -2, 2, -3, 3, -4, 4, -5, 5 } )
-        {
-            const int cand = pitch + d;
-            const int pc = ( ( cand - m.m_key ) % 12 + 12 ) % 12;
-            if ( cand < lo || cand > hi || grates( held, cand ) ) continue;
-            if ( anchor ? pc == tonicTones[0] || pc == tonicTones[1] || pc == tonicTones[2]
-                        : std::abs( d ) <= 3 && inScale( mode, pc ) )
-                return cand;
-        }
+        // A tone of the bar's chord first, then any of its mode.
+        for ( const bool chord : { true, false } )
+            for ( const int d : { -1, 1, -2, 2, -3, 3 } )
+            {
+                const int cand = pitch + d, pc = cand - m.m_key;
+                if ( cand < lo || cand > hi || grates( held, cand ) ) continue;
+                if ( chord ? harmony.has( pc ) : inScale( harmony.m_scale, pc ) ) return cand;
+            }
         return pitch;
+    };
+    // The plan's note as fitLine wants it.
+    auto written = []( const MelodyNote &n, int step, int pitch )
+    {
+        FitNote f;
+        f.m_step = step;
+        f.m_len = std::max<int>( 1, n.m_len );
+        f.m_written = f.m_pitch = pitch;
+        f.m_note = &n;
+        return f;
     };
     const size_t acidFrom = out.size();
     if ( has( MelodyPartE::ACID ) )
@@ -1040,19 +1056,42 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         const int cellBars = steps / 16;
         const int inPhrase = barInTrack % ( 4 * cellBars );
         const int offset = ( inPhrase % cellBars ) * 16;
-        for ( const MelodyNote &n : acid[acidCell( set, variantOfBar( inPhrase, cellBars ) )] )
+        // The loop goes with the chord (29.12.2026), as the bass does: every note as many degrees up or down, the root
+        // never under D3. Before, it stood on the tonic under every chord of the pad.
+        const int  rootOffset = ( ( m.m_root[AcidI] - m.m_key ) % 12 + 12 ) % 12;
+        const bool down = harmony.m_root > 6 && m.m_root[AcidI] + harmony.m_root - 12 >= AcidLowest;
+        const int  degrees = harmony.m_degree - ( down ? 7 : 0 );
+        const bool ends = ( bp.m_partsNext & partBit( MelodyPartE::ACID ) ) == 0;
+        auto moved = [&]( const MelodyNote &n )
         {
-            if ( n.m_step < offset || n.m_step >= offset + 16 ) continue;
-            // A slide overlaps the next note by a little; other steps are short, as a 303's gate.
-            MelodyNote note = n;
+            int pitch = m.m_root[AcidI] + transposeRel( harmony.m_scale, rootOffset, n.m_rel, degrees );
+            while ( pitch < AcidLowest ) pitch += 12;
+            while ( pitch > AcidJumpHighest ) pitch -= 12;
+            return pitch;
+        };
+        std::vector<FitNote> line;
+        for ( const MelodyNote &n : acid[acidCell( set, variantOfBar( inPhrase, cellBars ) )] )
+            if ( n.m_step >= offset && n.m_step < offset + 16 )
+                line.push_back( written( n, n.m_step - offset, moved( n ) ) );
+        const int next = ( inPhrase + 1 ) % ( 4 * cellBars ), nextStep = ( next % cellBars ) * 16;
+        int       after = -1;
+        for ( const MelodyNote &n : acid[acidCell( set, variantOfBar( next, cellBars ) )] )
+            if ( n.m_step == nextStep ) after = moved( n );
+        // Its last bar comes to rest on the chord instead of breaking off (29.12.2026).
+        if ( ends ) landLine( line, 12, 4, 16 );
+        fitLine( line, harmony, m.m_key, AcidLowest, AcidJumpHighest, FitE::RUN, after );
+        for ( const FitNote &f : line )
+        {
+            MelodyNote note = *f.m_note;
             // A slide that reaches into the next bar needs a note there to slide into; where the acid
-            // stops at the end of a section it is a plain short note instead.
-            if ( ( note.m_flags & NOTE_SLIDE ) != 0 && note.m_step - offset + note.m_len >= 16 &&
-                 ( bp.m_partsNext & partBit( MelodyPartE::ACID ) ) == 0 )
+            // stops at the end of a section it is a plain note instead.
+            if ( ( note.m_flags & NOTE_SLIDE ) != 0 && ( f.m_rest || f.m_step + note.m_len >= 16 ) && ends )
                 note.m_flags = static_cast<uint8_t>( note.m_flags & ~NOTE_SLIDE );
-            const double len =
-                ( note.m_flags & NOTE_SLIDE ) ? note.m_len * 0.25 + 0.03 : std::min<int>( note.m_len, 2 ) * 0.25 * 0.55;
-            emit( PartE::ACID, note, note.m_step - offset, m.m_root[AcidI] + note.m_rel, len );
+            // A slide overlaps the next note by a little; other steps are short, as a 303's gate.
+            const double len = f.m_rest                          ? f.m_len * 0.25 * 0.9
+                               : ( note.m_flags & NOTE_SLIDE ) ? note.m_len * 0.25 + 0.03
+                                                               : std::min<int>( note.m_len, 2 ) * 0.25 * 0.55;
+            emit( PartE::ACID, note, f.m_step, f.m_pitch, len );
         }
     }
 
@@ -1079,28 +1118,72 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
                 break;
             }
         }
+        std::vector<FitNote> line;
         for ( const MelodyNote &n : lead[window] )
+            if ( n.m_step >= stepBase && n.m_step < stepBase + 16 )
+                line.push_back( written( n, n.m_step - stepBase, m.m_root[LeadI] + n.m_rel + shift ) );
+        // It breathes (29.12.2026): at the end of every second, fourth or eighth bar the line comes to rest on a held
+        // tone of the chord and leaves at least half a beat free; the phrase's last bar rests longer, on root or fifth.
+        const int  rest = breathStep( m, barInTrack );
+        const bool phraseEnd = barInTrack % 8 == 7, ends = ( bp.m_partsNext & partBit( MelodyPartE::LEAD ) ) == 0;
+        if ( rest >= 0 || ends )
+            landLine( line, phraseEnd || ends ? m.m_breathEnd : rest, phraseEnd || ends ? 4 : 3,
+                      phraseEnd || ends ? 12 : 14 );
+        // The phrase is an arc (29.12.2026): in its third bar the lowest note reaches for the foot of the lead's window, in
+        // its fifth, where the B motif starts, the highest for the top, and from there it comes down to its rest.
+        const auto lower = []( const FitNote &a, const FitNote &b ) { return a.m_written < b.m_written; };
+        if ( barInTrack % 8 == LeadFootBar && !line.empty() )
         {
-            // (A passing sixteenth keeps its tone: the line runs on through it.)
-            const int written = m.m_root[LeadI] + n.m_rel + shift;
-            int       pitch = n.m_len >= 2 || n.m_step % 4 == 0
-                                  ? giveWay( padHeld, written, m.m_leadWindowLo, leadWindowHi( m ), n.m_step % 8 == 0 )
-                                  : written;
+            FitNote &foot = *std::min_element( line.begin(), line.end(), lower );
+            foot.m_written = std::min( foot.m_written, m.m_leadWindowLo );
+        }
+        if ( barInTrack % 8 == LeadPeakBar && !line.empty() )
+        {
+            FitNote &top = *std::max_element( line.begin(), line.end(), lower );
+            top.m_written = std::max( top.m_written, leadWindowHi( m ) );
+        }
+        if ( phraseEnd && !line.empty() )
+            line.back().m_written = std::min( line.back().m_written, m.m_leadWindowLo + 2 );
+        int after = -1;
+        for ( const MelodyNote &n : lead[( ( barInTrack + 1 ) / 8 ) % 2] )
+            if ( n.m_step == ( ( barInTrack + 1 ) % 8 ) * 16 ) after = m.m_root[LeadI] + n.m_rel + shift;
+        fitLine( line, harmony, m.m_key, m.m_leadWindowLo, leadWindowHi( m ), FitE::LINE, after );
+        for ( const FitNote &f : line )
+        {
             // The jump (makeLead): this sixteenth an octave up, not over B5 and not onto something it grinds on; the
             // octave above is the counter-lead's in the bars it plays in.
-            if ( n.m_step % 16 == m.m_leadJumpStep && n.m_len <= 2 && pitch + 12 <= CounterHighest &&
+            int pitch = f.m_pitch;
+            if ( f.m_step == m.m_leadJumpStep && f.m_len <= 2 && !f.m_rest && pitch + 12 <= CounterHighest &&
                  !has( MelodyPartE::COUNTER ) && !grates( padHeld, pitch + 12 ) )
                 pitch += 12;
-            // A note that started in the bar before and still holds here keeps its place in the guard.
-            if ( n.m_step + n.m_len > stepBase && n.m_step < stepBase + 16 )
-            {
-                taken.add( n.m_step - stepBase, n.m_len, pitch );
-                leadHeld.push_back( { n.m_step - stepBase, n.m_len, pitch } );
-            }
-            if ( n.m_step < stepBase || n.m_step >= stepBase + 16 ) continue;
+            taken.add( f.m_step, f.m_len, pitch );
+            leadHeld.push_back( { f.m_step, f.m_len, pitch } );
             // NOTE_SHORT (22.09.2026): the lead's staccato gate, half the written length.
-            emit( PartE::LEAD, n, n.m_step - stepBase, pitch,
-                  n.m_len * 0.25 * 0.92 * ( ( n.m_flags & NOTE_SHORT ) ? 0.5 : 1.0 ) );
+            emit( PartE::LEAD, *f.m_note, f.m_step, pitch,
+                  f.m_len * 0.25 * 0.92 * ( ( f.m_note->m_flags & NOTE_SHORT ) && !f.m_rest ? 0.5 : 1.0 ) );
+        }
+    }
+    // The pickup (29.12.2026): two or three sixteenths that climb, or fall, into the first note of the lead's next phrase,
+    // where the lead goes on or, inside a drop, comes back in the next bar.
+    if ( m.m_pickup > 0 && barInTrack % 8 == 7 &&
+         ( bp.m_leadPickup || ( has( MelodyPartE::LEAD ) && ( bp.m_partsNext & partBit( MelodyPartE::LEAD ) ) != 0 ) ) )
+    {
+        const std::vector<MelodyNote> &next = lead[1 - window];
+        const int                      target = next.empty() ? 0 : m.m_root[LeadI] + next.front().m_rel;
+        const int                      rootOffset = ( ( m.m_root[LeadI] - m.m_key ) % 12 + 12 ) % 12;
+        const int                      rel = target - m.m_root[LeadI];
+        const bool rises =
+            m.m_root[LeadI] + transposeRel( harmony.m_scale, rootOffset, rel, -m.m_pickup ) >= m.m_leadWindowLo;
+        for ( int k = m.m_pickup; k >= 1 && !next.empty(); --k )
+        {
+            const int pitch =
+                m.m_root[LeadI] + transposeRel( harmony.m_scale, rootOffset, rel, rises ? -k : k );
+            if ( pitch < m.m_leadWindowLo || pitch > leadWindowHi( m ) ) continue;
+            MelodyNote note;
+            note.m_velocity = static_cast<uint8_t>( 100 - 8 * k );
+            taken.add( 16 - k, 1, pitch );
+            leadHeld.push_back( { 16 - k, 1, pitch } );
+            emit( PartE::LEAD, note, 16 - k, pitch, 0.25 * 0.92 );
         }
     }
     // The acid gives way to both: to the lead's held notes sounding with it, and to the pad. (Not to the lead's passing
@@ -1113,34 +1196,41 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         std::vector<int> held = padHeld;
         for ( const std::array<int, 3> &n : leadHeld )
             if ( n[1] >= 2 && n[0] < last && n[0] + n[1] > first ) held.push_back( n[2] );
-        e.m_pitch = static_cast<uint8_t>( giveWay( held, e.m_pitch, AcidLowest, 127, false ) );
+        e.m_pitch = static_cast<uint8_t>( giveWay( held, e.m_pitch, AcidLowest, AcidJumpHighest ) );
     }
     if ( has( MelodyPartE::COUNTER ) )
     {
         // The answer to the lead (makeCounter), in the lead's register an octave up; the guard may take
         // it one more octave up, or down one, and drops a note that still sits on a lead note.
         std::vector<std::array<int, 3>> ev;
-        std::vector<const MelodyNote *> notes;
-        for ( const MelodyNote &n : counter[window] )
+        std::vector<FitNote>            notes;
+        const std::vector<MelodyNote>  &phrase = counter[window];
+        const bool answers = m.m_counterMode == static_cast<int>( CounterModeE::ANSWER );
+        for ( size_t i = 0; i < phrase.size(); ++i )
         {
             // Only the notes that start in this bar: a counter note is cut at the bar line (below), so
             // nothing of it reaches into the next bar, whose guard could not see it.
+            const MelodyNote &n = phrase[i];
             if ( n.m_step < stepBase || n.m_step >= stepBase + 16 ) continue;
-            const int pitch = m.m_root[CounterI] + n.m_rel;
-            for ( int s = n.m_step - stepBase; s < std::min( 16, n.m_step - stepBase + n.m_len ); ++s )
-                ev.push_back( { s, pitch, pitch } );
-            notes.push_back( &n );
+            notes.push_back( written( n, n.m_step - stepBase, m.m_root[CounterI] + n.m_rel ) );
+            FitNote &f = notes.back();
+            f.m_len = std::min( f.m_len, 16 - f.m_step );
+            // An answer's last note, on root or fifth of the chord as makeCounter wrote it on the tonic's, is held.
+            f.m_rest = answers && ( i + 1 == phrase.size() || phrase[i + 1].m_step - n.m_step > 4 );
         }
+        fitLine( notes, harmony, m.m_key, counterWindowLo( m ), counterWindowHi( m ), FitE::LINE );
+        for ( const FitNote &f : notes )
+            for ( int s = f.m_step; s < f.m_step + f.m_len; ++s ) ev.push_back( { s, f.m_pitch, f.m_pitch } );
         const int shift = bestShift( ev, taken, { 0, 12, -12 }, counterWindowLo( m ), counterWindowHi( m ) );
-        for ( const MelodyNote *n : notes )
+        for ( const FitNote &f : notes )
         {
-            const int first = n->m_step - stepBase, span = std::min( n->m_len, static_cast<int16_t>( 16 - first ) );
+            const int first = f.m_step, span = f.m_len;
             // The bar's octave first; a single note that still collides tries the octave above and the
             // one below before it gives way, so that an answer keeps its resting note where it can.
             int pitch = -1;
             for ( int extra : { 0, 12, -12 } )
             {
-                const int cand = m.m_root[CounterI] + n->m_rel + shift + extra;
+                const int cand = f.m_pitch + shift + extra;
                 if ( cand < counterWindowLo( m ) || cand > counterWindowHi( m ) ) continue;
                 bool ok = true;
                 for ( int s = first; s < first + span; ++s ) ok = ok && taken.clear( s, cand, cand );
@@ -1155,23 +1245,22 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
             // The gate by mode (23.09.2026; Form.h, CounterMode). The written note keeps its place in the
             // register guard for its whole span -- the guard is about what *may* sound there. Hocket whips
             // (CounterStaccato of a sixteenth, at most two sixteenths' worth: the staccato of 20.09.2026);
-            // an answer sounds for an eighth at most, at 0.6 of its span; an echo and a timbral note for
-            // what they were written.
+            // an answer sounds for an eighth at most, at 0.6 of its span, and holds its last note up to a beat
+            // (29.12.2026: every phrase of it broke off); an echo and a timbral note for what they were written.
             const CounterModeE cmode =
                 static_cast<CounterModeE>( std::clamp( m.m_counterMode, 0, NumCounterModes - 1 ) );
             const double gate = cmode == CounterModeE::HOCKET   ? std::min( span, 2 ) * 0.25 * CounterStaccato
+                                : f.m_rest                      ? std::min( span, 4 ) * 0.25 * 0.9
                                 : cmode == CounterModeE::ANSWER ? std::min( span, 2 ) * 0.25 * 0.6
                                 : cmode == CounterModeE::ECHO   ? span * 0.25 * 0.8
                                                                 : span * 0.25 * 0.95;
-            emit( PartE::COUNTER, *n, first, pitch, gate );
+            emit( PartE::COUNTER, *f.m_note, first, pitch, gate );
         }
     }
     if ( has( MelodyPartE::STAB ) && ( ( m.m_stabBars >> ( barInTrack % 4 ) ) & 1u ) != 0 )
     {
         // Short chord hits on the off-sixteenths of the track's figure (makeStab), over the bar's chord.
-        const std::vector<int> chord =
-            stabChordImpl( bp.m_scale >= 0 ? bp.m_scale : m.m_scale, padChordAt( m, bp, barInTrack ).m_degree, m.m_key,
-                           m.m_stabTones );
+        const std::vector<int>          chord = stabChord( harmony, m.m_key, m.m_stabTones );
         const uint16_t                  mask = m.m_stabMask[barInTrack % 2];
         std::vector<std::array<int, 3>> ev;
         // A hit sounds for an eighth (two sixteenths), cut at the bar line so the next bar starts clear.
@@ -1211,8 +1300,33 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     }
     if ( has( MelodyPartE::ARP ) )
     {
-        const int                      c = chordIndexAt( m, barInTrack );
-        const std::vector<MelodyNote> &cell = arp[arpCell( set, variantOfBar( barInTrack % 4, 1 ), c )];
+        // The bar's own chord (29.12.2026): the cell written for this slot of the first progression, else the tonic's
+        // moved to the chord's root, and either over the tones the pad holds. Until then the arp played the first
+        // progression in every section, over a pad that had gone on to the breakdown's or the second half's chords.
+        const bool own = harmony.m_moves && !harmony.m_chord.m_inBreak && !harmony.m_chord.m_secondSet;
+        const int  c = own ? harmony.m_chord.m_slot : 0;
+        // (makeArp anchors a cell on the tonic where the chord's root is a colour tone.)
+        const int  asked = m.m_chordDegree[c];
+        const int  home = isColourTone( harmony.m_scale, scaleDegree( harmony.m_scale, asked ) % 12 ) ? 0 : asked;
+        const int  rootOffset = ( ( m.m_root[ArpI] - m.m_key ) % 12 + 12 ) % 12;
+        // Down where the root would leave G3..F#4 otherwise.
+        const int  anchor = ArpLowest + ( ( m.m_key + harmony.m_root - ArpLowest ) % 12 + 12 ) % 12;
+        const int  anchorWas =
+            ArpLowest + ( ( m.m_key + scaleDegree( harmony.m_scale, home ) - ArpLowest ) % 12 + 12 ) % 12;
+        int degrees = harmony.m_degree - home;
+        if ( degrees > 0 && anchor < anchorWas ) degrees -= 7;
+        if ( degrees < 0 && anchor > anchorWas ) degrees += 7;
+        std::vector<FitNote> cell;
+        for ( const MelodyNote &n : arp[arpCell( set, variantOfBar( barInTrack % 4, 1 ), c )] )
+        {
+            int pitch = m.m_root[ArpI] + transposeRel( harmony.m_scale, rootOffset, n.m_rel, degrees );
+            while ( pitch > ArpHighest ) pitch -= 12;
+            while ( pitch < ArpLowest ) pitch += 12;
+            cell.push_back( written( n, n.m_step, pitch ) );
+            // The polymeter's cell meets every sixteenth of the bar in turn: chord tones alone.
+            if ( m.m_arpPolymeter ) cell.back().m_len = 3;
+        }
+        fitLine( cell, harmony, m.m_key, ArpLowest, ArpHighest, FitE::ARP );
         // G3..G5 whatever the form's octave and the octave jump ask for (rule 14): a shift is played
         // only where the whole cell stays inside, and the cells already span most of the register.
         // Drop 2 (19.09.2026, round "arrangement"): the user's rule "the arp an octave higher" stands above
@@ -1222,11 +1336,8 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         const int ceiling = bp.m_arpOctave > 0 ? ArpOverHighest : ArpHighest;
         auto      fits = [&]( int sh )
         {
-            for ( const MelodyNote &n : cell )
-            {
-                const int pitch = m.m_root[ArpI] + n.m_rel + sh;
-                if ( pitch < ArpLowest || pitch > ceiling ) return false;
-            }
+            for ( const FitNote &n : cell )
+                if ( n.m_pitch + sh < ArpLowest || n.m_pitch + sh > ceiling ) return false;
             return true;
         };
         int shift = ( ( m.m_arpOctaveJump && ( barInTrack / 2 ) % 2 == 1 ) ? 12 : 0 ) + 12 * bp.m_arpOctave;
@@ -1236,7 +1347,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         // Which note sounds on which sixteenth: the cell as written, or the polymeter's three-sixteenth
         // cell read at the *absolute* sixteenth of the track (it starts one step later in every bar and
         // comes home every three bars; its high note precesses with it).
-        std::vector<std::pair<int, const MelodyNote *>> steps;
+        std::vector<std::pair<int, const FitNote *>> steps;
         if ( m.m_arpPolymeter && cell.size() == 3 )
         {
             for ( int s = 0; s < StepsPerBar; ++s )
@@ -1244,7 +1355,23 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         }
         else
         {
-            for ( const MelodyNote &n : cell ) steps.emplace_back( n.m_step, &n );
+            for ( const FitNote &n : cell ) steps.emplace_back( n.m_step, &n );
+        }
+        // Its last bar ends on the chord's root on beat four, held (29.12.2026), instead of running into nothing.
+        const bool ends = ( bp.m_partsNext & partBit( MelodyPartE::ARP ) ) == 0;
+        FitNote    landing;
+        if ( ends )
+        {
+            while ( !steps.empty() && steps.back().first >= 12 )
+            {
+                landing = *steps.back().second;
+                steps.pop_back();
+            }
+            if ( landing.m_note != nullptr )
+            {
+                landing.m_pitch = anchor;
+                steps.emplace_back( 12, &landing );
+            }
         }
         // The arp beside the lead (19.09.2026). Until then the form silenced the arp in every bar the
         // lead played (Composer::restoreArp put it back only where the lead rested). Now the register
@@ -1257,7 +1384,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         std::vector<std::array<int, 3>> ev;
         for ( const auto &st : steps )
         {
-            int pitch = m.m_root[ArpI] + st.second->m_rel + shift;
+            int pitch = st.second->m_pitch + shift;
             while ( bp.m_arpOctave > 0 && pitch > ceiling ) pitch -= 12;
             ev.push_back( { st.first, pitch, pitch } );
         }
@@ -1285,7 +1412,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         const int guardCeiling = bp.m_arpOctave > 0 ? ArpOverHighest : ArpHighest;
         for ( const auto &st : steps )
         {
-            int pitch = m.m_root[ArpI] + st.second->m_rel + shift + move;
+            int pitch = st.second->m_pitch + shift + move;
             if ( !taken.clear( st.first, pitch, pitch ) )
             {
                 int alt = -1;
@@ -1301,7 +1428,10 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
                 if ( alt < 0 ) continue;
                 pitch = alt;
             }
-            emit( PartE::ARP, *st.second, st.first, pitch, gate );
+            // The landing holds as long as no other line comes near.
+            int span = 1;
+            while ( st.second == &landing && span < 4 && taken.clear( st.first + span, pitch, pitch ) ) ++span;
+            emit( PartE::ARP, *st.second->m_note, st.first, pitch, span > 1 ? span * 0.25 * 0.9 : gate );
         }
     }
     if ( has( MelodyPartE::PAD ) )
@@ -1370,14 +1500,13 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         }
         else
         {
-            // The third belongs to the lead while the bass runs (25.09.2026, the Dark-Ambient addon: "Pad-Grundton zum
-            // Bass in reiner Oktave oder Quinte; die Terz liegt im Lead, nicht im Pad, sobald der Bass laeuft"): over a
-            // floor with bass the pad leaves out every tone a third over its root and keeps root, fifth and colour.
-            const bool bassRuns = bp.m_bassBeats != 0 && !bp.m_floorSilent;
+            // The third belongs to the lines while the bass runs (25.09.2026, the Dark-Ambient addon: "Pad-Grundton zum
+            // Bass in reiner Oktave oder Quinte; die Terz liegt im Lead, nicht im Pad, sobald der Bass laeuft") -- since
+            // 29.12.2026 in Dark Forest and Hi-Tech alone. In Goa, Full-On and Progressive it made two pads of five a
+            // bare fifth, and nothing in the mix said major or minor; there the pad keeps it, a tenth over its root.
             for ( int pitch : v )
             {
-                const int iv = ( ( pitch - v[0] ) % 12 + 12 ) % 12;
-                if ( bassRuns && v.size() > 2 && ( iv == 3 || iv == 4 ) ) continue;
+                if ( leftOut( v, pitch ) ) continue;
                 for ( const auto &on : here ) emit( PartE::PAD, held, on.first, pitch, on.second );
             }
         }

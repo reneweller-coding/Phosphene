@@ -1211,7 +1211,8 @@ void testMelodyScore()
     const int              tracks = 16;
     c.composeBars( p, 0, tracks * 128, ev );
     int outside = 0, notes = 0, weak = 0, strong = 0, arpOff = 0, arpNotes = 0, tooLow = 0, slides = 0, slideGaps = 0,
-        masked = 0, sharedBlocks = 0;
+        masked = 0, sharedBlocks = 0, arpBetween = 0, harmonyBar = -1;
+    BarHarmony harmony;
     std::vector<const NoteEvent *> acidNotes;
     struct Range
     {
@@ -1237,10 +1238,11 @@ void testMelodyScore()
         if ( !inScale( sc, e.m_pitch - t.m_key ) ) ++outside;
         const int lowest = e.m_part == PartE::ACID ? AcidLowest : ( e.m_part == PartE::LEAD ? LeadLowest : ArpLowest );
         if ( e.m_pitch < lowest ) ++tooLow;
-        int pcs[3];
-        chordTones( sc, 0, pcs );   // the lines anchor on the tonic chord over the Bordun bass (22.09.2026)
-        const int    pc = ( ( e.m_pitch - t.m_key ) % 12 + 12 ) % 12;
-        const bool   chordTone = pc == pcs[0] || pc == pcs[1] || pc == pcs[2];
+        // The bar's own chord, which bass, pad and drone play as well (29.12.2026). From 22.09. until then the lines
+        // anchored on the tonic chord whatever the pad held, and the arp on suspensions of its own.
+        if ( bar != harmonyBar ) harmony = harmonyOfBar( t, inTrack );
+        harmonyBar = bar;
+        const bool   chordTone = harmony.has( e.m_pitch - t.m_key );
         const double inBar = e.m_beat - bar * BeatsPerBar;
         if ( e.m_part == PartE::LEAD && std::fabs( inBar - std::round( inBar / 2.0 ) * 2.0 ) < 1e-9 )
         {
@@ -1249,21 +1251,14 @@ void testMelodyScore()
         }
         if ( e.m_part == PartE::ARP )
         {
-            // Since 18.09.2026 (rule 13) the arp plays sus2 / sus4 / add9 material over the chord root --
-            // over the tonic where the chord root is itself a colour tone -- and a colour tone only as a
-            // glint; RuleRef derives the material from the scale table.
+            // Since 29.12.2026 a figure of chord tones: its ninth and its fourth (the sus and add9 material of rule 13)
+            // stand on the weak sixteenths between them.
             ++arpNotes;
-            const int     d0 = t.m_melody.m_chordDegree[chordIndexAt( t.m_melody, inTrack )];
-            const int     d = RuleRef::colour( sc, RuleRef::chordRoot( sc, d0 ) ) ? 0 : d0;
-            std::set<int> material = { RuleRef::chordRoot( sc, d ), RuleRef::deg( sc, d + 4 ) % 12 };
-            if ( t.m_melody.m_arpTones == 0 ) material.insert( RuleRef::deg( sc, d + 1 ) % 12 );
-            if ( t.m_melody.m_arpTones == 1 ) material.insert( RuleRef::deg( sc, d + 3 ) % 12 );
-            if ( t.m_melody.m_arpTones == 2 )
+            if ( !chordTone )
             {
-                material.insert( RuleRef::deg( sc, d + 2 ) % 12 );
-                material.insert( RuleRef::deg( sc, d + 1 ) % 12 );
+                ++arpBetween;
+                if ( std::fabs( inBar - std::round( inBar ) ) < 1e-9 ) ++arpOff;
             }
-            if ( material.count( pc ) == 0 && !RuleRef::colour( sc, pc ) ) ++arpOff;
         }
         if ( e.m_part == PartE::ACID ) acidNotes.push_back( &e );
         const size_t block = static_cast<size_t>( bar );
@@ -1292,10 +1287,10 @@ void testMelodyScore()
     }
     check( notes > 1000 && outside == 0, "every acid, lead and arp note in its track's scale",
            fmt( "%d of %d outside", outside, notes ) );
-    check( weak == 0 && arpOff == 0 && strong > 50,
-           "lead on the strong beats tones of the tonic chord, every arp note on its chord's sus / add9 material",
-           fmt( "%d of %d strong lead notes off the chord, %d of %d arp notes off the material", weak, strong, arpOff,
-                arpNotes ) );
+    check( weak == 0 && arpOff == 0 && arpBetween * 5 <= arpNotes && strong > 50,
+           "lead on the strong beats and arp on every beat play tones of the bar's chord, four arp notes in five do",
+           fmt( "%d of %d strong lead notes off the chord; of %d arp notes %d off it on a beat, %d between", weak, strong,
+                arpNotes, arpOff, arpBetween - arpOff ) );
     check( tooLow == 0, "depth rule in the score: acid from D3, lead from B3, arp from G3",
            fmt( "%d notes too low", tooLow ) );
     check( slides > 10 && slideGaps == 0, "every acid slide overlaps the note it slides into",
@@ -2485,8 +2480,8 @@ void testPads()
     // Voice leading against an independent enumeration (rewritten 22.09.2026, round "Harmonik": chord
     // types and open voicings). The rule: the chord root lowest in D2 .. C#3, the type's fifth (the
     // tritone for m(b5)) directly over it, the colour tones above at whatever octave keeps adjacent
-    // voices a minor third to an octave apart and the top at or under G4; as many of the colour tones
-    // as fit that way, and among those placements the one that moves least from the voicing before.
+    // voices a minor third (under F3 a fourth, 29.12.2026) to an octave apart and the top at or under G4; as many of the
+    // colour tones as fit that way, and among those placements the one that moves least from the voicing before.
     // The enumeration here walks every pitch over the fifth with a colour tone's pitch class, which is
     // not how voiceChord searches (it steps octaves from a base position), so the two agree only if
     // the rule is really what both implement.
@@ -2532,7 +2527,7 @@ void testPads()
                 for ( size_t k = 1; k < v.size(); ++k )
                 {
                     const int gap = v[k] - v[k - 1];
-                    ok = ok && gap >= 3 && gap <= 12;
+                    ok = ok && gap >= ( v[k - 1] < LowThirdsTop ? 5 : 3 ) && gap <= 12;
                 }
                 if ( ok )
                 {

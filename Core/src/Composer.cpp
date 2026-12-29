@@ -590,6 +590,11 @@ bool droneLowAt( const TrackPlan &plan, int inTrack )
     return droneBarAt( plan, availabilityOf( plan ), inTrack ).m_low;
 }
 
+BarHarmony harmonyOfBar( const TrackPlan &plan, int inTrack )
+{
+    return harmonyAt( plan.m_melody, planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed, inTrack ), inTrack );
+}
+
 PartAvailability availabilityOf( const TrackPlan &plan )
 {
     PartAvailability a;
@@ -1347,6 +1352,26 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
     // track's groove is built on, and the mask is decided before the rhythm exists.
     t.m_melody = makeMelodyPlan( p, style, t.m_melodySeed, t.m_key, t.m_scale, index == 0, colour, t.m_form.m_scaleMask,
                                  BassRhythm::familyMask( t.m_primaryPattern ), w.m_motif );
+    // A section keeps a borrowed mode only where its chords have the same roots in it and all their tones (29.12.2026):
+    // bass and drone follow them in the track's own mode, and under a Dorian bVI the pad stood a semitone beside both;
+    // the fifth of a Phrygian v lies outside the mode the lines play.
+    for ( int k = 0; k < t.m_form.m_count; ++k )
+    {
+        Section &sec = t.m_form.m_section[k];
+        auto     same = [&]( int bar )
+        {
+            const PadChord chord = padChordAt( t.m_melody, t.m_form, bar );
+            int            iv[4], borrowed = 0, track = 0;
+            padChordIntervals( static_cast<ChordTypeE>( chord.m_type ), t.m_scale, chord.m_degree, track, iv );
+            const int n =
+                padChordIntervals( static_cast<ChordTypeE>( chord.m_type ), sec.m_scale, chord.m_degree, borrowed, iv );
+            bool fits = borrowed == track && inScale( sec.m_scale, borrowed );
+            for ( int i = 0; i < n; ++i ) fits = fits && inScale( sec.m_scale, borrowed + iv[i] );
+            return fits;
+        };
+        for ( int b = 0; b < sec.m_bars && sec.m_scale != t.m_scale; ++b )
+            if ( !same( sec.m_startBar + b ) ) sec.m_scale = t.m_scale;
+    }
 
     if ( index == 0 )
     {
@@ -1614,8 +1639,7 @@ void Composer::transitionBar( const ParamStore &params, int track, int bar, std:
         const size_t  from = out.size();
         MelodyContext context = melodyContext( guest, bp, inTrack );
         meetLowNotes( context, guest, bp, bassNote,
-                      follow ? bassChordShift( padChordAt( guest.m_melody, guest.m_form, inTrack ), guest.m_scale, 0 )
-                             : 0 );
+                      follow ? bassChordShift( harmonyAt( guest.m_melody, bp, inTrack ), 0 ) : 0 );
         composeMelodyBar( params, guest.m_melody, bar, inTrack, guest.m_scale, bp, out, context );
         // Where the outgoing bass goes with this pad (composeBars), the drone does too, and no note is a b9 over it.
         if ( follow ) followWithDrone( guest, bassRootNote( guest.m_key, 0 ), out, from );
@@ -1647,7 +1671,8 @@ static int overChord( int scale, int chordDeg, int over )
 }
 
 /**
- * @brief Whether the bass follows the chords in bar @p inTrack: where the track's own pad sounds (25.09.2026).
+ * @brief Whether the bass follows the chords in bar @p inTrack: where the track's own pad sounds (25.09.2026), or in a
+ *        tonal style its arp (29.12.2026; harmonyMoves).
  * @param[in] plan     the track's plan
  * @param[in] inTrack  the bar within the track
  * @return true when the bass follows the chords
@@ -1656,7 +1681,7 @@ static bool followsHere( const TrackPlan &plan, int inTrack )
 {
     if ( inTrack < 0 || inTrack >= plan.m_bars ) return false;
     const BarPlan bp = planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed, inTrack );
-    return ( bp.m_parts & partBit( MelodyPartE::PAD ) ) != 0 && plan.m_melody.m_present[mpIndex( MelodyPartE::PAD )];
+    return harmonyMoves( plan.m_melody, bp );
 }
 
 /* Documented at its declaration (ComposerInternal.h). */
@@ -1746,7 +1771,9 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
     ctx.m_low[1] = plays( MelodyPartE::DRONE ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::DRONE )] + shift : 0;
     ctx.m_low[2] = ctx.m_low[1] > 0 ? ctx.m_low[1] + 12 : 0;
     if ( ctx.m_low[2] > 0 && ctx.m_low[2] < DroneLowest + 12 ) ctx.m_low[2] += 12;   // it stays above D3
-    ctx.m_low[3] = plays( MelodyPartE::ACID ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )] : 0;
+    // The acid's root, which goes with the chord as well (29.12.2026), never under D3.
+    const int acid = plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )] + shift;
+    ctx.m_low[3] = plays( MelodyPartE::ACID ) ? acid + ( acid < AcidLowest ? 12 : 0 ) : 0;
 }
 
 /**
@@ -1803,17 +1830,8 @@ static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<No
             piece.m_beat = at;
             piece.m_length = static_cast<float>( cut - at );
             piece.m_pitch = static_cast<uint8_t>( std::clamp( static_cast<int>( whole.m_pitch ) + shift, 0, 127 ) );
-            // Under an acid line the drone leaves a moved chord to the pad and the bass (28.12.2026): the line stands on
-            // the tonic, and the drone's root would lie a step beside it in the same octave.
-            const int acidRoot = plan.m_melody.m_root[mpIndex( MelodyPartE::ACID )];
-            if ( shift != 0 && plan.m_melody.m_present[mpIndex( MelodyPartE::ACID )] && piece.m_pitch < LowSecondsTop &&
-                 std::abs( static_cast<int>( piece.m_pitch ) - acidRoot ) <= 2 &&
-                 ( planBar( plan.m_form, availabilityOf( plan ), plan.m_sectionSeed, inTrack ).m_parts &
-                   partBit( MelodyPartE::ACID ) ) != 0 )
-            {
-                at = cut;
-                continue;
-            }
+            // (Until 29.12.2026 the drone fell silent here under an acid line, which stood on the tonic beside a moved
+            // root. The line goes with the chord now, and the two meet on it.)
             NoteEvent *before = pieces.empty() ? nullptr : &pieces.back();
             if ( before != nullptr && before->m_pitch == piece.m_pitch &&
                  std::fabs( before->m_beat + before->m_length - at ) < 1e-9 )
@@ -1849,16 +1867,17 @@ static std::pair<int, int> lineWindow( const MelodyPlan &m, PartE part )
  * over 60 sets, 10 % of the time some voice did. Such a note moves to the nearest tone of the bar's mode that is
  * clear of all that is held, a tone of the chord first, and not onto its neighbour's pitch where another will do, so
  * the figure keeps its movement. A semitone under a tone of the pad's grinds as well (the tonic under a bII); the
- * leading tone under the drone alone is the mode's own and stays. The line's rules hold for the new note: the tonic
- * chord on the lead's heavy steps, the voice's window, RegisterGap semitones from another line voice.
+ * leading tone under the drone alone is the mode's own and stays. The line's rules hold for the new note: a tone of
+ * the chord on the lead's heavy steps, the voice's window, RegisterGap semitones from another line voice.
  *
- * The tonic counts as held whether the drone sounds or not, so a bar of the hook is the same bar in every section;
- * only another chord of the pad bends it, and the same chord always the same way. Decided from the bar's plan alone:
- * the same bar gives the same notes however the set is cut into calls.
+ * The root counts as held whether the drone sounds or not, so a bar of the hook is the same bar in every section;
+ * only another chord bends it, and the same chord always the same way. Decided from the bar's plan alone:
+ * the same bar gives the same notes however the set is cut into calls. Since 29.12.2026 the lines are written over
+ * the bar's chord to begin with (MelodyFit.cpp), and what is held is that chord, not the tonic beside it.
  * @param[in]     plan     the track
  * @param[in]     bp       the bar's plan
  * @param[in]     inTrack  the bar within the track
- * @param[in]     tonic    the bass's and the drone's tonic: its pitch class
+ * @param[in]     tonic    the root of bass and drone: its pitch class
  * @param[in,out] out      the bar's notes
  * @param[in]     from     the first note composeMelodyBar added
  */
@@ -1867,8 +1886,10 @@ static void easeHeldRubs( const TrackPlan &plan, const BarPlan &bp, int inTrack,
 {
     bool held[12] = {}, pad[12] = {};
     held[( tonic % 12 + 12 ) % 12] = true;
-    if ( const std::vector<int> *voicing = padVoicingAt( plan.m_melody, bp, inTrack ) )
-        for ( const int p : *voicing ) held[p % 12] = pad[p % 12] = true;
+    const BarHarmony harmony = harmonyAt( plan.m_melody, bp, inTrack );
+    if ( harmony.m_moves )
+        for ( int pc = 0; pc < 12; ++pc )
+            if ( harmony.has( pc - plan.m_key ) ) held[pc] = pad[pc] = true;
     // The tonic itself counts against a bII of the pad's: held by the drone, it is still the pad's major seventh.
     auto rubs = [&]( int pitch )
     { return !pad[pitch % 12] && ( pad[( pitch + 1 ) % 12] || ( !held[pitch % 12] && held[( pitch + 11 ) % 12] ) ); };
@@ -1911,7 +1932,7 @@ static void easeHeldRubs( const TrackPlan &plan, const BarPlan &bp, int inTrack,
             const int p = n.m_pitch + d, pc = ( ( p - plan.m_key ) % 12 + 12 ) % 12;
             if ( d == 0 || p < lowest || p > highest || rubs( p ) || !inScale( bp.m_scale, pc ) || crowded( p ) )
                 continue;
-            if ( heavy && pc != 0 && pc != 7 && pc != scaleDegree( bp.m_scale, 2 ) ) continue;
+            if ( heavy && !harmony.has( pc ) ) continue;
             double cost = std::abs( d ) + ( held[p % 12] ? 0.0 : 0.7 );
             for ( const int j : { before, after } )
                 if ( j >= 0 && out[static_cast<size_t>( j )].m_pitch == p ) cost += 1.2;

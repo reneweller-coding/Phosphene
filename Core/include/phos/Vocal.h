@@ -36,7 +36,9 @@
  *
  * **Treatment** (all four): a band pass 250 Hz .. 4.5 kHz (the speech pocket of the user's rule is
  * 400 Hz .. 2 kHz; the edges keep the consonants), saturation, a pitch shift by resampling (the pick
- * chooses 0, down by vocal.pitch, down by half of it, or up by half), and a *throw weight* per sample
+ * chooses 0, down by vocal.pitch, down by half of it, or up by half; a phrase in which the speaker holds a vowel for a
+ * fifth of a second goes on from there to the nearest root, fourth or fifth of the key, 29.12.2026), and a *throw weight*
+ * per sample
  * that the engine feeds into a tempo delay: 0 while the phrase speaks, 1 from its last word on.
  * @author Rene Weller
  */
@@ -61,6 +63,7 @@ struct VoicePhrase
     uint32_t           m_throwAt = 0;          ///< first sample of the last word
     uint32_t           m_chopStart = 0;        ///< the first word: its first sample
     uint32_t           m_chopLength = 0;       ///< ... its length, samples
+    float              m_tone = 0.0f;          ///< the MIDI note of a vowel the speaker holds, 0: none (PhraseTones)
 };
 
 /**
@@ -118,6 +121,15 @@ public:
     void prepare( double sampleRate );
     /** @brief Silences every voice. */
     void reset();
+    /**
+     * @brief The shift nearest to @p semis that puts @p tone on the root, the fourth or the fifth of the key: the tones
+     *        every scale of the set has (29.12.2026).
+     * @param[in] tone   the MIDI note a phrase holds (VoicePhrase::m_tone)
+     * @param[in] semis  the shift the pick asks for, semitones
+     * @param[in] pc     the key's pitch class
+     * @return the shift, semitones: 2.5 from the one asked for at most
+     */
+    static float shiftToKey( float tone, float semis, int pc );
     /**
      * @brief Reads the effective parameters (indexed by vocal::) and the key.
      * @param[in] v        the effective parameter values

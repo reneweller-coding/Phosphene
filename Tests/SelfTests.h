@@ -132,6 +132,7 @@ void testHarmonyAuditFieldTones();            ///< selftest_harmony.cpp
 void testHarmonyAuditUnisonCentre();          ///< selftest_harmony.cpp
 void testHarmonyAuditBank();                  ///< selftest_harmony.cpp
 void testHarmonyAuditJawHarp();               ///< selftest_harmony.cpp
+void testHarmonyAuditBed();                   ///< selftest_harmony.cpp
 void testFilterModelsLevels();                ///< selftest_modulation.cpp
 void testModulationBlockSize();               ///< selftest_modulation.cpp
 void testModulationSync();                    ///< selftest_modulation.cpp

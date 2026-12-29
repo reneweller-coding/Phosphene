@@ -215,7 +215,8 @@ inline constexpr const char *ChordTypeNames[NumChordTypes] = { "triad", "sus2", 
  * the rest are the upper voices and are given at or above the octave, so that the pad's voicings are
  * *open* -- root, fifth, and the colour an octave up -- rather than the close triads in the low mids
  * the brief calls mud. The third, where a type has one, is the scale's own (3 or 4 semitones), so
- * "Triad" on the bII of Phrygian is the major chord the pendulum wants.
+ * "Triad" on the bII of Phrygian is the major chord the pendulum wants. It sounds as a tenth over the root: a third
+ * between two low notes is as rough as a second (voiceChord, LowThirdsTop).
  * @param[in]  type    the chord type
  * @param[in]  scale   the scale's index
  * @param[in]  degree  the chord's degree
@@ -266,6 +267,7 @@ inline int chordIntervals( ChordTypeE type, int scale, int degree, int out[4] )
     default:
         put( 7 );
         put( third + 12 );
+        put( 19 );   // the fifth again over the tenth (29.12.2026): with three voices a triad was the thinnest pad of all
         break;
     }
     return n;
@@ -331,15 +333,17 @@ inline bool padAvoidsRubs( int scale, int degree, ChordTypeE type )
  * the minor ninth over the tonic -- the pad stays on the tonic and turns its colour instead: the bVI over the
  * tonic (E - G - C - E), or where the mode has no minor third the iv (E - A - C - E). Until 23.12.2026 it held the
  * fifth and the minor sixth an octave up together (E - B - E - C), a minor ninth of its own through the whole chord,
- * and by far the most frequent held rub of the pads. The b2 itself sounds only as the lines' colour tone. The same holds for a root on
- * the leading tone, and for a chord whose fifth would be one (a bIII of Aeolian borrowed into double harmonic
- * stands on the major third, and its fifth is the leading tone). Any other tone that would rub against the tonic
- * or the root (only a type chosen when nothing else fitted can have one) is left out.
+ * and by far the most frequent held rub of the pads. Since 29.12.2026 the sixth stands on the root and the minor third a
+ * tenth over it; the third had lain directly on the root, in the octave from D2, as a growl. The b2 itself sounds
+ * only as the lines' colour tone. The same holds for a root on the leading tone, and for a chord whose fifth would be
+ * one (a bIII of Aeolian borrowed into double harmonic stands on the major third, and its fifth is the leading tone).
+ * Any other tone that would rub against the tonic or the root (only a type chosen when nothing else fitted can have
+ * one) is left out.
  * @param[in]  type    the chord's type
  * @param[in]  scale   index into ScaleSteps
  * @param[in]  degree  the chord's scale degree
  * @param[out] root    receives the pad's root in semitones over the key, 0..11
- * @param[in]  out     receives the intervals over that root, the fifth first
+ * @param[in]  out     receives the intervals over that root, the one directly on it first (the fifth, on the bII the sixth)
  * @return how many intervals were written (2 .. 4)
  */
 inline int padChordIntervals( ChordTypeE type, int scale, int degree, int &root, int out[4] )
@@ -351,9 +355,9 @@ inline int padChordIntervals( ChordTypeE type, int scale, int degree, int &root,
     {
         root = 0;
         const bool sixth = inScale( scale, 8 );
-        out[0] = !sixth ? 7 : ( inScale( scale, 3 ) ? 3 : 5 );
-        out[1] = sixth ? 8 : 12;
-        out[2] = sixth ? 12 : scaleDegree( scale, 2 ) + 12;
+        out[0] = sixth ? 8 : 7;
+        out[1] = !sixth ? 12 : ( inScale( scale, 3 ) ? 15 : 17 );
+        out[2] = sixth ? 24 : scaleDegree( scale, 2 ) + 12;
         return 3;
     }
     int n = 0;
