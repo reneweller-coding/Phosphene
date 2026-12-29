@@ -1,5 +1,17 @@
 # Phosphene release notes
 
+## Unreleased
+
+**Every voice on the same chord** (29.12.2026). Only the bass and the drone went with the pad: the arpeggio had a chord
+sequence of its own, and the lead, the counter line and the acid stayed on the home chord. Now all of them read one
+harmony. Notes outside the chord that are long or on the beat resolve by step, the pads play full triads and sevenths
+more often than bare fifths, and close chords no longer lie in the low register. The didgeridoo has lost its loud flat
+overtone, and vowels that a voice sample holds are tuned to the key.
+
+**Passages instead of endless runs** (29.12.2026). Acid, lead and arpeggio ran from the first bar of a drop to the last.
+Now they take turns, and the lead breathes, climbs to a high point, ends on a long note and sometimes enters with an
+upbeat.
+
 ## 1.8.0 (29.12.2026): drums that groove, a bass that goes with the pad
 
 **Percussion that grooves** (28.12.2026). Every percussion lane used to say one bar over and over, with one step turned in
