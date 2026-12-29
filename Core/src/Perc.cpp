@@ -220,6 +220,11 @@ void PercKit::reset()
         m_noiseRng[l].seed( 0x5045524300ull + static_cast<uint64_t>( l ) );
         m_burstsLeft[l] = 0;
         m_burstTimer[l] = 0.0;
+        // The coefficients cleared above describe the lane's settings: the next update() writes them again, whether a
+        // knob moved or not. Until 29.12.2026 it saw the values it knew and left them, and after a restart -- the
+        // plugin resets the engine at every Play -- the body of a snare or a tom never decayed (testRestart).
+        m_valid[l] = false;
+        m_shiftMul[l] = 1.0;
     }
 }
 

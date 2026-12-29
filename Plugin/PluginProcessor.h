@@ -295,11 +295,12 @@ public:
 
 private:
     /**
-     * @brief Pushes what the last composed bar left over into the engine's rings; false while they are full.
+     * @brief Pushes the events before a beat into the engine's rings; the later ones wait for their bars.
+     * @param[in]     before   the musical beat of the first bar not composed yet
      * @param[in,out] midiOut  the MIDI out's ring, or null
      * @return false while the rings are full
      */
-    bool flush( phos::EventRing<phos::NoteEvent> *midiOut );
+    bool flush( double before, phos::EventRing<phos::NoteEvent> *midiOut );
     /**
      * @brief The sound state seek() replayed, waiting for the first pump() after the engine's reset.
      *

@@ -320,6 +320,10 @@ void Composer::matchAudibility( const ParamStore &params, TrackPlan &plan, std::
  */
 void Composer::measureTrack( const ParamStore &params, TrackPlan &plan ) const
 {
+    // Auto Gain over 25 sets: 10.5 dB in the median, 8.5 to 11.8 in eight of ten. A track that plays before it is
+    // measured starts at about that; until 29.12.2026 it started at 0 and rose by all of it within four bars, once
+    // the measurement had arrived -- sixteen bars into the set.
+    constexpr float TypicalMasterGainDb = 10.0f;
     // Live, every track is played before it is measured (completeMeasurement, Composer.h). Until 26.09.2026 only the
     // first one was: a later track measured itself here, on the composer thread, after measuring the first one if
     // that was still deferred -- 15 to 30 s during which nothing filled the engine's rings, eight bars (13 s) deep.
@@ -329,7 +333,8 @@ void Composer::measureTrack( const ParamStore &params, TrackPlan &plan ) const
     {
         plan.m_measureDeferred = true;
         plan.m_masterDeferred = true;
-        plan.m_masterGainDb = 0.0f;
+        plan.m_masterGainDb =
+            params.getBool( params.base( ModuleE::MASTER ) + master::AUTO_GAIN ) ? TypicalMasterGainDb : 0.0f;
         return;
     }
     double     mix0 = 0.0;

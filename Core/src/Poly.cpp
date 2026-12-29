@@ -116,7 +116,6 @@ void Poly::prepare( double sampleRate )
     m_sr = sampleRate;
     for ( Envelope &e : m_amp ) e.setSampleRate( m_sr );
     for ( Envelope &e : m_fAdsr ) e.setSampleRate( m_sr );
-    for ( int v = 0; v < PolyVoices; ++v ) m_mod[v].prepare( m_sr, static_cast<uint64_t>( v ) + 1u );
     m_ampTimes.setSampleRate( m_sr );
     m_delay.prepare( m_sr );
     m_layer.prepare( m_sr, 0x504144ull );
@@ -161,7 +160,7 @@ void Poly::reset()
     {
         m_amp[v].kill();
         m_fAdsr[v].kill();
-        m_mod[v].kill();
+        m_mod[v].prepare( m_sr, static_cast<uint64_t>( v ) + 1u );   // its random shapes from their start (testRestart)
         for ( float &m : m_modSum[v] ) m = 0.0f;
         m_modGainL[v] = m_modGainR[v] = 1.0f;
         m_fenv[v] = 0.0f;
@@ -191,7 +190,7 @@ void Poly::reset()
     m_dispL.reset();
     m_dispR.reset();
     m_delay.reset();
-    m_layer.silence();
+    m_layer.restart();
     m_subLp.reset();
     for ( auto &side : m_layerHp )
         for ( Svf &hp : side ) hp.reset();

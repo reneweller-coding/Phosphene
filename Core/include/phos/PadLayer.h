@@ -116,6 +116,8 @@ public:
      * @param[in] cents     how far the piece's tuning puts the note off that pitch
      */
     void noteOn( int pitch, float velocity, int id, double cents = 0.0 );
+    /** @brief Silent, and every movement and random number from its start, as after prepare(). */
+    void restart();
     /**
      * releases a key
      * @param[in] id  the note's id
@@ -238,6 +240,7 @@ private:
     double               m_lfo = 0.0;         ///< the motion's, turns
     double               m_fast = 0.0;        ///< the ensemble's fast sine, turns
     uint64_t             m_rng = 1;           ///< its random numbers
+    uint64_t             m_seed = 1;          ///< where they start
     float                m_attack = 0.0f;     ///< the attack's step
     float                m_release = 0.0f;    ///< the release's step
     float                m_decay = 0.0f;      ///< the decay's step

@@ -407,20 +407,24 @@ int djExport( const std::string &dir, Composer &composer, const ParamStore &para
             while ( nextBar < endBar &&
                     static_cast<double>( nextBar ) * BeatsPerBar - offset < eng->beatPosition() + 8.0 * BeatsPerBar )
             {
-                notes.clear();
-                controls.clear();
+                // composeBars keeps what it adds in order. An event of a later bar waits for the bars before it
+                // (Conductor::pump): the engine reads its queues in order, and one at the head holds up the rest.
                 composer.composeBars( params, nextBar, 1, notes, &controls );
-                for ( ControlEvent c : controls )
-                {
-                    c.m_beat -= offset;
-                    eng->pushControl( c );
-                }
-                for ( NoteEvent n : notes )
-                {
-                    n.m_beat -= offset;
-                    eng->pushEvent( n );
-                }
                 ++nextBar;
+                const double before = static_cast<double>( nextBar ) * BeatsPerBar;
+                size_t       c = 0, n = 0;
+                for ( ; c < controls.size() && controls[c].m_beat < before; ++c )
+                {
+                    controls[c].m_beat -= offset;
+                    eng->pushControl( controls[c] );
+                }
+                for ( ; n < notes.size() && notes[n].m_beat < before; ++n )
+                {
+                    notes[n].m_beat -= offset;
+                    eng->pushEvent( notes[n] );
+                }
+                controls.erase( controls.begin(), controls.begin() + static_cast<std::ptrdiff_t>( c ) );
+                notes.erase( notes.begin(), notes.begin() + static_cast<std::ptrdiff_t>( n ) );
             }
             const int n = block;
             eng->process( L.data(), R.data(), n );

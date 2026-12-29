@@ -63,8 +63,6 @@ void Acid::prepare( double sampleRate )
     m_sr = sampleRate;
     m_osRate = m_sr * m_os;
     m_amp.setSampleRate( m_sr );
-    m_mod.prepare( m_sr, 0x41434944'4D4F4430ull );   // "ACIDMOD0": one voice, one fixed stream (26.09.2026)
-    m_modRng.seed( 0x41434944'524E4430ull );         // "ACIDRND0"
     m_down.setup( acidHalfband() );
     m_delay.prepare( m_sr );
     size_t n = 1;
@@ -77,7 +75,11 @@ void Acid::prepare( double sampleRate )
 
 void Acid::reset()
 {
-    m_mod.kill();
+    // The random streams from their start as well (29.12.2026): a restart plays what a fresh engine plays (testRestart).
+    m_mod.prepare( m_sr, 0x41434944'4D4F4430ull );   // "ACIDMOD0": one voice, one fixed stream (26.09.2026)
+    m_modRng.seed( 0x41434944'524E4430ull );         // "ACIDRND0"
+    m_modPos = 0;
+    m_waves = MonoWaves{};                           // the tables' walk; update() sets the knobs again
     for ( float &m : m_modSum ) m = 0.0f;
     m_osc = VaOscillator{};
     m_ladder.reset();

@@ -482,7 +482,7 @@ void PadLayer::prepare( double sampleRate, uint64_t seed )
 {
     m_sr = sampleRate;
     loops();
-    m_rng = mixSeed( seed, 0x506164ull ) | 1ull;
+    m_seed = mixSeed( seed, 0x506164ull ) | 1ull;
     size_t len = 1;
     while ( len < static_cast<size_t>( 0.06 * sampleRate ) ) len <<= 1;
     for ( std::vector<float> &l : m_line ) l.assign( len, 0.0f );
@@ -491,6 +491,13 @@ void PadLayer::prepare( double sampleRate, uint64_t seed )
         for ( int j = 0; j < Smears; ++j )
             m_smear[c][j].assign( static_cast<size_t>( 0.001 * SmearMs[c][j] * sampleRate ) + 1, 0.0f );
     m_sideG = 1.0f - std::exp( static_cast<float>( -2.0 * HalfTurn * 130.0 / sampleRate ) );
+    restart();
+    set( m_s );
+}
+
+void PadLayer::restart()
+{
+    m_rng = m_seed;
     m_count = 0;
     m_walk = m_lfo = m_fast = 0.0;
     m_order = 0;
@@ -498,7 +505,6 @@ void PadLayer::prepare( double sampleRate, uint64_t seed )
     m_mixPad = 1.0f;
     m_mixTone = 0.0f;
     silence();
-    set( m_s );
 }
 
 void PadLayer::set( const PadLayerSettings &s )

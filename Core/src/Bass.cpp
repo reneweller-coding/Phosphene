@@ -45,8 +45,6 @@ void Bass::prepare( double sampleRate )
     m_osRate = m_sr * m_os;
     m_amp.setSampleRate( m_sr );
     m_fAdsr.setSampleRate( m_sr );
-    m_mod.prepare( m_sr, 0x42415353'4D4F4430ull );   // "BASSMOD0": one voice, one fixed stream (26.09.2026)
-    m_modRng.seed( 0x42415353'524E4430ull );         // "BASSRND0"
     m_ducker.prepare( m_sr );
     m_down.setup( bassHalfband() );
     reset();
@@ -63,7 +61,11 @@ void Bass::setOversampling( int factor )
 
 void Bass::reset()
 {
-    m_mod.kill();
+    // The random streams from their start as well (29.12.2026): a restart plays what a fresh engine plays (testRestart).
+    m_mod.prepare( m_sr, 0x42415353'4D4F4430ull );   // "BASSMOD0": one voice, one fixed stream (26.09.2026)
+    m_modRng.seed( 0x42415353'524E4430ull );         // "BASSRND0"
+    m_modPos = 0;
+    m_waves = MonoWaves{};   // the tables' walk; update() sets the knobs again
     m_fAdsr.kill();
     for ( float &m : m_modSum ) m = 0.0f;
     m_ladder.reset();

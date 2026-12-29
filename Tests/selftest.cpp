@@ -331,6 +331,7 @@ int main( int argc, char **argv )
     run( "testStems", testStems );
     run( "testSoundPresets", testSoundPresets );
     run( "testDeferredPlan", testDeferredPlan );
+    run( "testRestart", testRestart );
     run( "testPlanCacheLive", testPlanCacheLive );
     run( "testKeyboard", testKeyboard );
     run( "testJam", testJam );

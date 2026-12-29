@@ -167,6 +167,7 @@ set(PHOS_SELFTEST_SECONDS
     testStems               16.6
     testSoundPresets        20.0
     testDeferredPlan        45.0
+    testRestart             20.0
     testKeyboard            40.0
     testJam                 24.0
     testAudibility           8.0

@@ -120,8 +120,12 @@ void PlugConductor::seek( const ParamStore &params, int startBar, double beatOff
     if ( m_nextBar > 0 )
     {
         const int              from = juce::jmax( 0, m_nextBar - CatchUpBars );
-        std::vector<NoteEvent> throwAway;
-        m_composer.composeBars( params, from, m_nextBar - from, throwAway, &immediate );
+        const double           landing = static_cast<double>( m_nextBar ) * BeatsPerBar;
+        std::vector<NoteEvent> past;
+        m_composer.composeBars( params, from, m_nextBar - from, past, &immediate );
+        // What an earlier bar wrote for a later one (the drone's note over a change of chord, pump()) still plays.
+        for ( const NoteEvent &e : past )
+            if ( e.m_beat >= landing ) m_notes.push_back( e );
     }
     // And its tempo, for the same reason.
     if ( m_writeTempo )
@@ -153,9 +157,9 @@ void PlugConductor::seek( const ParamStore &params, int startBar, double beatOff
     m_landing = std::move( immediate );
 }
 
-bool PlugConductor::flush( EventRing<NoteEvent> *midiOut )
+bool PlugConductor::flush( double before, EventRing<NoteEvent> *midiOut )
 {
-    while ( m_controlPos < m_controls.size() )
+    while ( m_controlPos < m_controls.size() && m_controls[m_controlPos].m_beat < before )
     {
         ControlEvent e = m_controls[m_controlPos];
         e.m_beat -= m_beatOffset;
@@ -163,7 +167,7 @@ bool PlugConductor::flush( EventRing<NoteEvent> *midiOut )
         if ( !m_engine.pushControl( e ) ) return false;
         ++m_controlPos;
     }
-    while ( m_notePos < m_notes.size() )
+    while ( m_notePos < m_notes.size() && m_notes[m_notePos].m_beat < before )
     {
         NoteEvent e = m_notes[m_notePos];
         e.m_beat -= m_beatOffset;
@@ -176,6 +180,10 @@ bool PlugConductor::flush( EventRing<NoteEvent> *midiOut )
         if ( midiOut != nullptr ) midiOut->push( e );
         ++m_notePos;
     }
+    // What is pushed goes; what lies beyond the bars composed so far waits here for theirs.
+    m_controls.erase( m_controls.begin(), m_controls.begin() + static_cast<std::ptrdiff_t>( m_controlPos ) );
+    m_notes.erase( m_notes.begin(), m_notes.begin() + static_cast<std::ptrdiff_t>( m_notePos ) );
+    m_notePos = m_controlPos = 0;
     return true;
 }
 
@@ -195,15 +203,19 @@ void PlugConductor::pump( const ParamStore &params, double horizonBeats, EventRi
             // The engine is only touched here, and only for as long as pushing takes. Composing the
             // next bar happens with the lock open, because the first bar of a track plans it.
             const std::lock_guard<std::mutex> lock( engineLock );
-            if ( !flush( midiOut ) ) return;
+            // Only up to the first bar not composed yet, as phos::Conductor does: the engine's queues are read in
+            // order, and an event of a later bar at their head holds back everything behind it. Until 29.12.2026 a
+            // bar was pushed whole; since the drone's notes are split at the pad's changes (28.12.), its second half
+            // lay eight bars ahead, bars 2 to 8 and 18 to 24 of a set came without a kick, a bass or a hat, and all
+            // of their notes fell in at once on the bar after.
+            if ( !flush( static_cast<double>( m_nextBar ) * BeatsPerBar, midiOut ) ) return;
         }
         if ( static_cast<double>( m_nextBar ) * BeatsPerBar >= target ) return;
-        m_notes.clear();
-        m_controls.clear();
-        m_notePos = m_controlPos = 0;
+        std::vector<NoteEvent>    notes;
+        std::vector<ControlEvent> controls;
         if ( gPlugTrace && m_nextBar % 32 == 0 )
             std::fprintf( stderr, "[phos conductor] composing bar %d, filled to beat %.1f\n", m_nextBar, target );
-        m_composer.composeBars( params, m_nextBar, 1, m_notes, &m_controls );
+        m_composer.composeBars( params, m_nextBar, 1, notes, &controls );
         {
             // A copy for the editor's pattern preview, in musical beats and before the offset is
             // taken off: what the display draws is what the composer wrote, not where it landed in
@@ -216,12 +228,19 @@ void PlugConductor::pump( const ParamStore &params, double horizonBeats, EventRi
                 std::remove_if( m_preview.begin(), m_preview.end(), [oldest]( const NoteEvent &e )
                                 { return e.m_beat + std::max( 0.0, static_cast<double>( e.m_length ) ) < oldest; } ),
                 m_preview.end() );
-            m_preview.insert( m_preview.end(), m_notes.begin(), m_notes.end() );
+            m_preview.insert( m_preview.end(), notes.begin(), notes.end() );
         }
-        if ( m_writeTempo ) tempoControls( params, m_nextBar, m_controls );
+        if ( m_writeTempo ) tempoControls( params, m_nextBar, controls );
         cueMarks( params, m_nextBar, false );
-        std::sort( m_controls.begin(), m_controls.end(),
-                   []( const ControlEvent &a, const ControlEvent &b ) { return a.m_beat < b.m_beat; } );
+        // Stable, and what was written first stays first at one beat: a track's start clears a sound and then sets it.
+        auto beatLess = []( const ControlEvent &a, const ControlEvent &b ) { return a.m_beat < b.m_beat; };
+        std::stable_sort( controls.begin(), controls.end(), beatLess );
+        const auto waiting = static_cast<std::ptrdiff_t>( m_controls.size() ),
+                   held = static_cast<std::ptrdiff_t>( m_notes.size() );
+        m_controls.insert( m_controls.end(), controls.begin(), controls.end() );
+        std::inplace_merge( m_controls.begin(), m_controls.begin() + waiting, m_controls.end(), beatLess );
+        m_notes.insert( m_notes.end(), notes.begin(), notes.end() );
+        std::inplace_merge( m_notes.begin(), m_notes.begin() + held, m_notes.end(), noteLess );
         ++m_nextBar;
     }
 }

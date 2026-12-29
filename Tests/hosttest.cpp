@@ -34,6 +34,7 @@
 #include "phos/Engine.h"
 #include "phos/Rating.h"
 #include "phos/WaveTableFile.h"
+#include "phos/WavWriter.h"
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -168,6 +169,47 @@ std::vector<float> referenceRender( uint64_t seed, double sr, int block, int sam
         done += n;
     }
     return out;
+}
+
+/**
+ * @brief What the plugin's conductor hands to the engine is in the order of its beats, and nothing is missing.
+ *
+ * The engine reads its queue from the head: one note of a later bar there, and every note behind it waits. From
+ * 28.12. to 29.12.2026 the plugin pushed each bar whole while the drone's notes were already split at the pad's
+ * changes; bars 2 to 8 and 18 to 24 of a set stayed empty and their notes fell in at once on the next bar. The render
+ * was right all along, and the oracle below compares eight bars of one seed whose drone does not change in them.
+ */
+void queueOrder()
+{
+    int late = 0, wrong = 0, notes = 0;
+    for ( const uint64_t seed : { 117836736ull, 1ull, 7ull, 42ull, 303ull, 2026ull } )
+        for ( const int start : { 0, 20 } )
+        {
+            const int          bars = 64;
+            auto               engine = std::make_unique<Engine>();
+            Composer           composer( seed );
+            std::mutex         lock;
+            const ParamStore  &knobs = engine->params();
+            engine->prepare( 48000.0, 256 );
+            composer.setDeferMasterGain( true );   // as live: no probe renders
+            PlugConductor        conductor( *engine, composer );
+            EventRing<NoteEvent> out( 32768 );
+            const double         offset = static_cast<double>( start ) * BeatsPerBar;
+            conductor.seek( knobs, start, offset, true, lock );
+            conductor.pump( knobs, static_cast<double>( bars ) * BeatsPerBar, &out, lock );
+            std::vector<NoteEvent> score;
+            composer.composeBars( knobs, 0, start + bars, score );
+            size_t    want = 0, got = 0;
+            NoteEvent e;
+            for ( const NoteEvent &n : score )
+                want += n.m_beat >= offset && n.m_beat < offset + static_cast<double>( bars ) * BeatsPerBar ? 1 : 0;
+            for ( double last = 0.0; out.pop( e ); last = std::max( last, e.m_beat ), ++got ) late += e.m_beat < last;
+            wrong += got != want ? 1 : 0;
+            notes += static_cast<int>( got );
+        }
+    check( late == 0, "the plugin's conductor pushes the notes in the order of their beats (" + juce::String( late ) +
+                          " of " + juce::String( notes ) + " come after a later one)" );
+    check( wrong == 0, "and every note of the score (" + juce::String( wrong ) + " of 12 starts differ)" );
 }
 
 /**
@@ -399,7 +441,10 @@ ArrangeDisplay::Snapshot bigSet()
  * run. Not registered with ctest: it takes as long as the music it plays.
  *
  * Environment: PHOS_LIVE_SEED (default 358425790), PHOS_LIVE_SET (knob text, default Progressive with the style
- * mix on), PHOS_LIVE_SECONDS (default 90), PHOS_LIVE_BEFORE_END (bars before track 1 ends, default 12).
+ * mix on), PHOS_LIVE_SECONDS (default 90), PHOS_LIVE_BEFORE_END (bars before track 1 ends, default 12; more than the
+ * track has: from its start), PHOS_LIVE_WAV (a file for what the plugin played, taken from the
+ * blocks it returned), PHOS_LIVE_STEMS (a folder for its stems' outputs, stem00.wav on)
+ * and PHOS_LIVE_NOTES (a file for the notes of its MIDI output: beat, channel, pitch, 1 on or 0 off).
  * @return 0
  */
 int liveDiagnosis()
@@ -413,8 +458,11 @@ int liveDiagnosis()
     p->params().parseText( env( "PHOS_LIVE_SET", "compose.style=2;compose.style_mix=1" ).toStdString() );
     p->setSeed( static_cast<uint64_t>( env( "PHOS_LIVE_SEED", "358425790" ).getLargeIntValue() ) );
     p->setPlayConfigDetails( 0, 2, sr, block );
+    const juce::String stems = env( "PHOS_LIVE_STEMS", "" );
+    if ( stems.isNotEmpty() ) p->enableAllBuses();
     p->prepareToPlay( sr, block );
-    juce::AudioBuffer<float> buf( 2, block );
+    const int                channels = stems.isNotEmpty() ? p->getTotalNumOutputChannels() : 2;
+    juce::AudioBuffer<float> buf( channels, block );
     juce::MidiBuffer         midi;
     // Track 1's length, from the plan the composer thread publishes.
     phos::TrackPlan first;
@@ -441,6 +489,9 @@ int liveDiagnosis()
     const double blockSeconds = block / sr;
     int          silentRun = 0, worstRun = 0, worstAt = 0, late = 0, silent = 0;
     double       worstBlock = 0.0;
+    std::vector<std::vector<float>> played( static_cast<size_t>( channels ) );
+    juce::String       notes;
+    for ( auto &c : played ) c.reserve( static_cast<size_t>( blocks ) * block );
     const auto   started = std::chrono::steady_clock::now();
     for ( int i = 0; i < blocks; ++i )
     {
@@ -449,6 +500,15 @@ int liveDiagnosis()
         const auto b0 = std::chrono::steady_clock::now();
         p->processBlock( buf, midi );
         const double took = std::chrono::duration<double>( std::chrono::steady_clock::now() - b0 ).count();
+        for ( int c = 0; c < channels; ++c )
+        {
+            std::vector<float> &to = played[static_cast<size_t>( c )];
+            to.insert( to.end(), buf.getReadPointer( c ), buf.getReadPointer( c ) + block );
+        }
+        for ( const juce::MidiMessageMetadata m : midi )
+            if ( const juce::MidiMessage msg = m.getMessage(); msg.isNoteOnOrOff() )
+                notes << juce::String( p->transport().m_musicalBeat, 3 ) << " " << msg.getChannel() << " " << msg.getNoteNumber()
+                      << ( msg.isNoteOn() ? " 1\n" : " 0\n" );
         worstBlock = std::max( worstBlock, took );
         late += took > blockSeconds ? 1 : 0;
         if ( buf.getMagnitude( 0, block ) < 1.0e-4f )
@@ -479,6 +539,18 @@ int liveDiagnosis()
         std::this_thread::sleep_until( due );
     }
     std::printf( "live: longest silent run %.2f s, ending near bar %d\n", worstRun * blockSeconds, worstAt );
+    auto write = [&]( const juce::String &file, size_t channel )
+    {
+        phos::WavWriter out;
+        if ( out.open( file.toRawUTF8(), static_cast<int>( sr ), 2, phos::WavFormatE::FLOAT32 ) )
+            out.write( played[channel].data(), played[channel + 1].data(), static_cast<int>( played[channel].size() ) );
+    };
+    if ( const juce::String wav = env( "PHOS_LIVE_WAV", "" ); wav.isNotEmpty() ) write( wav, 0 );
+    for ( size_t c = 2; c + 1 < played.size(); c += 2 )
+        write( juce::File( stems ).getChildFile( juce::String::formatted( "stem%02d.wav", static_cast<int>( c / 2 ) ) )
+                   .getFullPathName(), c );
+    if ( const juce::String txt = env( "PHOS_LIVE_NOTES", "" ); txt.isNotEmpty() )
+        juce::File( txt ).replaceWithText( notes );
     p->releaseResources();
     return 0;
 }
@@ -505,12 +577,12 @@ int main( int argc, char **argv )
     // else; no argument runs both, as before. Every check is in exactly one part.
     const juce::String part =
         argc > 2 && juce::String( argv[1] ) == "--part" ? juce::String( argv[2] ) : juce::String();
-    if ( argc > 1 && part != "rest" && part != "realhost" && part != "live" )
+    if ( argc > 1 && part != "rest" && part != "realhost" && part != "live" && part != "queue" )
     {
-        std::fprintf( stderr, "usage: phos_hosttest [--part rest|realhost|live]\n" );
+        std::fprintf( stderr, "usage: phos_hosttest [--part rest|realhost|live|queue]\n" );
         return 2;
     }
-    const bool partRest = part != "realhost", partRealHost = part != "rest";
+    const bool partRest = part != "realhost" && part != "queue", partRealHost = part != "rest" && part != "queue";
     std::printf( "Phosphene host test%s%s\n", part.isEmpty() ? "" : ", part ", part.toRawUTF8() );
     // The user's files stay the user's (23.09.2026): the ratings, the learned preferences and the gallery of every
     // processor this test builds go to a folder of the test's own, emptied first. The editor sweep below presses
@@ -773,6 +845,8 @@ int main( int argc, char **argv )
         check( p->getLatencySamples() == p->engine().latencySamples(), "the reported latency is the engine's" );
         check( p->getLatencySamples() > 0, "the limiter's lookahead is reported as latency" );
     }
+
+    if ( partRest || part == "queue" ) queueOrder();
 
     // ---------------------------------------------------------------- the oracle
     if ( partRest )

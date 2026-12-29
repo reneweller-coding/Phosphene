@@ -314,8 +314,9 @@ struct TrackPlan
      * Only ever true in a live set (Composer::setDeferMasterGain; the first track since 23.09.2026, every track since
      * 26.09.2026): the plugin plays at once and measures behind the music (Composer::completeMeasurement), for the
      * track that plays and for the next one before it comes. Until then every correction of the plan is zero --
-     * for the first track the right value everywhere but on the lines (presence, audibility) and the master,
-     * because it is the level match's reference; a later track measured in time never plays without its own.
+     * for the first track the right value everywhere but on the lines (presence, audibility), because it is the level
+     * match's reference, and the master's offset is a typical one (29.12.2026; measureTrack); a later track measured in
+     * time never plays without its own.
      */
     bool m_measureDeferred = false;
     /** @brief completeMeasurement() changed the lines' corrections, and the host has not sent them yet. */

@@ -1312,6 +1312,86 @@ void testPlanCacheLive()
 }
 
 /**
+ * @brief After Engine::reset() the engine plays what a new one plays, to a thousandth of full scale.
+ *
+ * The plugin resets its engine at every Play and every jump, phos_render never does: what a reset leaves behind is
+ * heard in the program alone. On 29.12.2026 it was the percussion -- a snare or a tom that rang for ever, because the
+ * reset cleared its decay and nothing computed it again. Ten bars of an intro, where the kit's first fills are, and ten
+ * of a drop with every line.
+ */
+void testRestart()
+{
+    section( "a restart: the engine after a reset is a new engine" );
+    for ( const int From : { 15, 100 } )
+    {
+        const uint64_t seed = 117836736ull;
+        auto     fresh = std::make_unique<Engine>(), used = std::make_unique<Engine>();
+        Composer composer( seed );
+        composer.setDeferMasterGain( true );   // no probe renders: the levels are not what is compared
+        const ParamStore          &p = fresh->params();
+        std::vector<NoteEvent>     notes;
+        std::vector<ControlEvent>  controls;
+        constexpr int              Bars = 10, Block = 256;
+        const double               offset = From * BeatsPerBar;
+        composer.composeBars( p, 0, From + Bars, notes, &controls );
+        auto play = [&]( Engine &e, int blocks )
+        {
+            for ( ControlEvent c : controls )
+            {
+                c.m_beat = std::max( 0.0, c.m_beat - offset );
+                e.pushControl( c );
+            }
+            for ( NoteEvent n : notes )
+                if ( n.m_beat >= offset )
+                {
+                    n.m_beat -= offset;
+                    e.pushEvent( n );
+                }
+            // The stems one after the other, a block of each at a time, so that a difference has a name.
+            std::vector<float> out, L( Block ), R( Block ), stems( static_cast<size_t>( NumStems * 2 * Block ) );
+            StemTap            tap;
+            for ( int k = 0; k < NumStems; ++k )
+            {
+                tap.m_L[k] = stems.data() + static_cast<size_t>( 2 * k * Block );
+                tap.m_R[k] = stems.data() + static_cast<size_t>( ( 2 * k + 1 ) * Block );
+            }
+            e.setStemTap( &tap );
+            for ( int i = 0; i < blocks; ++i )
+            {
+                e.process( L.data(), R.data(), Block );
+                out.insert( out.end(), stems.begin(), stems.end() );
+            }
+            e.setStemTap( nullptr );
+            return out;
+        };
+        const int blocks = static_cast<int>( Bars * BeatsPerBar * 60.0 / 145.0 * 48000.0 / Block );
+        fresh->prepare( 48000.0, Block );
+        used->prepare( 48000.0, Block );
+        play( *used, blocks / 4 );
+        used->reset();
+        const std::vector<float> a = play( *fresh, blocks ), b = play( *used, blocks );
+        std::string              differ;
+        for ( int k = 0; k < NumStems; ++k )
+        {
+            double worst = 0.0;
+            int    first = -1;
+            for ( int i = 0; i < blocks; ++i )
+                for ( int j = 0; j < 2 * Block; ++j )
+                {
+                    const size_t at = static_cast<size_t>( ( i * NumStems + k ) * 2 * Block + j );
+                    const double d = std::fabs( static_cast<double>( a[at] ) - static_cast<double>( b[at] ) );
+                    if ( d > 0.0 && first < 0 ) first = i;
+                    worst = std::max( worst, d );
+                }
+            if ( worst > 1.0e-3 )
+                differ += fmt( " %s %.4f from second %.1f;", StemNames[k], worst, first * Block / 48000.0 );
+        }
+        check( differ.empty(), "after a reset every stem is what a new engine renders",
+               fmt( "bar %d:%s", From + 1, differ.c_str() ) );
+    }
+}
+
+/**
  * @brief The deferred first plan (23.09.2026, round "Planung", Composer::completeMeasurement).
  *
  * A live start plans the first track without a single probe render and measures it behind the music. The plan
@@ -1347,9 +1427,11 @@ void testDeferredPlan()
     bool            zero =
         first.m_measureDeferred && first.m_masterDeferred && first.m_presenceGainDb == 0.0f && first.m_loudness == 0.0;
     for ( int k = 0; k < MelodyParts; ++k ) zero = zero && first.m_partGainDb[k] == 0.0f;
+    zero = zero && std::fabs( first.m_masterGainDb - ref0.m_masterGainDb ) < 4.0f;
     check(
         zero && liveSeconds < 0.5 * wholeSeconds,
-        "a live start plans the first track without its probes: every correction zero, and in a fraction of the time",
+        "a live start plans the first track without its probes: the parts uncorrected, the master at a typical offset, in "
+        "a fraction of the time",
         fmt( "%.2f s instead of %.2f s", liveSeconds, wholeSeconds ) );
 
     const bool       measured = live.completeMeasurement( p, 0 );
