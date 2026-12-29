@@ -1,6 +1,6 @@
 # Phosphene release notes
 
-## Unreleased
+## 1.8.0 (29.12.2026): drums that groove, a bass that goes with the pad
 
 **Percussion that grooves** (28.12.2026). Every percussion lane used to say one bar over and over, with one step turned in
 the fourth. Now a figure runs over one, two, three or four bars and comes round with its changes, as in real psytrance

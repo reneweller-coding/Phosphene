@@ -142,7 +142,9 @@ Twelve lanes, each a complete voice: a tone with its own pitch envelope and FM, 
 a lane decides what it plays in the groove and which General MIDI note it exports as.
 
 The patterns are euclidean, rotated to a middle amount of syncopation rather than to none, and the
-decisions are made per four-bar phrase. Every lane is high-passed at 150 Hz at the least: the bottom
+decisions are made per four-bar phrase. A figure runs over one, two, three or four bars: a stroke after a
+gap is hit hard, a stroke before another leads into it softly. One of rim, tom, zap and blip answers the
+congas and stays out of their steps; which one, and how dense the kit plays, follows the style. Every lane is high-passed at 150 Hz at the least: the bottom
 of the mix belongs to the kick and the bass, and a tom that reaches into it takes the floor away.
 
 On a metal lane, Noise trades against the square stack: at 1 the squares keep 20 % of their level.

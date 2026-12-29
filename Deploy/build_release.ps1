@@ -174,8 +174,10 @@ if (-not $SkipBuild) {
         # way: the setup was named right, the file properties were wrong, and nothing said so.
         # Deleting the generated .rc forces it to be written again. check_package.ps1's check D
         # reads the resource back, so this is belt and braces.
-        $rc = Join-Path $buildDir "Plugin\Phosphene_artefacts\JuceLibraryCode\Phosphene_resources.rc"
-        if (Test-Path $rc) { Remove-Item $rc -Force }
+        foreach ($rc in "Plugin\Phosphene_artefacts\JuceLibraryCode\Phosphene_resources.rc",
+                        "Tools\renderapp\PhospheneSets_artefacts\JuceLibraryCode\PhospheneSets_resources.rc") {
+            if (Test-Path (Join-Path $buildDir $rc)) { Remove-Item (Join-Path $buildDir $rc) -Force }
+        }
 
         # JUCE from the checkout that is already on this machine rather than a fresh clone from
         # GitHub. The root CMakeLists points FETCHCONTENT_SOURCE_DIR_JUCE at ThirdParty/JUCE by
