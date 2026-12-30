@@ -1,8 +1,8 @@
 # Phosphene release notes
 
-## Unreleased
+## 1.8.2 (30.12.2026): 48 kHz and ASIO from the first start
 
-**48 kHz and ASIO from the first start** (30.12.2026). The standalone opens at 48 kHz, and on Windows through ASIO:
+**The audio output** (30.12.2026). The standalone opens at 48 kHz, and on Windows through ASIO:
 Voicemeeter's output if Voicemeeter runs, else the ASIO driver of the device Windows plays through, else Windows' own output
 as before. What you choose in the audio settings stays.
 
