@@ -1,6 +1,6 @@
 # Phosphene release notes
 
-## Unreleased
+## 1.8.1 (30.12.2026): the program plays the whole piece again, and its pads lie low
 
 **The program plays the whole piece again** (30.12.2026). In 1.8.0 the plugin and the standalone fell silent for bars on
 end, near the start and later on, and then played everything they had missed at once: a drone note cut at a chord change
@@ -26,6 +26,8 @@ overtone, and vowels that a voice sample holds are tuned to the key.
 **Passages instead of endless runs** (29.12.2026). Acid, lead and arpeggio ran from the first bar of a drop to the last.
 Now they take turns, and the lead breathes, climbs to a high point, ends on a long note and sometimes enters with an
 upbeat.
+
+Tracks composed before sound different: the same seed plays other lines, and many pads are darker.
 
 ## 1.8.0 (29.12.2026): drums that groove, a bass that goes with the pad
 
