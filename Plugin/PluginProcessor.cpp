@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "PluginProcessor.h"
+#include "AudioStart.h"
 #include "PluginEditor.h"
 #include "phos/FieldLibrary.h"
 #include "phos/FieldPresets.h"
@@ -256,6 +257,7 @@ PhospheneProcessor::PhospheneProcessor() : juce::AudioProcessor( busLayout() )
                   juce::SystemStats::getEnvironmentVariable( "PHOS_SHOT", "" ).isNotEmpty() ||
                   juce::SystemStats::getEnvironmentVariable( "PHOS_SHOT_ALL", "" ).isNotEmpty() ||
                   juce::SystemStats::getEnvironmentVariable( "PHOS_MANUAL", "" ).isNotEmpty();
+    frame::audioStart( m_forceMute );   // 48 kHz and ASIO, as long as nobody has chosen (30.12.2026)
     m_mute.store( m_forceMute );
     m_trace = juce::SystemStats::getEnvironmentVariable( "PHOS_TRACE", "" ).isNotEmpty();
     gPlugTrace = m_trace;
