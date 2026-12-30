@@ -37,6 +37,21 @@
 namespace phos
 {
 
+void darkenPreset( ParamStore &p, int instance, float octaves )
+{
+    const int b = p.base( ModuleE::POLY, instance );
+    auto      less = [&]( int knob, float factor ) { p.set( b + knob, p.get( b + knob ) * factor ); };
+    less( poly::CUTOFF, std::exp2( -octaves ) );
+    less( poly::ENV_AMOUNT, std::exp2( -0.4f * octaves ) );
+    less( poly::RESONANCE, std::exp2( -0.25f * octaves ) );
+    // The second body does not pass the filter: its own colour and how far that walks, its breath and its dust.
+    p.set( b + poly::TONE_COLOUR, std::max( 0.0f, p.get( b + poly::TONE_COLOUR ) - 0.25f * octaves ) );
+    p.set( b + poly::MOTION_TINT, std::max( 0.0f, p.get( b + poly::MOTION_TINT ) - 0.2f * octaves ) );
+    less( poly::TONE_WALK, std::exp2( -0.6f * octaves ) );
+    less( poly::AIR, std::exp2( -octaves ) );
+    less( poly::DUST, std::exp2( -octaves ) );
+}
+
 namespace bank
 {
 
@@ -94,8 +109,16 @@ struct Picks
     int          m_count;   ///< how many places have one
 };
 
+/** @brief A bank's darkening (PresetDarks.inl). */
+struct Darks
+{
+    const unsigned char *m_eighths;   ///< how far a preset is turned down, in eighths of an octave
+    int                  m_count;     ///< how many presets have one
+};
+
 #include "PresetBankData.inl"
 #include "PresetTrims.inl"
+#include "PresetDarks.inl"
 #include "PresetPicks.inl"
 
 namespace
@@ -220,9 +243,10 @@ int tableOf( const Synth &s )
  * @param[in]     row   its row: the adjective, on the grid the axis A
  * @param[in]     col   its column: the noun, on the grid the axis B
  * @param[in]     draw  the number of a free draw, -1 the grid
+ * @param[in]     dark  how far it is turned down (darkenPreset), octaves
  * @return the preset, its level not yet corrected
  */
-SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int draw )
+SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int draw, float dark = 0.0f )
 {
     const int base = p.base( s.m_module, s.m_instance ), count = ParamStore::moduleCount( s.m_module );
     uint64_t  salt = 0x50524553'45544231ull;   // "PRESETB1"
@@ -292,6 +316,7 @@ SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int 
                         widenMono( d, voice );
                     landSweep( d, 140.0f );   // (inside a sixteenth: testHarmonyAuditBank)
                 }
+                if ( dark > 0.0f ) darkenPreset( p, s.m_instance, dark );
                 SoundPreset sp;
                 sp.m_group = grp.m_name;
                 sp.m_name = std::string( s.m_adj[nameRow] ) + " " + grp.m_nouns[nameCol];
@@ -319,7 +344,8 @@ std::vector<SoundPreset> build( const Synth &s )
         {
             const int   i = static_cast<int>( out.size() );
             SoundPreset sp =
-                one( p, s, g, at / 8, at % 8, i < PresetPicks[synth].m_count ? PresetPicks[synth].m_draws[i] : -1 );
+                one( p, s, g, at / 8, at % 8, i < PresetPicks[synth].m_count ? PresetPicks[synth].m_draws[i] : -1,
+                     i < PresetDarks[synth].m_count ? 0.125f * static_cast<float>( PresetDarks[synth].m_eighths[i] ) : 0.0f );
             if ( i < PresetTrims[synth].m_count )
                 sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[i] );
             out.push_back( std::move( sp ) );

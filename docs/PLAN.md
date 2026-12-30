@@ -281,6 +281,7 @@ Literatur pro Baustein steht dabei, wie in der Feedback-Regel "Literatur statt K
 - **Pegelkorrektur (`PresetTrims.inl`):** jedes Preset gegen die Standardknöpfe seines Synths gemessen, so wie es spielt (`PHOS_BANK_TRIMS`, `testPresetBank`), höchstens ±20 dB, als Offset auf den Level des Synths.
   - Kick und Bass über das Tiefband unter 140 Hz, das Pad unbewertet am gehaltenen Dreiklang, der Drone an Grundton und Quinte.
   - Lead und Counter K-gewichtet an einer gemischten Phrase, Arp, Stab und Acid K-gewichtet an Sechzehnteln.
+- **Klingende Höhe der Pads (`PresetDarks.inl`, 30.12.2026):** jedes Pad-Preset unter einem tiefen und einem hohen Akkord gemessen (Mitte der A-bewerteten Energie, der hellere zählt; `PHOS_BANK_DARKS`, `testPresetBank`). Was über 700 Hz liegt, dreht `darkenPreset` herunter. Nach einer neuen Bank zuerst diese Tabelle (mit leerer gebaut), dann die Pegelkorrektur.
 - **Referenz des Pegelabgleichs:** Track 1 *ohne* Presets (`TrackPlan::refLoudness`, `refPartLoudness`); spielt Track 1 Presets, wird auch er daran angeglichen.
 - **Regeln der Ziehung:** Der Counter spielt nie den Oszillator des Lead-Presets. Der Kick-Sweep endet vor der ersten Bass-Sechzehntel (≤ 16 ms).
 - **Wahl im Komponisten:** je Track und Synth ein Preset (`TrackPlan::soundPreset`, Salz `kSaltSoundPreset`). Die Gruppe wird nach Stil gewichtet gezogen; Gruppen der zwei vorigen Tracks zählen ein Sechstel.
@@ -461,7 +462,7 @@ der Klang die Tonart verließ, die die Noten hielten. Seitdem gilt:
 | Kein Supersaw-Preset über Detune 0,9 | `bank_spec.py`, Hoover | Szabos Kurve springt zwischen 0,9 und 1,0 von ±66 auf ±181 Cent; 32 Hoover-Presets mit bis zu 42 % der Grundton-Energie mehr als einen Halbton daneben |
 | Zwei Oszillatoren im Unisono teilen sich die Note | `Poly.cpp`: `osc2_detune` ist der Abstand, jeder rückt um den Leistungsanteil des anderen | der erste stand auf der Note, der zweite darüber: 448 Presets im Mittel 4,3 Cent zu hoch gegen Bass und Acid |
 | Gehaltene Flächen eng, gegen das Preset gemessen | `ComposerControls.cpp`, `sectionControls` und `droneControls` | gegen den Knopf gerechnet, im ersten Intro nicht, von der Drone-Fahrt überschrieben |
-| Drone ohne Quinte unter der kleinen Sexte des Pads | `Melody.h`, `MelodyContext::m_droneBare` | 10,2 % der gemeinsamen Zeit von Pad und Drone, in Intro und Break |
+| Drone ohne Quinte unter der kleinen Sexte des Pads, seit 30.12.2026 auch unter der Mollterz | `Melody.h`, `MelodyContext::m_droneBare` | 10,2 % der gemeinsamen Zeit von Pad und Drone, in Intro und Break |
 | Aufnahmen mit Dauerton in der Tonart | 5.8a, `fieldToneOf` | 6 bis 15 % der Tracks (je Stil) bekamen einen Ort mit eigenem Ton in fremder Stimmung |
 | Singschale: Moden 1 : 8/3 : 16/3 : 8 | `Texture.cpp`, `bowlRatio` | Rayleighs Ring: die zweite Mode ist das 2√2-Fache, Oktave + Tritonus über dem Grundton, 6 dB darunter |
 | Maultrommel auf dem Grundton, Resonanz ruht auf dessen Oktaven und Quinten | `Texture.cpp`, `jawRest` | Bordun auf der Quinte, Resonanz (Q 10) auf festen 900 Hz und 900 Hz × Sweep: in F# die große Sekunde und eine neutrale Terz |

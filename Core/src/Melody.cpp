@@ -948,12 +948,15 @@ const std::vector<int> *padVoicingAt( const MelodyPlan &m, const BarPlan &bp, in
     return &set[std::clamp( chord.m_slot, 0, 3 )];
 }
 
-bool padHoldsMinorSixth( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
+bool padRubsDroneFifth( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
 {
     const std::vector<int> *voicing = padVoicingAt( m, bp, barInTrack );
     if ( voicing == nullptr ) return false;
     for ( const int pitch : *voicing )
-        if ( ( ( pitch - m.m_key ) % 12 + 12 ) % 12 == 8 ) return true;
+    {
+        const int over = ( ( pitch - m.m_key ) % 12 + 12 ) % 12;
+        if ( over == 8 || over == 3 ) return true;
+    }
     return false;
 }
 

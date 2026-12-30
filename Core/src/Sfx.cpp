@@ -8,6 +8,7 @@
 #include "phos/Params.h"
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace phos
 {
@@ -76,9 +77,36 @@ inline float bandPass( Svf &f, float x )
 }
 }   // namespace
 
+/**
+ * @brief A wave of harmonics that are octaves of its root or its fifth (1, 2, 3, 4, 6, 8, 12 ... 32), each as strong as a
+ *        saw's and at a saw's power: what may be held over any chord of the key.
+ * @param[in] phase  the phase in turns, 0 .. 1
+ * @return the sample
+ */
+static float openWave( double phase )
+{
+    constexpr int                  N = 2048;
+    static const std::vector<float> table = []
+    {
+        std::vector<float> t( N + 1 );
+        for ( int i = 0; i <= N; ++i )
+        {
+            double x = 0.0;
+            for ( const int k : { 1, 2, 3, 4, 6, 8, 12, 16, 24, 32 } ) x += std::sin( 2.0 * PiD * k * i / N ) / k;
+            t[static_cast<size_t>( i )] = static_cast<float>( 0.66 * x );
+        }
+        return t;
+    }();
+    const double at = phase * N;
+    const int    i = std::min( static_cast<int>( at ), N - 1 );
+    const float  f = static_cast<float>( at - i );
+    return table[static_cast<size_t>( i )] + f * ( table[static_cast<size_t>( i ) + 1] - table[static_cast<size_t>( i )] );
+}
+
 void Sfx::prepare( double sampleRate )
 {
     m_sr = sampleRate;
+    openWave( 0.0 );   // its table is computed here, not on the audio thread
     reset();
 }
 
@@ -290,7 +318,7 @@ float Sfx::voiceSample( Voice &v, float &pan, float &wetFrac )
         v.m_lfoPh += rate / m_sr;
         if ( v.m_lfoPh >= 1.0 ) v.m_lfoPh -= 1.0;
         const double breathe = 0.5 - 0.5 * std::cos( 2.0 * PiD * v.m_lfoPh );
-        const float  fc = static_cast<float>( 200.0 * std::pow( 2.0, lo + ( hi - lo ) * breathe ) );
+        const float  fc = static_cast<float>( 140.0 * std::pow( 2.0, lo + ( hi - lo ) * breathe ) );
         const float  q = static_cast<float>( 0.15 + 0.6 * ( P ? P->m_resonance : 0.3 ) );
         const double iv = interval( P, 7.0 );
         // 03.12.2026 (harmony check, "schiefe Toene"): the detune is a pair around the root, and the interval sits on
@@ -299,29 +327,35 @@ float Sfx::voiceSample( Voice &v, float &pan, float &wetFrac )
         // F#4 +34 c against A4 -35 c for 13 s, a "minor third" of 230 cents, and its partials were 11.5 s a minute
         // of the SFX stem's detuned tones. The pair keeps the beat the preset's detune asks for, now around the
         // pitch (4 .. 18 cents each way), and weighs 0.35 + 0.35 so that the root keeps the power its one saw had.
+        // 30.12.2026: on the root in the octave from C3, an octave under the other effects. It lies beside the pad, and in an
+        // intro it was as loud as the pad with its strongest partials at E5, B5 and E6. And in place of the saws a wave of
+        // octaves and fifths alone (openWave): a saw's fifth harmonic is the major third, held over a minor chord.
+        const double lowHz = 0.5 * rootHz;
         const double spread = 0.0025 + 0.008 * ( P ? P->m_detune : 0.4 );
-        v.m_saw1.set( rootHz * ( 1.0 + spread ), m_sr, 0.0f, 0.5f );
-        v.m_saw3.set( rootHz * ( 1.0 - spread ), m_sr, 0.0f, 0.5f );
-        v.m_saw2.set( rootHz * std::pow( 2.0, iv / 12.0 ), m_sr, 0.0f, 0.5f );
+        auto next = [&]( int osc, double hz )
+        {
+            double &ph = v.m_chordPh[osc];
+            ph += hz / m_sr;
+            ph -= std::floor( ph );
+            return openWave( ph );
+        };
         // The root pair and the interval each through the same low pass (the atmosphere has no formants, so the
         // first formant filter is the interval's), so that the ring below can take the root pair alone.
         v.m_lp.set( fc, q, sr );
         v.m_formant[0].set( fc, q, sr );
-        float       tone = v.m_lp.lp( 0.35f * ( v.m_saw1.next() + v.m_saw3.next() ) );
-        const float other = v.m_formant[0].lp( 0.5f * v.m_saw2.next() );
+        float       tone = v.m_lp.lp( 0.35f * ( next( 1, lowHz * ( 1.0 + spread ) ) + next( 2, lowHz * ( 1.0 - spread ) ) ) );
+        const float other = v.m_formant[0].lp( 0.5f * next( 3, lowHz * std::pow( 2.0, iv / 12.0 ) ) );
         v.m_bp.set( fc * 1.5f, 0.6f, sr );
         const float  n = bandPass( v.m_bp, v.m_rng.bipolar() );
         const double metal = P ? P->m_metal : 0.0;
         if ( metal > 0.0 )
         {
-            // 03.12.2026 (harmony check): the ring on the harmonic of the root nearest the preset's 300 .. 1200 Hz,
-            // and on the root pair only. A square at a free frequency put sidebands a quarter tone beside the key
-            // under a layer held for two to eight bars (seed 11: 303.5 Hz, D#4 -43 c, at -28 dB); at a harmonic of
-            // the root every sideband of the root's partials is a partial of the root again.
-            const double want = 300.0 + 900.0 * ( P ? P->m_resonance : 0.5 );
-            v.m_chordPh[0] += rootHz * std::max( 1.0, std::round( want / rootHz ) ) / m_sr;
+            // The ring on a harmonic of the root and on the root pair only (03.12.2026): a square at a free frequency put
+            // sidebands a quarter tone beside the key under a layer held for two to eight bars. Since 30.12.2026 a sine on
+            // one of the first three, whose sidebands are the root's octaves and fifths again, or nearly all of them.
+            v.m_chordPh[0] += lowHz * ( 1.0 + std::round( 2.0 * ( P ? P->m_resonance : 0.5 ) ) ) / m_sr;
             if ( v.m_chordPh[0] >= 1.0 ) v.m_chordPh[0] -= 1.0;
-            tone *= static_cast<float>( 1.0 - metal + metal * ( v.m_chordPh[0] < 0.5 ? 1.0 : -1.0 ) );
+            tone *= static_cast<float>( 1.0 - metal + metal * 1.41 * std::sin( 2.0 * PiD * v.m_chordPh[0] ) );
         }
         tone += other;
         const float mix = P ? P->m_toneMix : 0.6f;

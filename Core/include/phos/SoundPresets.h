@@ -54,6 +54,17 @@ struct SoundPreset
 const std::vector<SoundPreset> &factoryPresets( ModuleE module, int instance = 0 );
 
 /**
+ * @brief Turns a voice's preset down: the filter with its envelope and resonance, the second body's colour, breath and dust.
+ *
+ * Written notes say little about where a pad is heard: on 30.12.2026 one written from E2 to B3 had its strongest partials
+ * at B5, B6 and B7. The bank's table says how far each preset is turned down (PresetDarks.inl; testPresetBank writes it).
+ * @param[in,out] p         the knobs
+ * @param[in]     instance  the voice (PolyInstance order)
+ * @param[in]     octaves   how far
+ */
+void darkenPreset( ParamStore &p, int instance, float octaves );
+
+/**
  * @brief The bank's presets of a synth, built afresh (PresetBank.cpp; 26.09.2026): its groups x 64, the names adjective +
  *        noun. factoryPresets() caches them; empty for a module without a bank.
  * @param[in] module    the module

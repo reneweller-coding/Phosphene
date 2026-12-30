@@ -190,7 +190,7 @@ void Poly::reset()
     m_dispL.reset();
     m_dispR.reset();
     m_delay.reset();
-    m_layer.restart();
+    m_layer.prepare( m_sr, 0x504144ull );   // same sizes, no allocation
     m_subLp.reset();
     for ( auto &side : m_layerHp )
         for ( Svf &hp : side ) hp.reset();

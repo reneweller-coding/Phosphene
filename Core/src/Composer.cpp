@@ -560,10 +560,10 @@ MelodyContext melodyContext( const TrackPlan &plan, const BarPlan &bp, int inTra
                 shaded = shaded || next.m_shaded;
                 ++k;
             }
-            // Whether the pad holds the key's minor sixth in one of the run's bars (Melody.h, droneBare): the tone a
-            // semitone over the drone's fifth. Read from the voicings the pad really plays.
+            // Whether the pad holds a tone a semitone over the drone's fifth or over its third harmonic in one of the run's
+            // bars (Melody.h, droneBare). Read from the voicings the pad really plays.
             for ( int j = 0; j < k && !c.m_droneBare; ++j )
-                c.m_droneBare = padHoldsMinorSixth(
+                c.m_droneBare = padRubsDroneFifth(
                     plan.m_melody, planBar( plan.m_form, a, plan.m_sectionSeed, inTrack + j ), inTrack + j );
             c.m_droneBars = k;
             c.m_droneLow = here.m_low;

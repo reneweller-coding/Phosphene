@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**The program plays the whole piece again** (30.12.2026). In 1.8.0 the plugin and the standalone fell silent for bars on
+end, near the start and later on, and then played everything they had missed at once: a drone note cut at a chord change
+held up all the notes behind it. The DJ export had the same fault. phos_render did not. After every start a struck tom or
+snare could also ring on without end, and the first bars came some 10 dB too quiet until the level was measured. All
+three are mended.
+
+**Pads that sound where they are written** (30.12.2026). Some pads were written low and heard two or three octaves higher,
+because the brightest presets carry little but their overtones. Every pad preset has been measured against 351
+pads from trance and psytrance packs, and those that lie too high are turned down, each by as much as it needs.
+
+**An opening in the key** (30.12.2026). The jaw harp held overtones between the notes through a whole intro, and the
+atmospheres sounded the major third over a minor chord. Both now ring in octaves and fifths, and the atmospheres lie an
+octave lower. The drone gives up its fifth under a minor chord of the pad, where an overtone of it rubbed against the third.
+The pad's chords have three voices again, without the high one on top.
+
 **Every voice on the same chord** (29.12.2026). Only the bass and the drone went with the pad: the arpeggio had a chord
 sequence of its own, and the lead, the counter line and the acid stayed on the home chord. Now all of them read one
 harmony. Notes outside the chord that are long or on the beat resolve by step, the pads play full triads and sevenths

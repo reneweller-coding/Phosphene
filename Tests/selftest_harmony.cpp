@@ -153,17 +153,18 @@ void testHarmonyAuditHeldUnison()
 }
 
 /**
- * @brief Harmony audit, part `.droneFifth`: the drone never holds its fifth under a pad's minor sixth.
+ * @brief Harmony audit, part `.droneFifth`: the drone never holds its fifth under a pad's minor sixth or minor third.
  *
  * A minor sixth over the key is a semitone over the drone's fifth -- across the octaves a minor ninth, the interval the
  * user ruled out of pad and drone (25.09.2026) -- and the iv, the bVI and the Phrygian pad on the tonic all hold it.
  * It met the drone's fifth where the drone has its band to itself, on the silent floor of an intro or a breakdown:
  * 10.2 % of the beats the two share, over 80 tracks. In such a run the drone holds the octave in the fifth's place
- * (Melody.h, MelodyContext::m_droneBare).
+ * (Melody.h, MelodyContext::m_droneBare). Since 30.12.2026 under the minor third too, a semitone over the fifth's third
+ * harmonic.
  */
 void testHarmonyAuditDroneFifth()
 {
-    section( "harmony audit: no drone fifth under a pad's minor sixth" );
+    section( "harmony audit: no drone fifth under a pad's minor sixth or third" );
     int    fifths = 0, octaves = 0, clashes = 0;
     double clashBeats = 0.0, shared = 0.0;
     for ( int run = 0; run < 10; ++run )
@@ -199,7 +200,8 @@ void testHarmonyAuditDroneFifth()
                 // The same track's pad: over a DJ overlap two keys sound, and that pairing is testGenreRules'.
                 const int padBar = std::clamp( static_cast<int>( q->m_beat / BeatsPerBar ), 0, bars - 1 );
                 if ( voicesTrackOfBar( p, c, padBar ) != voicesTrackOfBar( p, c, bar ) ) continue;
-                if ( pc == 7 && ( ( q->m_pitch - key ) % 12 + 12 ) % 12 == 8 && b - a > 1.0 )
+                const int over = ( ( q->m_pitch - key ) % 12 + 12 ) % 12;
+                if ( pc == 7 && ( over == 8 || over == 3 ) && b - a > 1.0 )
                 {
                     ++clashes;
                     clashBeats += b - a;
@@ -208,8 +210,8 @@ void testHarmonyAuditDroneFifth()
         }
     }
     check( fifths > 20 && octaves > 20 && clashes == 0,
-           "the drone: its fifth never sounds for more than a beat under a pad's minor sixth of the same track",
-           fmt( "%d drone fifths and %d roots or octaves over ten sets; %d fifths under a minor sixth, %.0f beats", fifths,
+           "the drone: its fifth never sounds for more than a beat under a pad's minor sixth or third of the same track",
+           fmt( "%d drone fifths and %d roots or octaves over ten sets; %d fifths under one of them, %.0f beats", fifths,
                 octaves, clashes, clashBeats ) );
 }
 
@@ -460,19 +462,19 @@ void testHarmonyAuditJawHarp()
         int  second = 0;
         for ( size_t i = 1; i < h.size() && second == 0; ++i )
             if ( h[i].second >= 1.3 * h[0].second || h[0].second >= 1.3 * h[i].second ) second = h[i].second;
-        // The harmonics beside the loudest, for the report: the resonance (Q 10) is 90 .. 170 Hz wide, and the fixed
-        // formant at 450 Hz and the dry buzz lie under it, so they come 3 .. 6 dB under the one it rests on.
+        // The harmonics beside the loudest: the resonance (Q 10) is 90 .. 170 Hz wide, and until 30.12.2026 they came
+        // 3 .. 6 dB under the one it rests on, half a semitone off every key, through a whole intro (JawOffKey).
         double beside = 0.0;
         for ( const auto &e : h )
-            if ( std::abs( e.second - h[0].second ) == 1 ) beside = std::max( beside, e.first );
-        const bool ok = !h.empty() && rest( h[0].second ) && rest( second ) && beside < h[0].first;
+            if ( std::abs( e.second - h[0].second ) == 1 && !rest( e.second ) && e.second != 3 ) beside = std::max( beside, e.first );
+        const bool ok = !h.empty() && rest( h[0].second ) && rest( second ) && beside < 0.1 * h[0].first;
         good += ok ? 1 : 0;
         detail += fmt( "key %d: harmonics %d and %d of %.0f Hz, the ones beside %.0f dB under; ", key,
                        h.empty() ? 0 : h[0].second, second, f0, h.empty() ? 0.0 : -powDb( beside / h[0].first ) );
     }
     check( good == keys,
-           "the jaw harp's resonance rests on octaves of the key's root or fifth in every key, louder than the harmonics "
-           "beside them",
+           "the jaw harp's resonance rests on octaves of the key's root or fifth in every key, 10 dB and more over the "
+           "harmonics beside them",
            detail );
 }
 

@@ -126,7 +126,7 @@ struct SfxPreset
 {
     float m_lengthScale;     ///< multiplier on the written length (one-shots only; risers and swells end on their beat)
     float m_toneMix;         ///< 0..1: tonal layer against noise
-    float m_filterLo;        ///< octaves above 200 Hz where the filter starts (or sits low)
+    float m_filterLo;        ///< octaves above 200 Hz (an atmosphere: 140) where the filter starts (or sits low)
     float m_filterHi;        ///< octaves above 200 Hz where it ends (or sits high)
     float m_resonance;       ///< 0..1
     float m_envShape;        ///< exponent or attack share of the envelope, by type
@@ -320,7 +320,6 @@ private:
         Rng          m_rng;                      ///< the event's own random stream
         VaOscillator m_saw1;                     ///< the tonal layer's first oscillator
         VaOscillator m_saw2;                     ///< ... and its second
-        VaOscillator m_saw3;                     ///< ... and its third (the atmosphere's root pair, 03.12.2026)
         Svf          m_bp;                       ///< the effect's band pass
         Svf          m_lp;                       ///< the effect's low pass
         Svf          m_formant[3];               ///< the effect's three formants
@@ -330,7 +329,7 @@ private:
         Svf          m_hpR2;                     ///< ... right, second stage
         double       m_sinePh = 0.0;             ///< the sine's phase
         double       m_panPh = 0.0;              ///< the auto-pan's phase
-        double       m_chordPh[3] = {};          ///< the chord's three phases
+        double       m_chordPh[4] = {};          ///< the chord's three phases; the atmosphere's ring and its three waves
         /// Bubble burst: onset (s), start frequency (Hz), decay time constant (s), rise per second, phase.
         double   m_bubT[Bubbles] = {};      ///< per bubble of the burst: its onset, s
         double   m_bubF[Bubbles] = {};      ///< its start frequency, Hz

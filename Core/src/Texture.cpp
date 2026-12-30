@@ -31,6 +31,11 @@ constexpr float DroneGain = 0.064f;   ///< -24 dB
  *        that they colour the tone and none of them is it.
  */
 constexpr double DidgeOffKey = 0.25;
+/**
+ * @brief The same for the jaw harp, -16 dB (30.12.2026): it holds one tone through a whole intro, and beside the harmonic its
+ *        mouth rests on stood the tenth, eleventh and thirteenth -- in E a G#, an A# and a C half a semitone off, up to as loud.
+ */
+constexpr double JawOffKey = 0.16;
 /** @brief What the didgeridoo loses in level by that, made good: 5.2 dB in the mean of the keys. */
 constexpr float DidgeMakeup = 1.82f;
 
@@ -204,7 +209,7 @@ void Texture::trigger( SfxTypeE type, int samples, float velocity, double late, 
         // the whole falling as k^-0.7 up to 5 kHz; the jaw harp's buzz brighter, k^-0.4 up to 6 kHz.
         const bool didge = type == SfxTypeE::DIDGERIDOO;
         v.m_harmonics = std::min( Voice::MaxHarmonics, static_cast<int>( ( didge ? 5000.0 : 6000.0 ) / v.m_f0 ) );
-        // Of the didgeridoo's, those that are octaves of the root or the fifth stand out (DidgeOffKey).
+        // Those that are octaves of the root or the fifth stand out (DidgeOffKey, JawOffKey).
         auto inKey = []( int k )
         {
             while ( ( k & 1 ) == 0 ) k >>= 1;
@@ -213,7 +218,8 @@ void Texture::trigger( SfxTypeE type, int samples, float velocity, double late, 
         for ( int k = 1; k <= v.m_harmonics; ++k )
             v.m_hw[k - 1] = static_cast<float>( didge ? std::pow( static_cast<double>( k ), -0.7 ) *
                                                             ( ( k & 1 ) ? 1.0 : 0.55 ) * ( inKey( k ) ? 1.0 : DidgeOffKey )
-                                                      : std::pow( static_cast<double>( k ), -0.4 ) );
+                                                      : std::pow( static_cast<double>( k ), -0.4 ) *
+                                                            ( inKey( k ) ? 1.0 : JawOffKey ) );
         // Eight eighths per bar: beat one always, three to five more.
         uint8_t   mask = 1;
         const int extra = 2 + v.m_rng.below( 3 ) + ( type == SfxTypeE::JAW_HARP ? 1 : 0 );

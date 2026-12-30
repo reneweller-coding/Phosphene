@@ -267,7 +267,6 @@ inline int chordIntervals( ChordTypeE type, int scale, int degree, int out[4] )
     default:
         put( 7 );
         put( third + 12 );
-        put( 19 );   // the fifth again over the tenth (29.12.2026): with three voices a triad was the thinnest pad of all
         break;
     }
     return n;
@@ -357,8 +356,10 @@ inline int padChordIntervals( ChordTypeE type, int scale, int degree, int &root,
         const bool sixth = inScale( scale, 8 );
         out[0] = sixth ? 8 : 7;
         out[1] = !sixth ? 12 : ( inScale( scale, 3 ) ? 15 : 17 );
-        out[2] = sixth ? 24 : scaleDegree( scale, 2 ) + 12;
-        return 3;
+        // The third voice of a chord with a sixth had been the root two octaves up for a day (29.12.2026): three are enough,
+        // and the pad kept climbing (30.12.2026, the user: "es klingt wieder VIEL zu hoch").
+        out[2] = scaleDegree( scale, 2 ) + 12;
+        return sixth ? 2 : 3;
     }
     int n = 0;
     for ( int i = 0; i < m; ++i )

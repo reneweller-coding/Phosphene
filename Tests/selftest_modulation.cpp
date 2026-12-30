@@ -468,6 +468,147 @@ void testSecondBody()
 }
 
 /**
+ * @brief The frequency half of a sound's energy lies under as the ear weighs it (A-weighted), Hz: where a pad is heard.
+ * @param[in] y  the sound, at 48 kHz
+ * @return the frequency
+ */
+double heardCentre( const std::vector<float> &y )
+{
+    constexpr int                     N = 8192;
+    const Fft                         fft( N );
+    std::vector<std::complex<double>> buf( N );
+    std::vector<double>               power( N / 2, 0.0 );
+    for ( size_t at = 0; at + N <= y.size(); at += N )
+    {
+        for ( int i = 0; i < N; ++i )
+            buf[static_cast<size_t>( i )] =
+                y[at + static_cast<size_t>( i )] * ( 0.5 - 0.5 * std::cos( 6.283185307 * i / N ) );
+        fft.transform( buf, false );
+        for ( int k = 1; k < N / 2; ++k ) power[static_cast<size_t>( k )] += std::norm( buf[static_cast<size_t>( k )] );
+    }
+    double all = 0.0, sum = 0.0;
+    for ( int k = 1; k < N / 2; ++k )
+    {
+        const double f2 = std::pow( k * 48000.0 / N, 2.0 );
+        const double a = 12194.0 * 12194.0 * f2 * f2 /
+                         ( ( f2 + 424.36 ) * std::sqrt( ( f2 + 11599.29 ) * ( f2 + 544496.41 ) ) * ( f2 + 148693636.0 ) );
+        all += power[static_cast<size_t>( k )] *= a * a;
+    }
+    for ( int k = 1; k < N / 2; ++k )
+        if ( ( sum += power[static_cast<size_t>( k )] ) >= 0.5 * all ) return k * 48000.0 / N;
+    return 0.0;
+}
+
+/**
+ * @brief Where a pad preset is heard as the composer voices it: a low chord, E2 to B3, and a high one, C3 to E4.
+ * @param[in] preset  the preset
+ * @param[in] dark    how far it is turned down first (darkenPreset), octaves
+ * @return its heard centre, Hz, under the chord where it is the brighter
+ */
+double presetCentre( const SoundPreset &preset, float dark )
+{
+    ParamStore p;
+    const int  instance = static_cast<int>( PolyInstanceE::PAD );
+    for ( const std::pair<int, float> &v : preset.m_values ) p.set( p.base( ModuleE::POLY, instance ) + v.first, v.second );
+    if ( dark > 0.0f ) darkenPreset( p, instance, dark );
+    // The slow movements quickened, so that these seconds hold a whole turn: a body that takes 27 s from dark to bright was
+    // measured dark and heard bright for half of an intro. And two chords: the same body lay at 780 Hz under the low one
+    // and at 1570 under the high one.
+    auto quicken = [&]( int knob, float hz )
+    {
+        const int id = p.base( ModuleE::POLY, instance ) + knob;
+        p.set( id, std::max( p.get( id ), hz ) );
+    };
+    quicken( poly::TONE_RATE, 0.5f );
+    for ( const char *lfo : { "pad.lfo1_rate", "pad.lfo2_rate", "pad.lfo3_rate", "pad.lfo4_rate" } )
+        quicken( p.find( lfo ) - p.base( ModuleE::POLY, instance ), 0.5f );
+    std::string text = "mix.kick_mute=0 " + moduleText( p, ModuleE::POLY, instance );
+    std::replace( text.begin(), text.end(), '\n', ' ' );
+    std::vector<NoteEvent> chord;
+    const double second = 145.0 / 60.0;   // in beats, at the default tempo
+    for ( const int k : { 40, 47, 55, 59 } ) chord.push_back( note( PartE::PAD, 0.0, static_cast<float>( 3.0 * second ), k ) );
+    for ( const int k : { 48, 55, 64 } )
+        chord.push_back( note( PartE::PAD, 3.0 * second, static_cast<float>( 3.0 * second ), k ) );
+    const std::vector<float> y = renderBlocks( text, chord, 6.0, 512 );
+    auto                     centre = [&]( int from, int to )
+    { return heardCentre( std::vector<float>( y.begin() + from * 48000, y.begin() + to * 48000 ) ); };
+    return std::max( centre( 1, 3 ), centre( 4, 6 ) );
+}
+
+/**
+ * @brief PHOS_BANK_DARKS=\<Core/src/PresetDarks.inl\>: how far each pad preset is turned down, so that none is heard far
+ *        over real ones (30.12.2026). The bank must be built with an empty table for it. Minutes.
+ *
+ * 351 pads of six trance and psytrance packs are heard at 770 Hz in the median, half of them between 460 and 1160, nine of
+ * ten under 1490 (heardCentre). What lies over 700 Hz comes down on a curve that keeps the bank's order from dark to
+ * bright: 1160 to 860, 2000 to 1070, 4000 to 1430. PHOS_BANK_CENTRES=\<file\> lists every preset before and after.
+ * @param[in] path  the file
+ */
+void writePresetDarks( const char *path )
+{
+    section( "preset bank: where the pads are heard" );
+    const std::vector<SoundPreset> &ps = factoryPresets( ModuleE::POLY, static_cast<int>( PolyInstanceE::PAD ) );
+    std::vector<double>             was( ps.size() ), now( ps.size() );
+    std::vector<int>                dark( ps.size(), 0 );
+    auto                            turnDown = [&]( size_t i )
+    {
+        was[i] = now[i] = presetCentre( ps[i], 0.0f );
+        const double limit = 700.0 * std::pow( was[i] / 700.0, 0.41 );
+        if ( was[i] <= 700.0 ) return;
+        // An octave of the knobs moves what is heard by one at most: start there and go on by what is left, four octaves
+        // (in eighths) at the farthest. The lowest of the places tried stays: in a few the voices sink under their own air.
+        double octaves = 0.0, at = was[i];
+        for ( int step = 0; step < 4 && at > 1.06 * limit && octaves < 4.0; ++step )
+        {
+            octaves = std::min( 4.0, octaves + std::max( 0.25, 1.4 * std::log2( at / limit ) ) );
+            const int eighths = static_cast<int>( std::lround( 8.0 * octaves ) );
+            at = presetCentre( ps[i], 0.125f * static_cast<float>( eighths ) );
+            if ( at >= now[i] ) continue;
+            now[i] = at;
+            dark[i] = eighths;
+        }
+    };
+    std::atomic<size_t>      next{ 0 };
+    std::vector<std::thread> threads;
+    for ( int t = 0; t < 10; ++t )
+        threads.emplace_back(
+            [&]
+            {
+                for ( size_t i = next++; i < ps.size(); i = next++ ) turnDown( i );
+            } );
+    for ( std::thread &t : threads ) t.join();
+    if ( const char *list = std::getenv( "PHOS_BANK_CENTRES" ) )
+        if ( std::FILE *f = std::fopen( list, "wb" ) )
+        {
+            for ( size_t i = 0; i < ps.size(); ++i )
+                std::fprintf( f, "pad\t%s\t%s\t%.0f\t%.0f\t%d\n", ps[i].m_group.c_str(), ps[i].m_name.c_str(), was[i],
+                              now[i], dark[i] );
+            std::fclose( f );
+        }
+    auto at = []( std::vector<double> v, double q )
+    {
+        std::sort( v.begin(), v.end() );
+        return v[static_cast<size_t>( q * static_cast<double>( v.size() - 1 ) )];
+    };
+    check( at( now, 0.5 ) < 770.0 && at( now, 0.9 ) < 1160.0, "the pads are heard no higher than real ones",
+           fmt( "quartiles %.0f %.0f %.0f, 90 %% %.0f Hz; before %.0f %.0f %.0f, %.0f Hz", at( now, 0.25 ), at( now, 0.5 ),
+                at( now, 0.75 ), at( now, 0.9 ), at( was, 0.25 ), at( was, 0.5 ), at( was, 0.75 ), at( was, 0.9 ) ) );
+    if ( std::FILE *f = std::fopen( path, "wb" ) )
+    {
+        std::fprintf( f, "// Generated by phos_selftest --only testPresetBank with PHOS_BANK_DARKS=<this file> "
+                         "(Tests/selftest_modulation.cpp).\n// How far each preset is turned down (darkenPreset), in eighths of "
+                         "an octave, a table a bank: kick, bass, acid, lead .. drone.\n"
+                         "static const unsigned char PadDarks[] = {" );
+        for ( size_t i = 0; i < ps.size(); ++i ) std::fprintf( f, "%s%d,", i % 48 == 0 ? "\n" : "", dark[i] );
+        std::fprintf( f, " };\nstatic const Darks PresetDarks[] = { { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, "
+                         "{ nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 },\n"
+                         "                                     { PadDarks, static_cast<int>( sizeof( PadDarks ) ) },\n"
+                         "                                     { nullptr, 0 } };\n" );
+        std::fclose( f );
+    }
+}
+
+/**
  * @brief The preset bank (26.09.2026; PresetBank.cpp): 1024 presets at least for each of nine synths in whole groups, names
  *        unique within a synth, every key of the table a real knob, the counter never on the lead's oscillator or
  *        wavetable; with PHOS_BANK_FULL every preset sounds: finite, audible, without a runaway peak (PHOS_BANK_TRIMS also
@@ -480,6 +621,7 @@ void testSecondBody()
 void testPresetBank()
 {
     if ( const char *path = std::getenv( "POOL_FILE" ) ) return writePresetPool( path );
+    if ( const char *path = std::getenv( "PHOS_BANK_DARKS" ) ) return writePresetDarks( path );
     section( "preset bank: 1024 per synth at least, unique names, every group sounds" );
     std::string unknown;
     const int   bad = bankUnknownKeys( &unknown );

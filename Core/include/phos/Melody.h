@@ -269,13 +269,16 @@ struct MelodyContext
      */
     bool m_droneShaded = false;
     /**
-     * @brief The pad holds the key's minor sixth somewhere in this drone run (10.11.2026, the harmony audit).
+     * @brief The pad rubs against the drone's fifth somewhere in this run (10.11.2026, the harmony audit).
      *
      * A minor sixth over the key is a semitone over the drone's fifth -- across the octaves the minor ninth the user
      * ruled out of pad and drone (25.09.2026, Harmony.h) -- and it is in the pad whenever the chord is the iv, the bVI
      * or the Phrygian pad on the tonic. It met the drone's fifth where the drone has the band to itself and so holds
      * root and fifth: on the silent floor of an intro or a breakdown, the most exposed bars of a track (10.2 % of the
      * beats the two share, over 80 tracks). In such a run the drone holds its root and the octave over it.
+     *
+     * Since 30.12.2026 under the key's minor third as well: the third harmonic of a fifth lies a semitone under it (F#
+     * under G in E minor), and a drone whose filter rests there sang it as loud as its root through an intro.
      */
     bool m_droneBare = false;
     /**
@@ -660,14 +663,14 @@ double leadArc( int archetype, int barInPhrase );
 const std::vector<int> *padVoicingAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
 
 /**
- * @brief Whether the pad holds the key's minor sixth in a bar (10.11.2026; MelodyContext::m_droneBare): the tone a
- *        semitone over the drone's fifth, read from the voicing the bar really plays.
+ * @brief Whether the pad holds the key's minor sixth or minor third in a bar (10.11.2026; MelodyContext::m_droneBare):
+ *        the tones a semitone over the drone's fifth and over its third harmonic, read from the voicing the bar plays.
  * @param[in] m           the melody's plan
  * @param[in] bp          the bar's plan
  * @param[in] barInTrack  the bar within the track
- * @return true when a pad tone of the bar is the minor sixth over the key
+ * @return true when a pad tone of the bar is one of the two
  */
-bool padHoldsMinorSixth( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
+bool padRubsDroneFifth( const MelodyPlan &m, const BarPlan &bp, int barInTrack );
 /**
  * @brief Composes one bar of the melodic parts.
  * @param[in] p          knob values (swing)
