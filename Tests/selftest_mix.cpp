@@ -711,6 +711,7 @@ void testSfx()
         q.parseText( "compose.sfx_amount=1 compose.track_bars=256 compose.level_match=Off master.auto_gain=Off master.auto_tone=Off" );
         Composer c( 303 );
         int      impacts = 0, misplaced = 0, shots = 0, risers = 0, sweeps = 0;
+        std::string where;   // the misplaced ones
         for ( int ti = 0; ti < 8; ++ti )
         {
             const TrackPlan t = c.track( q, ti );
@@ -733,6 +734,7 @@ void testSfx()
             for ( const SfxEvent &s : t.m_form.m_sfx )
             {
                 const double end = s.m_beat + s.m_length;
+                const int    before = misplaced;
                 if ( s.m_type == static_cast<int>( SfxTypeE::IMPACT ) )
                 {
                     ++impacts;
@@ -758,8 +760,12 @@ void testSfx()
                     if ( !isAt( dropBeats, end ) && !isAt( pdbEnd, end + 1.0 ) ) ++misplaced;
                 }
                 if ( s.m_type == static_cast<int>( SfxTypeE::SWEEP ) ) ++sweeps;
-                // Nothing of this track in its outro's bare bars (kick, bass and a hat).
-                if ( s.m_beat >= static_cast<double>( t.m_bars - 16 ) * BeatsPerBar - 1e-6 ) ++misplaced;
+                // Nothing of this track in its outro's bare bars (kick, bass and a hat): eight since 23.09.2026. (Here
+                // they were still sixteen, which no outro was short enough to show before the forms of 01.01.2027.)
+                if ( s.m_beat >= static_cast<double>( t.m_bars - OutroBareBars ) * BeatsPerBar - 1e-6 ) ++misplaced;
+                if ( misplaced > before )
+                    where += fmt( "; track %d of %d bars, type %d at bar %.2f to %.2f", ti + 1, t.m_bars, s.m_type,
+                                  s.m_beat / BeatsPerBar, end / BeatsPerBar );
             }
             // Beat 4 of every pre-drop break: the vocal (a voice chop) or a single laser zap.
             for ( double z : pdbEnd )
@@ -773,14 +779,18 @@ void testSfx()
                 if ( one )
                     ++shots;
                 else
+                {
                     ++misplaced;
+                    where += fmt( "; track %d, no vocal or zap on beat 4 before bar %.0f", ti + 1, z / BeatsPerBar );
+                }
             }
         }
         check(
             impacts > 0 && shots > 0 && risers > 0 && sweeps > 0 && misplaced == 0,
             "effects on the boundaries of the form: riser into the drop (or onto beat 4 of the pre-drop break), a vocal or a zap on that beat 4, impact on the drop, nothing in the outro's bare bars",
             fmt( "%d impacts, %d vocals or zaps on beat 4, %d risers, %d sweeps, %d misplaced", impacts, shots, risers,
-                 sweeps, misplaced ) );
+                 sweeps, misplaced ) +
+                where );
 
         // The preset bank (23.09.2026, round "SFX"; Sfx.h, SfxPreset; Tools/sfx_bank.py): 2048 presets in the
         // families of the effects strip, every field finite and inside its family's range; and in the score of
@@ -1993,7 +2003,7 @@ void testMaster()
  *
  * The listening seed of the user (864566672), its first buildup into the first drop, rendered twice
  * with the master's dynamics off: the whole mix, and the SFX strip alone (the mixer's mutes, exact by
- * testMixBalance (a2)). At the loudest 400 ms of the riser (bars 32 .. 40) and of the impact (bar 40)
+ * testMixBalance (a2)). At the loudest 400 ms of the riser (the buildup's last eight bars) and of the impact (the drop's first)
  * the strip's power is compared with the mix's in the same window. Before the per-type gains the riser
  * peaked 9.4 dB and the impact 14.9 dB under the mix (the round's measurement script, which designs
  * its K-weighting from the analogue prototypes; this check uses the standard's tabulated 48 kHz
@@ -2004,6 +2014,35 @@ void testSfxLevel()
 {
     section( "the drop's markers against the mix" );
     const double sr = 48000.0;
+    // Where they stand is read from the track's plan (01.01.2027: until then bars 80 and 112, which the eleven forms moved):
+    // the first buildup with a riser and an impact on the drop behind it, and the first breakdown out of a drop.
+    int dropBar = -1, breakBar = -1;
+    {
+        ParamStore      q;
+        Composer        c( 864566672ull );
+        const TrackPlan t = c.track( q, 0 );
+        const auto      has = [&]( SfxTypeE type, double from, double to )
+        {
+            for ( const SfxEvent &s : t.m_form.m_sfx )
+                if ( s.m_type == static_cast<int>( type ) && s.m_beat > from - 1e-6 && s.m_beat < to - 1e-6 ) return true;
+            return false;
+        };
+        for ( int i = 1; i < t.m_form.m_count; ++i )
+        {
+            const Section &before = t.m_form.m_section[i - 1], &sec = t.m_form.m_section[i];
+            const double   at = static_cast<double>( sec.m_startBar ) * BeatsPerBar;
+            if ( dropBar < 0 && before.m_type == SectionTypeE::BUILD && sec.m_type == SectionTypeE::DROP &&
+                 has( SfxTypeE::RISER, at - 16.0 * BeatsPerBar - 1.0, at ) && has( SfxTypeE::IMPACT, at, at + 1.0 ) )
+                dropBar = sec.m_startBar;
+            if ( breakBar < 0 && before.m_type == SectionTypeE::DROP && sec.m_type == SectionTypeE::BREAK &&
+                 has( SfxTypeE::DOWNLIFTER, at, at + 1.0 ) )
+                breakBar = sec.m_startBar;
+        }
+    }
+    check( dropBar > 8 && breakBar > 8, "the track has a marked drop and a marked breakdown",
+           fmt( "the drop at bar %d, the breakdown at bar %d", dropBar, breakBar ) );
+    if ( dropBar <= 8 || breakBar <= 8 ) return;
+    const int lastBar = std::max( dropBar + 2, breakBar + 6 );
     auto         render = [&]( bool solo )
     {
         auto e = std::make_unique<Engine>();
@@ -2016,12 +2055,10 @@ void testSfxLevel()
                 "mix.kick_mute=On mix.bass_mute=On mix.perc_mute=On mix.acid_mute=On mix.lead_mute=On "
                 "mix.arp_mute=On mix.pad_mute=On mix.texture_mute=On mix.vocal_mute=On mix.counter_mute=On mix.stab_mute=On mix.drone_mute=On" );
         Composer c( 864566672ull );
-        // 19.09.2026: the two-drop form -- buildup 1 at bars 65-80 (its riser arrives on beat 4 of bar 80),
-        // drop 1 at 81, the breakdown at 113 -- so the render runs to bar 118.
-        const TempoMap tm = c.tempoMap( e->params(), 118 );
+        const TempoMap tm = c.tempoMap( e->params(), lastBar );
         e->setTempoMap( tm );
         Conductor          cond( *e, c );
-        const uint64_t     total = static_cast<uint64_t>( tm.secondsAt( 118.0 * BeatsPerBar ) * sr );
+        const uint64_t     total = static_cast<uint64_t>( tm.secondsAt( static_cast<double>( lastBar ) * BeatsPerBar ) * sr );
         std::vector<float> L( 512 ), R( 512 ), p;
         p.reserve( static_cast<size_t>( total ) );
         // K-weighting with the coefficients ITU-R BS.1770-4 tabulates for 48 kHz (pre-filter shelf,
@@ -2086,7 +2123,7 @@ void testSfxLevel()
         }
         return best - windowDb( mix.first, at );
     };
-    const double riser = marker( 72.0, 79.75 ), impact = marker( 80.0, 81.0 );
+    const double riser = marker( dropBar - 8.0, dropBar - 0.25 ), impact = marker( dropBar, dropBar + 1.0 );
     check( riser > -8.0 && impact > -8.0,
            "the riser into the first drop and the impact on it stand within 8 dB of the mix at their loudest",
            fmt( "riser %+.1f dB, impact %+.1f dB against the mix in the same 400 ms (before the round: -9.4 and -14.9)",
@@ -2095,14 +2132,13 @@ void testSfxLevel()
     // level) and opens a breakdown, whose first beats are the cut -- there the mix *is* the effects, so
     // it is compared with the drop it follows instead: the loudest 400 ms of the downlifter against the
     // mean power of the eight bars before the break. With the types sharing one gain it would reach
-    // 4 dB under the drop; the table puts it about 12 under -- a fall, not a second drop. Track 1 of
-    // this seed breaks at bar 112 (the two-drop form; until 19.09.2026 at 72).
+    // 4 dB under the drop; the table puts it about 12 under -- a fall, not a second drop.
     double downPeak = -1e9, dropMean = 0.0;
     {
-        const size_t a = static_cast<size_t>( mix.second.secondsAt( 112.0 * BeatsPerBar ) * sr );
-        const size_t z = static_cast<size_t>( mix.second.secondsAt( 116.0 * BeatsPerBar ) * sr );
+        const size_t a = static_cast<size_t>( mix.second.secondsAt( static_cast<double>( breakBar ) * BeatsPerBar ) * sr );
+        const size_t z = static_cast<size_t>( mix.second.secondsAt( ( breakBar + 4.0 ) * BeatsPerBar ) * sr );
         for ( size_t i = a; i + win <= z; i += hop ) downPeak = std::max( downPeak, windowDb( sfx.first, i ) );
-        const size_t d0 = static_cast<size_t>( mix.second.secondsAt( 104.0 * BeatsPerBar ) * sr );
+        const size_t d0 = static_cast<size_t>( mix.second.secondsAt( ( breakBar - 8.0 ) * BeatsPerBar ) * sr );
         for ( size_t i = d0; i < a; ++i ) dropMean += mix.first[i];
         dropMean = 10.0 * std::log10( dropMean / static_cast<double>( a - d0 ) + 1e-30 );
     }

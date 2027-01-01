@@ -375,7 +375,9 @@ int main( int argc, char **argv )
         juce::MidiBuffer         midi;
         std::vector<double>      peak( static_cast<size_t>( buses ), 0.0 );
         bool                     finite = true;
-        // Up to forty seconds: a new playhead is a restart, and the set is planned at its bar before it sounds.
+        // A new playhead is a restart, and the set is planned at its bar, on a thread of its own, before it sounds. Until
+        // it does the blocks come at a host's pace, for up to three minutes (01.01.2027: on a busy computer forty seconds of
+        // blocks had run through in two, before that thread had got its turn).
         auto soundingNow = [&]
         {
             int k = 0;
@@ -383,9 +385,9 @@ int main( int argc, char **argv )
                 if ( peak[static_cast<size_t>( b )] > 0.001 ) ++k;
             return k;
         };
-        for ( int i = 0; i < 48000 * 40 / 256 && ( i < 48000 * 6 / 256 || peak[0] <= 0.05 || soundingNow() < 3 ); ++i )
+        for ( int i = 0; i < 48000 * 180 / 256 && ( i < 48000 * 6 / 256 || peak[0] <= 0.05 || soundingNow() < 3 ); ++i )
         {
-            if ( i % 16 == 0 ) juce::MessageManager::getInstance()->runDispatchLoopUntil( 5 );
+            if ( i % 16 == 0 || peak[0] <= 0.001 ) juce::MessageManager::getInstance()->runDispatchLoopUntil( 5 );
             buf.clear();
             midi.clear();
             instance->processBlock( buf, midi );

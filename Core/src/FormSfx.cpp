@@ -515,7 +515,7 @@ void makeFormSfx( FormPlan &f, uint64_t seed, float amount, float voiceDensity, 
         else if ( s.m_type == SectionTypeE::OUTRO )
         {
             // Into the outro a downlifter. Until 19.09.2026 an eight-bar sweep closed the track to mask the
-            // key change; the outro's last sixteen bars are now kick, bass and a hat only, the key changes
+            // key change; the outro's last bars (OutroBareBars) are now kick, bass and a hat only, the key changes
             // with the next track's kick and bass at the hand-over, and nothing is left there to mask.
             if ( i > 0 && mark() ) add( start, static_cast<float>( 4.0 * bar ), SfxTypeE::DOWNLIFTER );
         }
