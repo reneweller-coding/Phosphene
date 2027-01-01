@@ -16,7 +16,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.06\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.31\n",
+      "compose.gate_chance=0.31\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=144.0\n",
       2700.0 },
     { "Sacred Frequency", "Goa", "Warm-up", "1 hour, from Goa",
       "phosset 2\n"
@@ -35,7 +38,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=1.12\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.20\n",
+      "compose.gate_chance=0.20\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.0\n",
       3600.0 },
     { "Tribal Horizon", "Goa", "Warm-up", "90 min, from Goa",
       "phosset 2\n"
@@ -54,7 +60,10 @@
       "compose.perc_density=0.60\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       5400.0 },
     { "Vortex Mantra", "Goa", "Warm-up", "2 hours, from Goa",
       "phosset 2\n"
@@ -73,7 +82,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=A#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       7200.0 },
     { "Tribal Matrix", "Goa", "Warm-up", "45 min, from Goa",
       "phosset 2\n"
@@ -92,7 +104,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=147.5\n",
       2700.0 },
     { "Serpent Mirage", "Goa", "Warm-up", "1 hour, from Goa",
       "phosset 2\n"
@@ -111,7 +126,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=1.19\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=146.0\n",
       3600.0 },
     { "Lucid Current", "Goa", "Warm-up", "90 min, from Goa",
       "phosset 2\n"
@@ -130,7 +148,10 @@
       "compose.perc_density=0.52\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=D#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=148.0\n",
       5400.0 },
     { "Plasma Ascent", "Goa", "Warm-up", "2 hours, from Goa",
       "phosset 2\n"
@@ -149,7 +170,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=146.5\n",
       7200.0 },
     { "Golden Nexus", "Goa", "Warm-up", "45 min, from Goa",
       "phosset 2\n"
@@ -168,7 +192,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=145.0\n",
       2700.0 },
     { "Inner Sunrise", "Goa", "Warm-up", "1 hour, from Goa",
       "phosset 2\n"
@@ -187,7 +214,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=143.0\n",
       3600.0 },
     { "Inner Echo", "Goa", "Peak-Time", "45 min, from Goa",
       "phosset 2\n"
@@ -206,7 +236,10 @@
       "compose.perc_density=0.55\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=147.0\n",
       2700.0 },
     { "Jungle Dimension", "Goa", "Peak-Time", "1 hour, from Goa",
       "phosset 2\n"
@@ -225,7 +258,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.15\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=D#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=146.0\n",
       3600.0 },
     { "Fractal Horizon", "Goa", "Peak-Time", "90 min, from Goa",
       "phosset 2\n"
@@ -244,7 +280,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=D#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.5\n",
       5400.0 },
     { "Dream Gathering", "Goa", "Peak-Time", "2 hours, from Goa",
       "phosset 2\n"
@@ -263,7 +302,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.21\n",
+      "compose.gate_chance=0.21\n"
+      "compose.key=B\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=147.0\n",
       7200.0 },
     { "Hidden Echo", "Goa", "Peak-Time", "45 min, from Goa",
       "phosset 2\n"
@@ -282,7 +324,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       2700.0 },
     { "Galactic Flight", "Goa", "Peak-Time", "1 hour, from Goa",
       "phosset 2\n"
@@ -301,7 +346,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.38\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=147.0\n",
       3600.0 },
     { "Serpent Horizon", "Goa", "Peak-Time", "90 min, from Goa",
       "phosset 2\n"
@@ -320,7 +368,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=148.0\n",
       5400.0 },
     { "Orbital Bloom", "Goa", "Peak-Time", "2 hours, from Goa",
       "phosset 2\n"
@@ -339,7 +390,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.23\n",
+      "compose.gate_chance=0.23\n"
+      "compose.key=G\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=144.5\n",
       7200.0 },
     { "Inner Tribe", "Goa", "Peak-Time", "45 min, from Goa",
       "phosset 2\n"
@@ -358,7 +412,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=1.01\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.5\n",
       2700.0 },
     { "Velvet Wave", "Goa", "Peak-Time", "1 hour, from Goa",
       "phosset 2\n"
@@ -377,7 +434,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.08\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=144.0\n",
       3600.0 },
     { "Glowing Geometry", "Goa", "Morning", "1 hour, from Goa",
       "phosset 2\n"
@@ -396,7 +456,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.0\n",
       3600.0 },
     { "Serpent Echo", "Goa", "Morning", "90 min, from Goa",
       "phosset 2\n"
@@ -415,7 +478,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.12\n"
       "compose.squelch_chance=0.15\n"
-      "compose.gate_chance=0.49\n",
+      "compose.gate_chance=0.49\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=147.5\n",
       5400.0 },
     { "Glowing Current", "Goa", "Morning", "2 hours, from Goa",
       "phosset 2\n"
@@ -434,7 +500,10 @@
       "compose.perc_density=0.60\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.20\n"
-      "compose.gate_chance=0.50\n",
+      "compose.gate_chance=0.50\n"
+      "compose.key=G\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=144.5\n",
       7200.0 },
     { "Quantum Visions", "Goa", "Morning", "3 hours, from Goa",
       "phosset 2\n"
@@ -453,7 +522,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.5\n",
       10800.0 },
     { "Serpent Portal", "Goa", "Morning", "1 hour, from Goa",
       "phosset 2\n"
@@ -472,7 +544,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=146.5\n",
       3600.0 },
     { "Plasma Dimension", "Goa", "Morning", "90 min, from Goa",
       "phosset 2\n"
@@ -491,7 +566,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=145.0\n",
       5400.0 },
     { "Golden Gathering", "Goa", "Morning", "2 hours, from Goa",
       "phosset 2\n"
@@ -510,7 +588,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.5\n",
       7200.0 },
     { "Electric Engine", "Goa", "Morning", "3 hours, from Goa",
       "phosset 2\n"
@@ -529,7 +610,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.0\n",
       10800.0 },
     { "Astral Mirage", "Goa", "Morning", "1 hour, from Goa",
       "phosset 2\n"
@@ -548,7 +632,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.5\n",
       3600.0 },
     { "Neon Dragon", "Goa", "Morning", "90 min, from Goa",
       "phosset 2\n"
@@ -567,7 +654,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=146.0\n",
       5400.0 },
     { "Silver Wave", "Goa", "Closing", "45 min, from Goa",
       "phosset 2\n"
@@ -586,7 +676,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=147.5\n",
       2700.0 },
     { "Hidden Nexus", "Goa", "Closing", "1 hour, from Goa",
       "phosset 2\n"
@@ -605,7 +698,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=147.0\n",
       3600.0 },
     { "Twisted Fields", "Goa", "Closing", "90 min, from Goa",
       "phosset 2\n"
@@ -624,7 +720,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=146.0\n",
       5400.0 },
     { "Forest Dragon", "Goa", "Closing", "2 hours, from Goa",
       "phosset 2\n"
@@ -643,7 +742,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       7200.0 },
     { "Sonic Sanctuary", "Goa", "Closing", "45 min, from Goa",
       "phosset 2\n"
@@ -662,7 +764,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.20\n",
+      "compose.gate_chance=0.20\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=145.0\n",
       2700.0 },
     { "Jungle Fire", "Goa", "Closing", "1 hour, from Goa",
       "phosset 2\n"
@@ -681,7 +786,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=146.5\n",
       3600.0 },
     { "Plasma Ritual", "Goa", "Closing", "90 min, from Goa",
       "phosset 2\n"
@@ -700,7 +808,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.5\n",
       5400.0 },
     { "Hyper Eclipse", "Goa", "Closing", "2 hours, from Goa",
       "phosset 2\n"
@@ -719,7 +830,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=D#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=143.0\n",
       7200.0 },
     { "Mystic Garden", "Goa", "Closing", "45 min, from Goa",
       "phosset 2\n"
@@ -738,7 +852,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.5\n",
       2700.0 },
     { "Mandala Oracle", "Goa", "Closing", "1 hour, from Goa",
       "phosset 2\n"
@@ -757,7 +874,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=142.5\n",
       3600.0 },
     { "Ether Code", "Goa", "Flat", "30 min, from Goa",
       "phosset 2\n"
@@ -776,7 +896,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=145.5\n",
       1800.0 },
     { "Morphic Sanctuary", "Goa", "Flat", "45 min, from Goa",
       "phosset 2\n"
@@ -795,7 +918,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=146.5\n",
       2700.0 },
     { "Golden Dragon", "Goa", "Flat", "1 hour, from Goa",
       "phosset 2\n"
@@ -814,7 +940,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=145.5\n",
       3600.0 },
     { "Lotus Dragon", "Goa", "Flat", "90 min, from Goa",
       "phosset 2\n"
@@ -833,7 +962,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=143.0\n",
       5400.0 },
     { "Velvet Current", "Goa", "Flat", "30 min, from Goa",
       "phosset 2\n"
@@ -852,7 +984,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       1800.0 },
     { "Glowing Frequency", "Goa", "Flat", "45 min, from Goa",
       "phosset 2\n"
@@ -871,7 +1006,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.49\n",
+      "compose.gate_chance=0.49\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=142.5\n",
       2700.0 },
     { "Phantom Labyrinth", "Goa", "Flat", "1 hour, from Goa",
       "phosset 2\n"
@@ -890,7 +1028,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=145.5\n",
       3600.0 },
     { "Lotus Code", "Goa", "Flat", "90 min, from Goa",
       "phosset 2\n"
@@ -909,7 +1050,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=147.0\n",
       5400.0 },
     { "Nebula Portal", "Goa", "Flat", "30 min, from Goa",
       "phosset 2\n"
@@ -928,7 +1072,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=0.85\n"
       "compose.squelch_chance=0.27\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       1800.0 },
     { "Hidden Bloom", "Goa", "Flat", "45 min, from Goa",
       "phosset 2\n"
@@ -947,7 +1094,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.17\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.0\n",
       2700.0 },
     { "Velvet Flight", "Goa", "Long night", "5 hours, Peak-Time from Goa",
       "phosset 2\n"
@@ -966,7 +1116,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=147.0\n",
       18000.0 },
     { "Silver Frequency", "Goa", "Long night", "5 hours, Closing from Goa",
       "phosset 2\n"
@@ -985,7 +1138,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=D#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=144.0\n",
       18000.0 },
     { "Sonic Mirage", "Full-On", "Warm-up", "45 min, from Full-On",
       "phosset 2\n"
@@ -1004,7 +1160,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.5\n",
       2700.0 },
     { "Forest Eclipse", "Full-On", "Warm-up", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1023,7 +1182,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.41\n",
+      "compose.gate_chance=0.41\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=145.0\n",
       3600.0 },
     { "Endless Frequency", "Full-On", "Warm-up", "90 min, from Full-On",
       "phosset 2\n"
@@ -1042,7 +1204,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.5\n",
       5400.0 },
     { "Endless Signal", "Full-On", "Warm-up", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1061,7 +1226,10 @@
       "compose.perc_density=0.47\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.5\n",
       7200.0 },
     { "Astral Engine", "Full-On", "Warm-up", "45 min, from Full-On",
       "phosset 2\n"
@@ -1080,7 +1248,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.91\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=145.0\n",
       2700.0 },
     { "Fractal Vision", "Full-On", "Warm-up", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1099,7 +1270,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=145.0\n",
       3600.0 },
     { "Silver Echo", "Full-On", "Warm-up", "90 min, from Full-On",
       "phosset 2\n"
@@ -1118,7 +1292,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=0.91\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.49\n",
+      "compose.gate_chance=0.49\n"
+      "compose.key=B\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=142.0\n",
       5400.0 },
     { "Golden Pulse", "Full-On", "Warm-up", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1137,7 +1314,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=146.0\n",
       7200.0 },
     { "Morphic Garden", "Full-On", "Warm-up", "45 min, from Full-On",
       "phosset 2\n"
@@ -1156,7 +1336,10 @@
       "compose.perc_density=0.47\n"
       "compose.melody_temperature=0.98\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=D#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.5\n",
       2700.0 },
     { "Jungle Spiral", "Full-On", "Warm-up", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1175,7 +1358,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=144.5\n",
       3600.0 },
     { "Nebula Horizon", "Full-On", "Peak-Time", "45 min, from Full-On",
       "phosset 2\n"
@@ -1194,7 +1380,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.01\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=B\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.0\n",
       2700.0 },
     { "Sacred Dimension", "Full-On", "Peak-Time", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1213,7 +1402,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=F#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.5\n",
       3600.0 },
     { "Infrared Current", "Full-On", "Peak-Time", "90 min, from Full-On",
       "phosset 2\n"
@@ -1232,7 +1424,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=G#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=142.0\n",
       5400.0 },
     { "Spiral Fields", "Full-On", "Peak-Time", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1251,7 +1446,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=A\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=145.0\n",
       7200.0 },
     { "Hidden Awakening", "Full-On", "Peak-Time", "45 min, from Full-On",
       "phosset 2\n"
@@ -1270,7 +1468,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=143.5\n",
       2700.0 },
     { "Jungle Ritual", "Full-On", "Peak-Time", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1289,7 +1490,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.85\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=E\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.5\n",
       3600.0 },
     { "Emerald Frequency", "Full-On", "Peak-Time", "90 min, from Full-On",
       "phosset 2\n"
@@ -1308,7 +1512,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.5\n",
       5400.0 },
     { "Mandala Circuit", "Full-On", "Peak-Time", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1327,7 +1534,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.0\n",
       7200.0 },
     { "Hyper Rain", "Full-On", "Peak-Time", "45 min, from Full-On",
       "phosset 2\n"
@@ -1346,7 +1556,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.20\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.0\n",
       2700.0 },
     { "Lucid Rain", "Full-On", "Peak-Time", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1365,7 +1578,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=B\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=145.0\n",
       3600.0 },
     { "Twisted Sunrise", "Full-On", "Morning", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1384,7 +1600,10 @@
       "compose.perc_density=0.65\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.41\n",
+      "compose.gate_chance=0.41\n"
+      "compose.key=D#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=145.0\n",
       3600.0 },
     { "Inner Code", "Full-On", "Morning", "90 min, from Full-On",
       "phosset 2\n"
@@ -1403,7 +1622,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=144.0\n",
       5400.0 },
     { "Hidden Mantra", "Full-On", "Morning", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1422,7 +1644,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.5\n",
       7200.0 },
     { "Sonic Ritual", "Full-On", "Morning", "3 hours, from Full-On",
       "phosset 2\n"
@@ -1441,7 +1666,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.27\n"
-      "compose.gate_chance=0.20\n",
+      "compose.gate_chance=0.20\n"
+      "compose.key=D#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.5\n",
       10800.0 },
     { "Sacred Vision", "Full-On", "Morning", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1460,7 +1688,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=1.09\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=145.5\n",
       3600.0 },
     { "Outer Flight", "Full-On", "Morning", "90 min, from Full-On",
       "phosset 2\n"
@@ -1479,7 +1710,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.88\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=143.5\n",
       5400.0 },
     { "Prism Frequency", "Full-On", "Morning", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1498,7 +1732,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.5\n",
       7200.0 },
     { "Velvet Labyrinth", "Full-On", "Morning", "3 hours, from Full-On",
       "phosset 2\n"
@@ -1517,7 +1754,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=145.5\n",
       10800.0 },
     { "Spiral Circuit", "Full-On", "Morning", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1536,7 +1776,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=144.0\n",
       3600.0 },
     { "Tribal Labyrinth", "Full-On", "Morning", "90 min, from Full-On",
       "phosset 2\n"
@@ -1555,7 +1798,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.5\n",
       5400.0 },
     { "Crystal Tribe", "Full-On", "Closing", "45 min, from Full-On",
       "phosset 2\n"
@@ -1574,7 +1820,10 @@
       "compose.perc_density=0.75\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=145.5\n",
       2700.0 },
     { "Liquid Spectrum", "Full-On", "Closing", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1593,7 +1842,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=1.12\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=145.0\n",
       3600.0 },
     { "Outer Vision", "Full-On", "Closing", "90 min, from Full-On",
       "phosset 2\n"
@@ -1612,7 +1864,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=146.0\n",
       5400.0 },
     { "Plasma Vision", "Full-On", "Closing", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1631,7 +1886,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=A#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.0\n",
       7200.0 },
     { "Liquid Fields", "Full-On", "Closing", "45 min, from Full-On",
       "phosset 2\n"
@@ -1650,7 +1908,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.0\n",
       2700.0 },
     { "Electric Gathering", "Full-On", "Closing", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1669,7 +1930,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=F\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=144.5\n",
       3600.0 },
     { "Fractal Dragon", "Full-On", "Closing", "90 min, from Full-On",
       "phosset 2\n"
@@ -1688,7 +1952,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=145.0\n",
       5400.0 },
     { "Lucid Dragon", "Full-On", "Closing", "2 hours, from Full-On",
       "phosset 2\n"
@@ -1707,7 +1974,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.50\n",
+      "compose.gate_chance=0.50\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=142.0\n",
       7200.0 },
     { "Ancient Frequency", "Full-On", "Closing", "45 min, from Full-On",
       "phosset 2\n"
@@ -1726,7 +1996,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=145.0\n",
       2700.0 },
     { "Glowing Tribe", "Full-On", "Closing", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1745,7 +2018,10 @@
       "compose.perc_density=0.55\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.41\n",
+      "compose.gate_chance=0.41\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.5\n",
       3600.0 },
     { "Endless Fields", "Full-On", "Flat", "30 min, from Full-On",
       "phosset 2\n"
@@ -1764,7 +2040,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.5\n",
       1800.0 },
     { "Vortex Gateway", "Full-On", "Flat", "45 min, from Full-On",
       "phosset 2\n"
@@ -1783,7 +2062,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=D\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=144.5\n",
       2700.0 },
     { "Burning Equinox", "Full-On", "Flat", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1802,7 +2084,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=E\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=145.5\n",
       3600.0 },
     { "Galactic Waters", "Full-On", "Flat", "90 min, from Full-On",
       "phosset 2\n"
@@ -1821,7 +2106,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=142.5\n",
       5400.0 },
     { "Burning Totem", "Full-On", "Flat", "30 min, from Full-On",
       "phosset 2\n"
@@ -1840,7 +2128,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.31\n",
+      "compose.gate_chance=0.31\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=143.0\n",
       1800.0 },
     { "Orbital Ascent", "Full-On", "Flat", "45 min, from Full-On",
       "phosset 2\n"
@@ -1859,7 +2150,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.31\n",
+      "compose.gate_chance=0.31\n"
+      "compose.key=D#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.0\n",
       2700.0 },
     { "Emerald Totem", "Full-On", "Flat", "1 hour, from Full-On",
       "phosset 2\n"
@@ -1878,7 +2172,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=D#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=146.0\n",
       3600.0 },
     { "Emerald Oracle", "Full-On", "Flat", "90 min, from Full-On",
       "phosset 2\n"
@@ -1897,7 +2194,10 @@
       "compose.perc_density=0.65\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=145.5\n",
       5400.0 },
     { "Solar Tribe", "Full-On", "Flat", "30 min, from Full-On",
       "phosset 2\n"
@@ -1916,7 +2216,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=143.5\n",
       1800.0 },
     { "Dream Current", "Full-On", "Flat", "45 min, from Full-On",
       "phosset 2\n"
@@ -1935,7 +2238,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=A#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=145.0\n",
       2700.0 },
     { "Morphic Wave", "Full-On", "Long night", "5 hours, Morning from Full-On",
       "phosset 2\n"
@@ -1954,7 +2260,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=142.5\n",
       18000.0 },
     { "Electric Fields", "Progressive", "Warm-up", "45 min, from Progressive",
       "phosset 2\n"
@@ -1973,7 +2282,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=F#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=136.0\n",
       2700.0 },
     { "Desert Waters", "Progressive", "Warm-up", "1 hour, from Progressive",
       "phosset 2\n"
@@ -1992,7 +2304,10 @@
       "compose.perc_density=0.60\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=137.0\n",
       3600.0 },
     { "Endless Vision", "Progressive", "Warm-up", "90 min, from Progressive",
       "phosset 2\n"
@@ -2011,7 +2326,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.0\n",
       5400.0 },
     { "Lotus Sunrise", "Progressive", "Warm-up", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2030,7 +2348,10 @@
       "compose.perc_density=0.52\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=B\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       7200.0 },
     { "Emerald Echo", "Progressive", "Warm-up", "45 min, from Progressive",
       "phosset 2\n"
@@ -2049,7 +2370,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=137.5\n",
       2700.0 },
     { "Velvet Matrix", "Progressive", "Warm-up", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2068,7 +2392,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       3600.0 },
     { "Endless Spiral", "Progressive", "Warm-up", "90 min, from Progressive",
       "phosset 2\n"
@@ -2087,7 +2414,10 @@
       "compose.perc_density=0.65\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=A\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.5\n",
       5400.0 },
     { "Lucid Gateway", "Progressive", "Warm-up", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2106,7 +2436,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=E\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.0\n",
       7200.0 },
     { "Lucid Flight", "Progressive", "Warm-up", "45 min, from Progressive",
       "phosset 2\n"
@@ -2125,7 +2458,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.38\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.0\n",
       2700.0 },
     { "Outer Dawn", "Progressive", "Warm-up", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2144,7 +2480,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=B\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.5\n",
       3600.0 },
     { "Ancient Dragon", "Progressive", "Peak-Time", "45 min, from Progressive",
       "phosset 2\n"
@@ -2163,7 +2502,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=E\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       2700.0 },
     { "Burning Mirage", "Progressive", "Peak-Time", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2182,7 +2524,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=135.5\n",
       3600.0 },
     { "Dream Journey", "Progressive", "Peak-Time", "90 min, from Progressive",
       "phosset 2\n"
@@ -2201,7 +2546,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=1.12\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=A\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.0\n",
       5400.0 },
     { "Spiral Ascent", "Progressive", "Peak-Time", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2220,7 +2568,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.20\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=F\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.0\n",
       7200.0 },
     { "Cosmic Bloom", "Progressive", "Peak-Time", "45 min, from Progressive",
       "phosset 2\n"
@@ -2239,7 +2590,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.12\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.23\n",
+      "compose.gate_chance=0.23\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=135.0\n",
       2700.0 },
     { "Quantum Labyrinth", "Progressive", "Peak-Time", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2258,7 +2612,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=135.5\n",
       3600.0 },
     { "Cosmic Gathering", "Progressive", "Peak-Time", "90 min, from Progressive",
       "phosset 2\n"
@@ -2277,7 +2634,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.5\n",
       5400.0 },
     { "Prism Mirage", "Progressive", "Peak-Time", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2296,7 +2656,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.22\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=F\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       7200.0 },
     { "Liquid Spiral", "Progressive", "Peak-Time", "45 min, from Progressive",
       "phosset 2\n"
@@ -2315,7 +2678,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       2700.0 },
     { "Temple Tribe", "Progressive", "Peak-Time", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2334,7 +2700,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.01\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.5\n",
       3600.0 },
     { "Twisted Labyrinth", "Progressive", "Morning", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2353,7 +2722,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=137.5\n",
       3600.0 },
     { "Emerald Fields", "Progressive", "Morning", "90 min, from Progressive",
       "phosset 2\n"
@@ -2372,7 +2744,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.19\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=135.0\n",
       5400.0 },
     { "Ether Flight", "Progressive", "Morning", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2391,7 +2766,10 @@
       "compose.perc_density=0.46\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       7200.0 },
     { "Spiral Gateway", "Progressive", "Morning", "3 hours, from Progressive",
       "phosset 2\n"
@@ -2410,7 +2788,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=B\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=138.0\n",
       10800.0 },
     { "Neon Circuit", "Progressive", "Morning", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2429,7 +2810,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=0.91\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=137.5\n",
       3600.0 },
     { "Endless Mirage", "Progressive", "Morning", "90 min, from Progressive",
       "phosset 2\n"
@@ -2448,7 +2832,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.01\n"
       "compose.squelch_chance=0.33\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.5\n",
       5400.0 },
     { "Twisted Tribe", "Progressive", "Morning", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2467,7 +2854,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.0\n",
       7200.0 },
     { "Glowing Nexus", "Progressive", "Morning", "3 hours, from Progressive",
       "phosset 2\n"
@@ -2486,7 +2876,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.5\n",
       10800.0 },
     { "Sonic Awakening", "Progressive", "Morning", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2505,7 +2898,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       3600.0 },
     { "Sacred Fields", "Progressive", "Morning", "90 min, from Progressive",
       "phosset 2\n"
@@ -2524,7 +2920,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=A\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.5\n",
       5400.0 },
     { "Indigo Sanctuary", "Progressive", "Closing", "45 min, from Progressive",
       "phosset 2\n"
@@ -2543,7 +2942,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.17\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.5\n",
       2700.0 },
     { "Ultraviolet Fire", "Progressive", "Closing", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2562,7 +2964,10 @@
       "compose.perc_density=0.60\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=137.0\n",
       3600.0 },
     { "Jungle Code", "Progressive", "Closing", "90 min, from Progressive",
       "phosset 2\n"
@@ -2581,7 +2986,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.01\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=A#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=136.0\n",
       5400.0 },
     { "Silver Gathering", "Progressive", "Closing", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2600,7 +3008,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.21\n",
+      "compose.gate_chance=0.21\n"
+      "compose.key=F\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.5\n",
       7200.0 },
     { "Lotus Paradox", "Progressive", "Closing", "45 min, from Progressive",
       "phosset 2\n"
@@ -2619,7 +3030,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.5\n",
       2700.0 },
     { "Lucid Vision", "Progressive", "Closing", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2638,7 +3052,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.0\n",
       3600.0 },
     { "Mandala Dimension", "Progressive", "Closing", "90 min, from Progressive",
       "phosset 2\n"
@@ -2657,7 +3074,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=135.5\n",
       5400.0 },
     { "Orbital Fields", "Progressive", "Closing", "2 hours, from Progressive",
       "phosset 2\n"
@@ -2676,7 +3096,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=0.87\n"
       "compose.squelch_chance=0.27\n"
-      "compose.gate_chance=0.23\n",
+      "compose.gate_chance=0.23\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       7200.0 },
     { "Ether Eclipse", "Progressive", "Closing", "45 min, from Progressive",
       "phosset 2\n"
@@ -2695,7 +3118,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=136.5\n",
       2700.0 },
     { "Spiral Engine", "Progressive", "Closing", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2714,7 +3140,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=137.0\n",
       3600.0 },
     { "Inner Dragon", "Progressive", "Flat", "30 min, from Progressive",
       "phosset 2\n"
@@ -2733,7 +3162,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.23\n",
+      "compose.gate_chance=0.23\n"
+      "compose.key=B\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=137.5\n",
       1800.0 },
     { "Inner Spectrum", "Progressive", "Flat", "45 min, from Progressive",
       "phosset 2\n"
@@ -2752,7 +3184,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=138.0\n",
       2700.0 },
     { "Cosmic Gateway", "Progressive", "Flat", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2771,7 +3206,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=G#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.5\n",
       3600.0 },
     { "Burning Geometry", "Progressive", "Flat", "90 min, from Progressive",
       "phosset 2\n"
@@ -2790,7 +3228,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=G\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=138.0\n",
       5400.0 },
     { "Morphic Waters", "Progressive", "Flat", "30 min, from Progressive",
       "phosset 2\n"
@@ -2809,7 +3250,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=E\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.0\n",
       1800.0 },
     { "Crystal Vision", "Progressive", "Flat", "45 min, from Progressive",
       "phosset 2\n"
@@ -2828,7 +3272,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=137.0\n",
       2700.0 },
     { "Crystal Dimension", "Progressive", "Flat", "1 hour, from Progressive",
       "phosset 2\n"
@@ -2847,7 +3294,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=136.5\n",
       3600.0 },
     { "Endless Labyrinth", "Progressive", "Flat", "90 min, from Progressive",
       "phosset 2\n"
@@ -2866,7 +3316,10 @@
       "compose.perc_density=0.60\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.41\n",
+      "compose.gate_chance=0.41\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.5\n",
       5400.0 },
     { "Nebula Dawn", "Progressive", "Flat", "30 min, from Progressive",
       "phosset 2\n"
@@ -2885,7 +3338,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=F\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=138.0\n",
       1800.0 },
     { "Infrared Code", "Progressive", "Flat", "45 min, from Progressive",
       "phosset 2\n"
@@ -2904,7 +3360,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=135.5\n",
       2700.0 },
     { "Silver Horizon", "Progressive", "Long night", "5 hours, Warm-up from Progressive",
       "phosset 2\n"
@@ -2923,7 +3382,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=F#\n"
+      "compose.scale=Dorian\n"
+      "compose.bpm=136.0\n",
       18000.0 },
     { "Velvet Totem", "Dark Forest", "Warm-up", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -2942,7 +3404,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=D\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=151.5\n",
       2700.0 },
     { "Serpent Bloom", "Dark Forest", "Warm-up", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -2961,7 +3426,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=152.5\n",
       3600.0 },
     { "Vortex Geometry", "Dark Forest", "Warm-up", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -2980,7 +3448,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=0.88\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.44\n",
+      "compose.gate_chance=0.44\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=148.0\n",
       5400.0 },
     { "Neon Spectrum", "Dark Forest", "Warm-up", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -2999,7 +3470,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=1.06\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.49\n",
+      "compose.gate_chance=0.49\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=154.0\n",
       7200.0 },
     { "Dream Signal", "Dark Forest", "Warm-up", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3018,7 +3492,10 @@
       "compose.perc_density=0.55\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=149.5\n",
       2700.0 },
     { "Lotus Gateway", "Dark Forest", "Warm-up", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3037,7 +3514,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=G#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=151.5\n",
       3600.0 },
     { "Sacred Engine", "Dark Forest", "Warm-up", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3056,7 +3536,10 @@
       "compose.perc_density=0.65\n"
       "compose.melody_temperature=0.85\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=152.5\n",
       5400.0 },
     { "Galactic Equinox", "Dark Forest", "Warm-up", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3075,7 +3558,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=153.0\n",
       7200.0 },
     { "Temple Waters", "Dark Forest", "Warm-up", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3094,7 +3580,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=F\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=150.0\n",
       2700.0 },
     { "Astral Code", "Dark Forest", "Warm-up", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3113,7 +3602,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=151.0\n",
       3600.0 },
     { "Jungle Circuit", "Dark Forest", "Peak-Time", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3132,7 +3624,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.08\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=154.5\n",
       2700.0 },
     { "Forest Dawn", "Dark Forest", "Peak-Time", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3151,7 +3646,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=151.5\n",
       3600.0 },
     { "Morphic Machine", "Dark Forest", "Peak-Time", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3170,7 +3668,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.09\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=G#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=153.5\n",
       5400.0 },
     { "Lucid Labyrinth", "Dark Forest", "Peak-Time", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3189,7 +3690,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.05\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=149.0\n",
       7200.0 },
     { "Tribal Nexus", "Dark Forest", "Peak-Time", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3208,7 +3712,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=154.0\n",
       2700.0 },
     { "Endless Sunrise", "Dark Forest", "Peak-Time", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3227,7 +3734,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.50\n",
+      "compose.gate_chance=0.50\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=153.5\n",
       3600.0 },
     { "Velvet Oracle", "Dark Forest", "Peak-Time", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3246,7 +3756,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=152.0\n",
       5400.0 },
     { "Mandala Rain", "Dark Forest", "Peak-Time", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3265,7 +3778,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.20\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=153.5\n",
       7200.0 },
     { "Sacred Garden", "Dark Forest", "Peak-Time", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3284,7 +3800,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=151.0\n",
       2700.0 },
     { "Endless Portal", "Dark Forest", "Peak-Time", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3303,7 +3822,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.09\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=D#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=152.5\n",
       3600.0 },
     { "Forest Current", "Dark Forest", "Morning", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3322,7 +3844,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.18\n"
-      "compose.gate_chance=0.37\n",
+      "compose.gate_chance=0.37\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=148.5\n",
       3600.0 },
     { "Dream Garden", "Dark Forest", "Morning", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3341,7 +3866,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=152.5\n",
       5400.0 },
     { "Phantom Nexus", "Dark Forest", "Morning", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3360,7 +3888,10 @@
       "compose.perc_density=0.52\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=152.0\n",
       7200.0 },
     { "Tribal Totem", "Dark Forest", "Morning", "3 hours, from Dark Forest",
       "phosset 2\n"
@@ -3379,7 +3910,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=A\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=150.0\n",
       10800.0 },
     { "Crystal Dawn", "Dark Forest", "Morning", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3398,7 +3932,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.20\n",
+      "compose.gate_chance=0.20\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=154.5\n",
       3600.0 },
     { "Solar Totem", "Dark Forest", "Morning", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3417,7 +3954,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=152.0\n",
       5400.0 },
     { "Outer Eclipse", "Dark Forest", "Morning", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3436,7 +3976,10 @@
       "compose.perc_density=0.47\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=A#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=152.0\n",
       7200.0 },
     { "Plasma Sanctuary", "Dark Forest", "Morning", "3 hours, from Dark Forest",
       "phosset 2\n"
@@ -3455,7 +3998,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=F#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=154.5\n",
       10800.0 },
     { "Plasma Spectrum", "Dark Forest", "Morning", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3474,7 +4020,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.37\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=151.0\n",
       3600.0 },
     { "Mandala Portal", "Dark Forest", "Morning", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3493,7 +4042,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=151.0\n",
       5400.0 },
     { "Forest Fire", "Dark Forest", "Closing", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3512,7 +4064,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.08\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=150.0\n",
       2700.0 },
     { "Nebula Dragon", "Dark Forest", "Closing", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3531,7 +4086,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=F\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=148.5\n",
       3600.0 },
     { "Sacred Eclipse", "Dark Forest", "Closing", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3550,7 +4108,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=149.0\n",
       5400.0 },
     { "Electric Sanctuary", "Dark Forest", "Closing", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3569,7 +4130,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=0.86\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=G\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=153.0\n",
       7200.0 },
     { "Orbital Mantra", "Dark Forest", "Closing", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3588,7 +4152,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=A#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=149.0\n",
       2700.0 },
     { "Forest Vision", "Dark Forest", "Closing", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3607,7 +4174,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=0.98\n"
       "compose.squelch_chance=0.42\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=152.0\n",
       3600.0 },
     { "Ancient Circuit", "Dark Forest", "Closing", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3626,7 +4196,10 @@
       "compose.perc_density=0.56\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=D#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=151.5\n",
       5400.0 },
     { "Mandala Geometry", "Dark Forest", "Closing", "2 hours, from Dark Forest",
       "phosset 2\n"
@@ -3645,7 +4218,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=151.0\n",
       7200.0 },
     { "Ultraviolet Circuit", "Dark Forest", "Closing", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3664,7 +4240,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.38\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=153.0\n",
       2700.0 },
     { "Emerald Spectrum", "Dark Forest", "Closing", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3683,7 +4262,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.40\n",
+      "compose.gate_chance=0.40\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=150.0\n",
       3600.0 },
     { "Velvet Bloom", "Dark Forest", "Flat", "30 min, from Dark Forest",
       "phosset 2\n"
@@ -3702,7 +4284,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.38\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=154.0\n",
       1800.0 },
     { "Ultraviolet Spiral", "Dark Forest", "Flat", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3721,7 +4306,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.50\n",
+      "compose.gate_chance=0.50\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=148.5\n",
       2700.0 },
     { "Mystic Mantra", "Dark Forest", "Flat", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3740,7 +4328,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=151.0\n",
       3600.0 },
     { "Orbital Sanctuary", "Dark Forest", "Flat", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3759,7 +4350,10 @@
       "compose.perc_density=0.50\n"
       "compose.melody_temperature=0.88\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=152.5\n",
       5400.0 },
     { "Solar Wave", "Dark Forest", "Flat", "30 min, from Dark Forest",
       "phosset 2\n"
@@ -3778,7 +4372,10 @@
       "compose.perc_density=0.65\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=151.0\n",
       1800.0 },
     { "Hidden Dragon", "Dark Forest", "Flat", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3797,7 +4394,10 @@
       "compose.perc_density=0.75\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=153.0\n",
       2700.0 },
     { "Vortex Signal", "Dark Forest", "Flat", "1 hour, from Dark Forest",
       "phosset 2\n"
@@ -3816,7 +4416,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=148.5\n",
       3600.0 },
     { "Ultraviolet Garden", "Dark Forest", "Flat", "90 min, from Dark Forest",
       "phosset 2\n"
@@ -3835,7 +4438,10 @@
       "compose.perc_density=0.55\n"
       "compose.melody_temperature=0.97\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=151.5\n",
       5400.0 },
     { "Electric Eclipse", "Dark Forest", "Flat", "30 min, from Dark Forest",
       "phosset 2\n"
@@ -3854,7 +4460,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.20\n",
+      "compose.gate_chance=0.20\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=154.5\n",
       1800.0 },
     { "Ether Horizon", "Dark Forest", "Flat", "45 min, from Dark Forest",
       "phosset 2\n"
@@ -3873,7 +4482,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=151.5\n",
       2700.0 },
     { "Serpent Oracle", "Dark Forest", "Long night", "5 hours, Peak-Time from Dark Forest",
       "phosset 2\n"
@@ -3892,7 +4504,10 @@
       "compose.perc_density=0.75\n"
       "compose.melody_temperature=1.07\n"
       "compose.squelch_chance=0.17\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=G#\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=150.0\n",
       18000.0 },
     { "Plasma Mirage", "Hi-Tech", "Warm-up", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -3911,7 +4526,10 @@
       "compose.perc_density=0.49\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=A\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=166.5\n",
       2700.0 },
     { "Liquid Mirage", "Hi-Tech", "Warm-up", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -3930,7 +4548,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.00\n"
       "compose.squelch_chance=0.40\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=163.0\n",
       3600.0 },
     { "Golden Engine", "Hi-Tech", "Warm-up", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -3949,7 +4570,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=162.5\n",
       5400.0 },
     { "Fractal Engine", "Hi-Tech", "Warm-up", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -3968,7 +4592,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=167.0\n",
       7200.0 },
     { "Crystal Ritual", "Hi-Tech", "Warm-up", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -3987,7 +4614,10 @@
       "compose.perc_density=0.66\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=162.0\n",
       2700.0 },
     { "Cosmic Equinox", "Hi-Tech", "Warm-up", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4006,7 +4636,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.08\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=165.0\n",
       3600.0 },
     { "Sonic Current", "Hi-Tech", "Warm-up", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4025,7 +4658,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.15\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.48\n",
+      "compose.gate_chance=0.48\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=165.5\n",
       5400.0 },
     { "Indigo Labyrinth", "Hi-Tech", "Warm-up", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4044,7 +4680,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=169.0\n",
       7200.0 },
     { "Sacred Labyrinth", "Hi-Tech", "Warm-up", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4063,7 +4702,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.16\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=163.5\n",
       2700.0 },
     { "Inner Rain", "Hi-Tech", "Warm-up", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4082,7 +4724,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=G#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=167.0\n",
       3600.0 },
     { "Outer Oracle", "Hi-Tech", "Peak-Time", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4101,7 +4746,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=1.06\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.31\n",
+      "compose.gate_chance=0.31\n"
+      "compose.key=B\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=163.0\n",
       2700.0 },
     { "Ether Tribe", "Hi-Tech", "Peak-Time", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4120,7 +4768,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=168.5\n",
       3600.0 },
     { "Tribal Oracle", "Hi-Tech", "Peak-Time", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4139,7 +4790,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=161.5\n",
       5400.0 },
     { "Temple Dimension", "Hi-Tech", "Peak-Time", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4158,7 +4812,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.44\n"
-      "compose.gate_chance=0.32\n",
+      "compose.gate_chance=0.32\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=169.0\n",
       7200.0 },
     { "Lucid Sunrise", "Hi-Tech", "Peak-Time", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4177,7 +4834,10 @@
       "compose.perc_density=0.71\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.27\n"
-      "compose.gate_chance=0.22\n",
+      "compose.gate_chance=0.22\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=168.5\n",
       2700.0 },
     { "Mystic Echo", "Hi-Tech", "Peak-Time", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4196,7 +4856,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.41\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=E\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=168.0\n",
       3600.0 },
     { "Spiral Wave", "Hi-Tech", "Peak-Time", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4215,7 +4878,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=1.19\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=163.0\n",
       5400.0 },
     { "Solar Gathering", "Hi-Tech", "Peak-Time", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4234,7 +4900,10 @@
       "compose.perc_density=0.64\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=161.5\n",
       7200.0 },
     { "Jungle Tribe", "Hi-Tech", "Peak-Time", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4253,7 +4922,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=F#\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=168.5\n",
       2700.0 },
     { "Velvet Mantra", "Hi-Tech", "Peak-Time", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4272,7 +4944,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.45\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=165.0\n",
       3600.0 },
     { "Vortex Spectrum", "Hi-Tech", "Morning", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4291,7 +4966,10 @@
       "compose.perc_density=0.69\n"
       "compose.melody_temperature=0.88\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.28\n",
+      "compose.gate_chance=0.28\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=163.5\n",
       3600.0 },
     { "Golden Totem", "Hi-Tech", "Morning", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4310,7 +4988,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=1.13\n"
       "compose.squelch_chance=0.25\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=B\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=167.0\n",
       5400.0 },
     { "Plasma Equinox", "Hi-Tech", "Morning", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4329,7 +5010,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.15\n"
-      "compose.gate_chance=0.30\n",
+      "compose.gate_chance=0.30\n"
+      "compose.key=F\n"
+      "compose.scale=Double Harmonic\n"
+      "compose.bpm=164.0\n",
       7200.0 },
     { "Inner Engine", "Hi-Tech", "Morning", "3 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4348,7 +5032,10 @@
       "compose.perc_density=0.63\n"
       "compose.melody_temperature=1.08\n"
       "compose.squelch_chance=0.15\n"
-      "compose.gate_chance=0.36\n",
+      "compose.gate_chance=0.36\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=162.5\n",
       10800.0 },
     { "Twisted Spectrum", "Hi-Tech", "Morning", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4367,7 +5054,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.34\n",
+      "compose.gate_chance=0.34\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=163.5\n",
       3600.0 },
     { "Spiral Mirage", "Hi-Tech", "Morning", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4386,7 +5076,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.24\n"
-      "compose.gate_chance=0.39\n",
+      "compose.gate_chance=0.39\n"
+      "compose.key=G#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=166.0\n",
       5400.0 },
     { "Golden Kingdom", "Hi-Tech", "Morning", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4405,7 +5098,10 @@
       "compose.perc_density=0.74\n"
       "compose.melody_temperature=1.20\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.38\n",
+      "compose.gate_chance=0.38\n"
+      "compose.key=B\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=162.5\n",
       7200.0 },
     { "Desert Dimension", "Hi-Tech", "Morning", "3 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4424,7 +5120,10 @@
       "compose.perc_density=0.59\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.28\n"
-      "compose.gate_chance=0.41\n",
+      "compose.gate_chance=0.41\n"
+      "compose.key=F#\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=163.0\n",
       10800.0 },
     { "Hidden Frequency", "Hi-Tech", "Morning", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4443,7 +5142,10 @@
       "compose.perc_density=0.51\n"
       "compose.melody_temperature=0.99\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.42\n",
+      "compose.gate_chance=0.42\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=161.5\n",
       3600.0 },
     { "Desert Sphere", "Hi-Tech", "Morning", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4462,7 +5164,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=0.88\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=168.5\n",
       5400.0 },
     { "Ultraviolet Vision", "Hi-Tech", "Closing", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4481,7 +5186,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.92\n"
       "compose.squelch_chance=0.34\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=163.0\n",
       2700.0 },
     { "Emerald Sanctuary", "Hi-Tech", "Closing", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4500,7 +5208,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.18\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.21\n",
+      "compose.gate_chance=0.21\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=167.5\n",
       3600.0 },
     { "Liquid Fire", "Hi-Tech", "Closing", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4519,7 +5230,10 @@
       "compose.perc_density=0.54\n"
       "compose.melody_temperature=0.89\n"
       "compose.squelch_chance=0.17\n"
-      "compose.gate_chance=0.26\n",
+      "compose.gate_chance=0.26\n"
+      "compose.key=D\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=167.5\n",
       5400.0 },
     { "Quantum Vision", "Hi-Tech", "Closing", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4538,7 +5252,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.26\n"
-      "compose.gate_chance=0.27\n",
+      "compose.gate_chance=0.27\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=164.5\n",
       7200.0 },
     { "Glowing Matrix", "Hi-Tech", "Closing", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4557,7 +5274,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=1.06\n"
       "compose.squelch_chance=0.29\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=B\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=165.5\n",
       2700.0 },
     { "Dream Eclipse", "Hi-Tech", "Closing", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4576,7 +5296,10 @@
       "compose.perc_density=0.68\n"
       "compose.melody_temperature=0.96\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.43\n",
+      "compose.gate_chance=0.43\n"
+      "compose.key=B\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=163.0\n",
       3600.0 },
     { "Dream Fields", "Hi-Tech", "Closing", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4595,7 +5318,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=1.03\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.31\n",
+      "compose.gate_chance=0.31\n"
+      "compose.key=G\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=164.5\n",
       5400.0 },
     { "Hyper Pulse", "Hi-Tech", "Closing", "2 hours, from Hi-Tech",
       "phosset 2\n"
@@ -4614,7 +5340,10 @@
       "compose.perc_density=0.67\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.16\n"
-      "compose.gate_chance=0.29\n",
+      "compose.gate_chance=0.29\n"
+      "compose.key=D\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=166.0\n",
       7200.0 },
     { "Orbital Horizon", "Hi-Tech", "Closing", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4633,7 +5362,10 @@
       "compose.perc_density=0.57\n"
       "compose.melody_temperature=0.94\n"
       "compose.squelch_chance=0.43\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=F\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=161.5\n",
       2700.0 },
     { "Twisted Kingdom", "Hi-Tech", "Closing", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4652,7 +5384,10 @@
       "compose.perc_density=0.73\n"
       "compose.melody_temperature=0.95\n"
       "compose.squelch_chance=0.35\n"
-      "compose.gate_chance=0.47\n",
+      "compose.gate_chance=0.47\n"
+      "compose.key=A\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=164.5\n",
       3600.0 },
     { "Quantum Waters", "Hi-Tech", "Flat", "30 min, from Hi-Tech",
       "phosset 2\n"
@@ -4671,7 +5406,10 @@
       "compose.perc_density=0.48\n"
       "compose.melody_temperature=1.19\n"
       "compose.squelch_chance=0.30\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=A\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=164.5\n",
       1800.0 },
     { "Spiral Oracle", "Hi-Tech", "Flat", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4690,7 +5428,10 @@
       "compose.perc_density=0.53\n"
       "compose.melody_temperature=0.90\n"
       "compose.squelch_chance=0.31\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=169.0\n",
       2700.0 },
     { "Plasma Sunrise", "Hi-Tech", "Flat", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4709,7 +5450,10 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.46\n",
+      "compose.gate_chance=0.46\n"
+      "compose.key=F\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=168.5\n",
       3600.0 },
     { "Emerald Portal", "Hi-Tech", "Flat", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4728,7 +5472,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=1.10\n"
       "compose.squelch_chance=0.38\n"
-      "compose.gate_chance=0.24\n",
+      "compose.gate_chance=0.24\n"
+      "compose.key=G\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=168.5\n",
       5400.0 },
     { "Serpent Matrix", "Hi-Tech", "Flat", "30 min, from Hi-Tech",
       "phosset 2\n"
@@ -4747,7 +5494,10 @@
       "compose.perc_density=0.72\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.36\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=E\n"
+      "compose.scale=Harmonic Minor\n"
+      "compose.bpm=163.0\n",
       1800.0 },
     { "Indigo Tribe", "Hi-Tech", "Flat", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4766,7 +5516,10 @@
       "compose.perc_density=0.45\n"
       "compose.melody_temperature=1.02\n"
       "compose.squelch_chance=0.23\n"
-      "compose.gate_chance=0.45\n",
+      "compose.gate_chance=0.45\n"
+      "compose.key=E\n"
+      "compose.scale=Aeolian\n"
+      "compose.bpm=163.0\n",
       2700.0 },
     { "Astral Gathering", "Hi-Tech", "Flat", "1 hour, from Hi-Tech",
       "phosset 2\n"
@@ -4785,7 +5538,10 @@
       "compose.perc_density=0.58\n"
       "compose.melody_temperature=0.93\n"
       "compose.squelch_chance=0.21\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=162.5\n",
       3600.0 },
     { "Velvet Spiral", "Hi-Tech", "Flat", "90 min, from Hi-Tech",
       "phosset 2\n"
@@ -4804,7 +5560,10 @@
       "compose.perc_density=0.61\n"
       "compose.melody_temperature=1.04\n"
       "compose.squelch_chance=0.27\n"
-      "compose.gate_chance=0.35\n",
+      "compose.gate_chance=0.35\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian Dominant\n"
+      "compose.bpm=164.5\n",
       5400.0 },
     { "Lucid Ascent", "Hi-Tech", "Flat", "30 min, from Hi-Tech",
       "phosset 2\n"
@@ -4823,7 +5582,10 @@
       "compose.perc_density=0.70\n"
       "compose.melody_temperature=1.14\n"
       "compose.squelch_chance=0.19\n"
-      "compose.gate_chance=0.33\n",
+      "compose.gate_chance=0.33\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=167.5\n",
       1800.0 },
     { "Fractal Spiral", "Hi-Tech", "Flat", "45 min, from Hi-Tech",
       "phosset 2\n"
@@ -4842,7 +5604,10 @@
       "compose.perc_density=0.52\n"
       "compose.melody_temperature=1.17\n"
       "compose.squelch_chance=0.32\n"
-      "compose.gate_chance=0.23\n",
+      "compose.gate_chance=0.23\n"
+      "compose.key=F#\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=167.5\n",
       2700.0 },
     { "Lucid Paradox", "Hi-Tech", "Long night", "5 hours, Morning from Hi-Tech",
       "phosset 2\n"
@@ -4861,5 +5626,8 @@
       "compose.perc_density=0.62\n"
       "compose.melody_temperature=1.11\n"
       "compose.squelch_chance=0.39\n"
-      "compose.gate_chance=0.25\n",
+      "compose.gate_chance=0.25\n"
+      "compose.key=A\n"
+      "compose.scale=Phrygian\n"
+      "compose.bpm=164.0\n",
       18000.0 },

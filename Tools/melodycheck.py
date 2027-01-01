@@ -25,7 +25,7 @@ import sys
 
 import harmonycheck
 
-SEEDS = 12
+SEEDS = 24   # (12 until 01.01.2027: the lead's range then lay on its bound, 10 semitones; over 48 seeds it is 11)
 # A line: its name, the harmony check's style it is composed with, its parts in the order they are looked for, the bars of
 # its phrase, and (lowest, highest, the real pieces' median) of: comes back %, range, leaps %, steps %. None: not judged.
 LINES = [

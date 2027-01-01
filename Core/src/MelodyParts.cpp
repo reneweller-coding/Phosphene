@@ -682,6 +682,7 @@ void makeRangesAndPad( MelodyPlan &m, uint64_t seed )
     // (Form.cpp). Until 18.09.2026 the lead's octave jumps were left out of them; since the lead's
     // register rule (A5 at most, jumps included) every lead note is part of its register.
     for ( const auto &ph : m.m_lead ) pitchRange( ph, m.m_root[LeadI], m.m_leadLo, m.m_leadHi );
+    for ( const auto &ph : m.m_lead2 ) pitchRange( ph, m.m_root[LeadI], m.m_leadLo, m.m_leadHi );
     for ( const auto &cell : m.m_arp ) pitchRange( cell, m.m_root[ArpI], m.m_arpLo, m.m_arpHi );
     // Every borrowed mode counts towards the ranges as well. The masking rule between lead and arp
     // is decided once per section from these numbers (Form.cpp), and a section may be playing a
@@ -691,6 +692,7 @@ void makeRangesAndPad( MelodyPlan &m, uint64_t seed )
     {
         if ( !mm.m_built ) continue;
         for ( const auto &ph : mm.m_lead ) pitchRange( ph, m.m_root[LeadI], m.m_leadLo, m.m_leadHi );
+        for ( const auto &ph : mm.m_lead2 ) pitchRange( ph, m.m_root[LeadI], m.m_leadLo, m.m_leadHi );
         for ( const auto &cell : mm.m_arp ) pitchRange( cell, m.m_root[ArpI], m.m_arpLo, m.m_arpHi );
     }
     // No `arpHi += 12` for the octave jump any more: composeMelodyBar plays a shift only where the whole

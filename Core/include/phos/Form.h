@@ -185,14 +185,19 @@ constexpr int            NumArcs = static_cast<int>( ArcIdE::COUNT );   ///< num
 extern const char *const ArcNames[NumArcs];                             ///< display names
 
 /**
- * @brief The form templates of the two-drop architecture (19.09.2026, round "arrangement"), one per
- *        subgenre family: Full-On (also Hi-Tech), Progressive, Goa and Dark Forest.
+ * @brief The form templates: the two-drop architecture (19.09.2026, round "arrangement") in its four subgenre
+ *        families -- Full-On (also Hi-Tech), Progressive, Goa and Dark Forest -- and since 01.01.2027 seven more.
  *
  * Until 19.09.2026 these were the three grammar bodies of PLAN 6.2; the user's arrangement rules replaced
  * them (Form.cpp, Templates). The name stays because FormPlan::body and the style profiles' bodyWeight
  * keep their meaning: which template a track was built from.
+ *
+ * 01.01.2027: two drops around one breakdown is the modern full-on track and not the genre. In 55 tracks of Astral
+ * Projection 27 % have no breakdown at all and the others one or two of sixteen bars; 1200 Micrograms breathe two or
+ * three times for sixteen bars; Astrix takes two breakdowns, 16 to 28 bars near a third and 28 near 58 % of the track.
+ * Every style has forms of its own now (docs/research/Arrangement-und-Akkorde-2027-01-01.md).
  */
-constexpr int NumBodies = 4;
+constexpr int NumBodies = 11;
 constexpr int NumPdbVariants =
     4;   ///< whole bar, half bar, beat 4 only, kick alone on beat 4 (the last is never drawn since 19.09.2026: beat 4 stays empty)
 
@@ -499,6 +504,17 @@ struct Section
     bool m_spiral = false;   ///< breakdowns: the arp spirals through the whole of it (Goa: no total silence)
     bool m_dry = false;      ///< drops: no impact and no sweep into it, the stab carries it (Progressive)
     /** @} */
+    /** @name The turn (01.01.2027)
+     *  @{ */
+    bool m_main = false;         ///< the main breakdown, or the breather that stands for it: here the track turns
+    bool m_second = false;       ///< behind it: the second progression, the second bass line
+    bool m_secondTheme = false;  ///< drops: the lead plays the track's second theme
+    /** @} */
+    /**
+     * @brief Whether a buildup only gathers: no snare roll and no stop, the layers come back over the running kick.
+     * @return true for a gathering buildup
+     */
+    bool gathers() const { return m_type == SectionTypeE::BUILD && m_rollBars == 0; }
 };
 
 /** @brief An effect placed in a track: start and length in beats from the track's first bar. */
@@ -586,7 +602,8 @@ float sectionTrimDb( const FormPlan &f, int index, double u );
 
 /**
  * @brief Whether every hard constraint holds (19.09.2026): every length and every start a multiple of
- *        eight, no core and no breakdown under 16 bars, buildups of 8 to 32 bars, an intro and an outro
+ *        eight, no core and no breakdown under 16 bars (8 where its percussion goes on: a stop in the run,
+ *        01.01.2027), buildups of 8 to 32 bars, an intro and an outro
  *        of at least DjOverlap bars (the DJ overlap needs them), exactly one climax and it is the last
  *        drop. The breakdown share of PLAN 6.2 (15 .. 30 %) is gone: the user's form gives the breakdown
  *        32 of 256 bars, 12.5 %.
@@ -640,7 +657,8 @@ struct BarPlan
     /** @name The two-drop form's percussion and markers (19.09.2026, round "arrangement")
      *  @{ */
     bool m_climax = false;      ///< drop 2
-    bool m_mainBreak = false;   ///< the breakdown before drop 2: the pad's own harmony (22.09.2026, Melody.h)
+    bool m_mainBreak = false;   ///< the main breakdown: the pad's own harmony (22.09.2026, Melody.h; Section::m_main)
+    bool m_secondTheme = false;   ///< the lead's second theme plays here (Section::m_secondTheme)
     bool m_afterMainBreak =
         false;   ///< a bar behind the main breakdown: the pad's second progression, where the track has one (23.09.2026)
     int    m_rollBars = 4;   ///< length of the snare roll rollBar counts in

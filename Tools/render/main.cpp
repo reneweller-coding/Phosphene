@@ -971,11 +971,8 @@ int main( int argc, char **argv )
                     std::printf( " %s %+.2f", VoiceMacroNames[k], static_cast<double>( rc.m_macro[k] ) );
                 std::printf( "\n" );
             }
-            static const char *const TemplateNames[] = { "Full-On", "Progressive", "Goa", "Dark Forest" };
-            static_assert( sizeof( TemplateNames ) / sizeof( TemplateNames[0] ) == NumBodies,
-                           "one name per form template" );
             std::printf( "          form (%s template, hand-over at bar %d, arc %.2f..%.2f):",
-                         TemplateNames[std::clamp( p.m_form.m_body, 0, NumBodies - 1 )], handoverBar( p ),
+                         FormTemplateFeatureNames[std::clamp( p.m_form.m_body, 0, NumBodies - 1 )], handoverBar( p ),
                          static_cast<double>( p.m_arcIn ), static_cast<double>( p.m_arcOut ) );
             for ( int s = 0; s < p.m_form.m_count; ++s )
                 std::printf( " %s%d@%d(E%.2f)", SectionNames[static_cast<int>( p.m_form.m_section[s].m_type )],

@@ -339,6 +339,8 @@ struct ModeMaterial
     std::vector<MelodyNote> m_acid[AcidCells];   ///< acid cells in this mode (acidCell)
     std::vector<MelodyNote> m_lead[2];           ///< the two eight-bar lead phrases
     std::vector<MelodyNote> m_counter[2];        ///< the counter-lead's answers to them (19.09.2026)
+    std::vector<MelodyNote> m_lead2[2];          ///< the second theme's two phrases (01.01.2027)
+    std::vector<MelodyNote> m_counter2[2];       ///< and the answers to them
     std::vector<MelodyNote> m_arp[ArpCells];     ///< arp cells (arpCell)
     std::vector<int>        m_padVoicing[4];     ///< the pad voicings of the core chords
     std::vector<int>        m_breakVoicing[4];   ///< and of the main breakdown's (22.09.2026)
@@ -438,7 +440,7 @@ struct MelodyPlan
     int  m_breakDegree[4] = {};   ///< the main breakdown's chords
     int  m_breakType[4] = {};     ///< and their types
     int  m_breakChordBars = 8;    ///< bars per chord in the main breakdown
-    bool m_breakHolds = true;     ///< the main breakdown holds one chord (the mode has no aeolian three)
+    bool m_breakHolds = true;     ///< the main breakdown holds one chord (BreakHoldChance)
     /** @name Harmony's fuzziness (23.09.2026, round "Harmonie")
      *  The user: "das absolute Verbot klassischer Harmonien scheint mir etwas zuuuu streng ausgelegt [...]
      *  Auch Harmonie-Wechsel innerhalb eines Stueckes koennten wir erlauben". Beside the pendulum a track
@@ -462,6 +464,15 @@ struct MelodyPlan
     int                     m_acidSteps = 16;    ///< acid pattern length (16 or 32)
     std::vector<MelodyNote> m_acid[AcidCells];   ///< acid cells: set 0/1 x A, A', A'' (acidCell); [0] is A
     std::vector<MelodyNote> m_lead[2];           ///< two eight-bar lead phrases (128 steps)
+    /**
+     * @brief The lead's second theme (01.01.2027): two phrases of their own for a drop between the first and the last.
+     *
+     * In the analyses of Goa the last third of a track brings at least one new or varied melody, and the climax plays
+     * the main theme again, note for note (docs/research/Arrangement-und-Akkorde-2027-01-01.md). Where a form has such a
+     * drop (Section::m_secondTheme) the lead plays these; empty where it has none.
+     */
+    std::vector<MelodyNote> m_lead2[2];
+    std::vector<MelodyNote> m_counter2[2];   ///< the counter-lead's answers to the second theme
     std::vector<MelodyNote> m_arp[ArpCells];     ///< one bar per chord, per set and variant (arpCell); [0..3] are A
     int                     m_arpTones = 0;      ///< the arp's tone material: 0 sus2, 1 sus4, 2 add9
     uint16_t                m_arpHigh = 0;       ///< bit per sixteenth: the step belongs to the high stream

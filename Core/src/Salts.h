@@ -147,6 +147,7 @@ inline constexpr uint64_t All[] = {
     form::SaltGroup,
     form::SaltSfx,
     form::SaltFuzz,
+    form::SaltShape,
     form::SaltMode,
     form::SaltRide,
     form::SaltPsy,

@@ -68,6 +68,9 @@ and the master. Along the bottom the modulation of every voice.
   loudness, density, register and tension. Five style profiles weight everything from tempo and
   kick pattern to chord moves. Melodies follow written genre rules first and a learned model
   (trained on statistics of a MIDI corpus) second; tracks overlap and hand over like a DJ mix.
+* **Eleven forms.** Goa in acts or as one long ascent, full-on with one, two or three breakdowns, progressive on one line,
+  the forest in two runs around a stop of eight bars, each style with its own; a second theme and a second bass line behind
+  the turn.
 * **256 sets to begin with.** The Sets button opens the factory's sets -- every start style through the five energy
   arcs, from half an hour to a night of five hours -- and your own; the one taken plays from its start.
 * **Nine synthesizers, 17,920 sound presets.** Kick (sweep or resonator, tuned to the key and

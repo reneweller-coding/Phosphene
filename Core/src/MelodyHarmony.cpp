@@ -153,17 +153,72 @@ struct Loop
     const char *m_name;       ///< its name ("i-bVI-bVII-i")
 };
 /** @brief The minor loops. */
-const Loop Loops[4] = {
+const Loop Loops[] = {
     { { 0, 5, 6, 0 }, { 0, 8, 10, 0 }, "i-bVI-bVII-i" },
     { { 0, 6, 5, 6 }, { 0, 10, 8, 10 }, "i-bVII-bVI-bVII" },
     { { 0, 3, 0, 4 }, { 0, 5, 0, 7 }, "i-iv-i-v" },
     { { 0, 2, 6, 3 }, { 0, 3, 10, 5 }, "i-bIII-bVII-iv" },
+    // 01.01.2027 (docs/research/Arrangement-und-Akkorde-2027-01-01.md): the fourth-heavy turn of the Hijaz modes, the
+    // pop-minor four, harmonic minor's and Dorian's own. Until then harmonic minor and Phrygian dominant had none.
+    { { 0, 3, 6, 3 }, { 0, 5, 10, 5 }, "i-iv-bvii-iv" },
+    { { 0, 5, 2, 6 }, { 0, 8, 3, 10 }, "i-bVI-bIII-bVII" },
+    { { 0, 4, 5, 6 }, { 0, 7, 8, 10 }, "i-v-bVI-bVII" },
+    { { 0, 5, 3, 0 }, { 0, 8, 5, 0 }, "i-bVI-iv-i" },
+    { { 0, 6, 3, 0 }, { 0, 10, 5, 0 }, "i-bVII-IV-i" },
 };
-constexpr int NumLoops = 4;   ///< how many loops there are
+constexpr int NumLoops = static_cast<int>( sizeof( Loops ) / sizeof( Loops[0] ) );   ///< how many loops there are
 /** @brief How often a style plays a loop instead of a pendulum, and how often the second half changes. */
 const float LoopChance[NumStyles] = { 0.20f, 0.35f, 0.45f, 0.15f, 0.10f };   // Goa, Full-On, Progressive, Dark, Hi-Tech
-const float SecondHalfChance[NumStyles] = { 0.30f, 0.30f, 0.40f, 0.25f,
-                                            0.20f };   ///< how often the second half of a loop changes, per style
+/// How often the second half takes a progression and a bass line of its own, per style. 01.01.2027: full-on's part B
+/// with new bass notes is the rule in the literature, and a forest track goes on from another root after its stop (until
+/// then 0.30, 0.30, 0.40, 0.25 and 0.20). The loops that wait for the second half come on top (HoldBackChance), and most
+/// tracks still keep what they have (round "Harmonie", 23.09.2026).
+const float SecondHalfChance[NumStyles] = { 0.33f, 0.50f, 0.28f, 0.42f, 0.28f };
+/// How often a pendulum stays at home for three blocks and swings out in the fourth, instead of every other one. 01.01.2027:
+/// the bass goes with the pad, and so it stood on the tonic for 52 to 58 % of the bars in Goa, Full-On and Progressive
+/// (medians over 24 tracks); on the records of Astrix, 1200 Micrograms and Astral Projection it does for 85 to 91 %.
+const float HomeChance[NumStyles] = { 0.90f, 0.85f, 0.75f, 0.85f, 0.85f };
+/// How often a loop waits for the second half, and the first only hints at it: its first other chord in the last of four
+/// blocks. 01.01.2027: one chord in the drop and new bass notes in part B is how the producers' guides put it.
+const float HoldBackChance[NumStyles] = { 0.80f, 0.80f, 0.70f, 0.80f, 0.80f };
+
+/**
+ * @brief The main breakdown's progressions (01.01.2027), with each style's taste for them.
+ *
+ * Until then every breakdown of every style played i - bVI - bVII - i where the mode has both, and one held chord
+ * elsewhere -- so harmonic minor, both Hijaz modes and Dorian had no harmony there at all, in the one place the
+ * literature puts a track's chords. Aeolian takes the minor fours of the melodic branches; the Phrygian modes their
+ * bII (the pad plays what stands for it, padChordIntervals: no b9 in the pads, 25.09.2026) and the fourth-heavy turn ("I - bII - iv", "I - iv - bvii - iv", "bII - I"); harmonic minor its iv and bVI;
+ * Dorian its major IV. A progression exists in a mode where every degree has the pitch class it names and a perfect
+ * fifth (loopFits).
+ */
+struct BreakLoop
+{
+    Loop   m_loop;                ///< the four chords
+    double m_weight[NumStyles];   ///< Goa, Full-On, Progressive, Dark Forest, Hi-Tech
+};
+/** @brief The main breakdown's progressions. */
+const BreakLoop BreakLoops[] = {
+    { { { 0, 5, 6, 0 }, { 0, 8, 10, 0 }, "i-bVI-bVII-i" }, { 0.5, 1.0, 0.7, 0.3, 0.4 } },
+    { { { 0, 5, 2, 6 }, { 0, 8, 3, 10 }, "i-bVI-bIII-bVII" }, { 0.3, 1.0, 0.8, 0.2, 0.3 } },
+    { { { 0, 6, 5, 6 }, { 0, 10, 8, 10 }, "i-bVII-bVI-bVII" }, { 0.3, 0.8, 0.7, 0.2, 0.3 } },
+    { { { 0, 4, 5, 6 }, { 0, 7, 8, 10 }, "i-v-bVI-bVII" }, { 0.1, 0.7, 0.7, 0.1, 0.1 } },
+    { { { 5, 6, 0, 0 }, { 8, 10, 0, 0 }, "bVI-bVII-i-i" }, { 0.4, 0.7, 0.8, 0.2, 0.3 } },
+    { { { 0, 1, 0, 6 }, { 0, 1, 0, 10 }, "i-bII-i-bvii" }, { 1.2, 0.6, 0.2, 1.2, 1.2 } },
+    { { { 0, 5, 1, 0 }, { 0, 8, 1, 0 }, "i-bVI-bII-i" }, { 1.0, 0.7, 0.2, 1.0, 1.0 } },
+    { { { 0, 1, 3, 0 }, { 0, 1, 5, 0 }, "i-bII-iv-i" }, { 1.2, 0.7, 0.2, 0.9, 0.8 } },
+    { { { 1, 0, 1, 0 }, { 1, 0, 1, 0 }, "bII-i-bII-i" }, { 0.7, 0.2, 0.1, 0.9, 0.9 } },
+    { { { 0, 3, 6, 3 }, { 0, 5, 10, 5 }, "i-iv-bvii-iv" }, { 0.8, 0.5, 0.4, 0.5, 0.4 } },
+    { { { 0, 5, 3, 0 }, { 0, 8, 5, 0 }, "i-bVI-iv-i" }, { 0.6, 0.6, 0.5, 0.6, 0.5 } },
+    { { { 0, 3, 5, 3 }, { 0, 5, 8, 5 }, "i-iv-bVI-iv" }, { 0.4, 0.4, 0.4, 0.5, 0.4 } },
+    { { { 0, 3, 0, 6 }, { 0, 5, 0, 10 }, "i-iv-i-bVII" }, { 0.3, 0.3, 0.6, 0.3, 0.3 } },
+    { { { 0, 6, 3, 0 }, { 0, 10, 5, 0 }, "i-bVII-iv-i" }, { 0.3, 0.4, 0.7, 0.2, 0.2 } },
+};
+constexpr int NumBreakLoops = static_cast<int>( sizeof( BreakLoops ) / sizeof( BreakLoops[0] ) );   ///< how many
+/// How often the main breakdown holds one chord all the same: the dark styles' way, and now and then Progressive's.
+const float BreakHoldChance[NumStyles] = { 0.10f, 0.05f, 0.20f, 0.35f, 0.30f };
+/// How often its chords change every four bars instead of every eight.
+const float BreakFourChance[NumStyles] = { 0.45f, 0.35f, 0.15f, 0.30f, 0.50f };
 
 /**
  * @brief Whether every degree of @p loop exists in @p scale with the loop's pitch class and a perfect fifth over it.
@@ -296,25 +351,63 @@ void makeChords( MelodyPlan &m, int scale, uint64_t seed, double temperature, co
             if ( attempt == 3 ) m.m_secondHalf = false;
         }
     }
-
-    // The main breakdown: the aeolian three (i - bVI - bVII) where the mode has both -- "die dramatischste
-    // und melodischste Progression im Psytrance, fast ausschliesslich im Main Breakdown" -- else one
-    // chord held through it, the most emotional type the mode allows (m9, m7, else the tonic's own).
-    const bool hasVI = scaleDegree( scale, 5 ) % 12 == 8, hasVII = scaleDegree( scale, 6 ) % 12 == 10;
-    if ( hasVI && hasVII )
+    // A pendulum that stays at home (HomeChance), each half by a coin of its own and from a stream of its own.
+    Rng hr;
+    hr.seed( mixSeed( seed ^ SaltChords, 0x484F4D45ull ) );   // "HOME"
+    const bool home = hr.uniform() < HomeChance[si], home2 = hr.uniform() < HomeChance[si];
+    if ( m.m_progression == 1 && hr.uniform() < HoldBackChance[si] )
     {
-        m.m_breakHolds = false;
-        m.m_breakChordBars = 8;
-        const int deg[4] = { 0, 5, 6, 0 };
+        std::copy( std::begin( m.m_chordDegree ), std::end( m.m_chordDegree ), m.m_chordDegree2 );
+        std::copy( std::begin( m.m_chordType ), std::end( m.m_chordType ), m.m_chordType2 );
+        m.m_progression2 = 1;
+        m.m_loop2 = m.m_loop;
+        m.m_secondHalf = true;
+        m.m_progression = 0;
+        m.m_loop = -1;
+        // (every loop leaves the tonic in its second slot)
+        m.m_chordDegree[3] = m.m_chordDegree[1];
+        m.m_chordType[3] = m.m_chordType[1];
+        for ( int c = 1; c < 3; ++c )
+        {
+            m.m_chordDegree[c] = m.m_chordDegree[0];
+            m.m_chordType[c] = m.m_chordType[0];
+        }
+    }
+    if ( m.m_progression == 0 && home )
+    {
+        m.m_chordDegree[1] = m.m_chordDegree[0];
+        m.m_chordType[1] = m.m_chordType[0];
+    }
+    if ( m.m_secondHalf && m.m_progression2 == 0 && home2 )
+    {
+        m.m_chordDegree2[1] = m.m_chordDegree2[0];
+        m.m_chordType2[1] = m.m_chordType2[0];
+    }
+
+    // The main breakdown: a progression of its own (BreakLoops; until 01.01.2027 the aeolian three or nothing), else one
+    // chord held through it, the most emotional type the mode allows (m9, m7, else the tonic's own). Its own stream.
+    Rng br;
+    br.seed( mixSeed( seed ^ SaltChords, 0x425245414Bull ) );   // "BREAK"
+    double bw[NumBreakLoops] = {};
+    for ( int i = 0; i < NumBreakLoops; ++i )
+        bw[i] = loopFits( scale, BreakLoops[i].m_loop ) ? BreakLoops[i].m_weight[si] : 0.0;
+    m.m_breakHolds = br.uniform() < BreakHoldChance[si];
+    m.m_breakChordBars = br.uniform() < BreakFourChance[si] ? 4 : 8;
+    const Loop &breakLoop = BreakLoops[drawIndex( br, bw, NumBreakLoops )].m_loop;
+    if ( !m.m_breakHolds )
+    {
+        int seen[7] = { -1, -1, -1, -1, -1, -1, -1 };   // a degree that comes back keeps its type
         for ( int c = 0; c < 4; ++c )
         {
-            m.m_breakDegree[c] = deg[c];
-            m.m_breakType[c] = drawChordType( r, scale, deg[c], si );
+            const int deg = breakLoop.m_deg[c];
+            if ( seen[deg] < 0 )
+                seen[deg] = drawChordType( br, scale, deg, si );
+            m.m_breakDegree[c] = deg;
+            m.m_breakType[c] = seen[deg];
         }
     }
     else
     {
-        m.m_breakHolds = true;
         m.m_breakChordBars = 16;
         int t = typeI;
         if ( chordTypeFits( scale, 0, ChordTypeE::MIN9 ) )
@@ -339,11 +432,21 @@ PadChord padChordAt( const MelodyPlan &m, const BarPlan &bp, int barInTrack )
     if ( bp.m_type == SectionTypeE::BREAK )
     {
         c.m_inBreak = true;
-        if ( bp.m_mainBreak && !m.m_breakHolds )
+        // (01.01.2027: a progression of eight-bar chords in a short breakdown would not come round, so under 24 bars they
+        // take four; what is left behind the last whole round waits on the first chord.)
+        const int each = bp.m_sectionBars < 24 ? std::min( 4, m.m_breakChordBars ) : m.m_breakChordBars;
+        const int rounds = bp.m_sectionBars / ( 4 * each ) * 4 * each;
+        if ( bp.m_mainBreak && !m.m_breakHolds && ( rounds == 0 || bp.m_barInSection < rounds ) )
         {
-            c.m_blockBars = m.m_breakChordBars;
-            c.m_slot = ( bp.m_barInSection / c.m_blockBars ) % 4;
-            c.m_barInBlock = bp.m_barInSection % c.m_blockBars;
+            c.m_blockBars = each;
+            c.m_slot = ( bp.m_barInSection / each ) % 4;
+            c.m_barInBlock = bp.m_barInSection % each;
+        }
+        else if ( bp.m_mainBreak && !m.m_breakHolds )
+        {
+            c.m_blockBars = bp.m_sectionBars - rounds;
+            c.m_slot = 0;
+            c.m_barInBlock = bp.m_barInSection - rounds;
         }
         else
         {
@@ -369,7 +472,7 @@ PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack )
 {
     // The same answer from the form alone, for tests and tools that have no BarPlan in hand: the fields
     // padChordAt reads are the section's type and mode, where in it the bar lies, how long it is, and
-    // whether it is the breakdown before the climax drop.
+    // whether it is the main breakdown.
     BarPlan        bp;
     const int      si = sectionOfBar( f, barInTrack );
     const Section &s = f.m_section[std::clamp( si, 0, std::max( 0, f.m_count - 1 ) )];
@@ -377,23 +480,8 @@ PadChord padChordAt( const MelodyPlan &m, const FormPlan &f, int barInTrack )
     bp.m_barInSection = barInTrack - s.m_startBar;
     bp.m_sectionBars = s.m_bars;
     bp.m_scale = static_cast<int8_t>( s.m_scale );
-    if ( s.m_type == SectionTypeE::BREAK )
-        for ( int j = si + 1; j < f.m_count; ++j )
-        {
-            if ( f.m_section[j].m_type != SectionTypeE::DROP ) continue;
-            bp.m_mainBreak = f.m_section[j].m_climax;
-            break;
-        }
-    for ( int k = 0; k < si; ++k )
-    {
-        if ( f.m_section[k].m_type != SectionTypeE::BREAK ) continue;
-        for ( int j = k + 1; j < f.m_count; ++j )
-        {
-            if ( f.m_section[j].m_type != SectionTypeE::DROP ) continue;
-            if ( f.m_section[j].m_climax ) bp.m_afterMainBreak = true;
-            break;
-        }
-    }
+    bp.m_mainBreak = s.m_main && s.m_type == SectionTypeE::BREAK;
+    bp.m_afterMainBreak = s.m_second;
     return padChordAt( m, bp, barInTrack );
 }
 

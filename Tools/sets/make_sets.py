@@ -7,6 +7,10 @@ evening of curating: a seed, its style, its arc, its length, and a few of the co
 defaults -- the tempo's range, a track's length, how much acid, lead, arp, pad and effects, the percussion's density,
 the melodies' temperature, the squelches and the gates. The composer picks every track's sounds as always.
 
+Since 01.01.2027 a set also begins in a key, a mode and a tempo of its style: until then all 256 began in F# Phrygian at
+145 BPM, and a mode was kept for an hour. The modes' weights are the style profiles' (Form.cpp, Profiles), the tempos
+their centres and ranges, and the keys those whose bass root lies between D and B under 62 Hz, where the kick leaves room.
+
 Every set a name of its own (two words of light, geometry and ritual), drawn without repeats; the draws are seeded, so
 the bank is the same every time. A set plays exactly its length (the plan fills compose.set_minutes), so the table
 carries it without measuring.
@@ -28,6 +32,15 @@ ARCS = {   # ArcNames with the lengths each is played at, minutes
     "Flat": [30, 45, 60, 90],
 }
 PER_ARC = 10
+START = {   # a style's tempo, its range, and the weights of its modes (Form.cpp, Profiles)
+    "Goa": (145.0, 3.0, [0.15, 0.20, 0.15, 0.30, 0.15, 0.05]),
+    "Full-On": (144.0, 2.0, [0.30, 0.25, 0.15, 0.15, 0.05, 0.10]),
+    "Progressive": (136.5, 1.5, [0.35, 0.10, 0.05, 0.05, 0.00, 0.45]),
+    "Dark Forest": (151.5, 3.5, [0.20, 0.40, 0.25, 0.10, 0.05, 0.00]),
+    "Hi-Tech": (165.0, 4.0, [0.20, 0.35, 0.25, 0.15, 0.05, 0.00]),
+}
+SCALES = ["Aeolian", "Phrygian", "Harmonic Minor", "Phrygian Dominant", "Double Harmonic", "Dorian"]
+KEYS = {"D": 1, "D#": 2, "E": 4, "F": 5, "F#": 6, "G": 6, "G#": 4, "A": 3, "A#": 1, "B": 1}
 LONG = "Long night"
 LONG_ARCS = ["Peak-Time", "Morning", "Warm-up", "Peak-Time", "Morning", "Closing"]
 
@@ -66,6 +79,7 @@ def names(rng, count):
 def sets():
     """The 256 sets: (name, style, group, note, text, seconds)."""
     rng = random.Random(17102029)
+    own = random.Random(1012027)   # the start's draws, so that the older ones keep their place
     plan = []
     for s, style in enumerate(STYLES):
         for arc, lengths in ARCS.items():
@@ -91,6 +105,12 @@ def sets():
             ("compose.melody_temperature", f"{rng.uniform(0.85, 1.2):.2f}"),
             ("compose.squelch_chance", f"{rng.uniform(0.15, 0.45):.2f}"),
             ("compose.gate_chance", f"{rng.uniform(0.2, 0.5):.2f}"),
+        ]
+        centre, spread, modes = START[style]
+        knobs += [
+            ("compose.key", own.choices(list(KEYS), list(KEYS.values()))[0]),
+            ("compose.scale", own.choices(SCALES, modes)[0]),
+            ("compose.bpm", f"{round(2 * own.uniform(centre - spread, centre + spread)) / 2:.1f}"),
         ]
         seed = rng.randrange(1, 2 ** 31)
         text = ["phosset 2", f"seed={seed}", f"style={style}", f"arc={arc}"]

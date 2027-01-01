@@ -748,6 +748,23 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
         m.m_counterMode = counterKnob > 0 ? counterKnob - 1 : drawIndex( cm, modeWeight, NumCounterModes );
     }
     makeCounter( m, key, scale, seed );
+    // The second theme (01.01.2027): the lead's and the counter's makers once more, from a seed of their own and without
+    // the set's motif, which belongs to the main theme.
+    const auto secondTheme = [&]( const MelodyPlan &from, int sc, std::vector<MelodyNote> *lead,
+                                  std::vector<MelodyNote> *counter )
+    {
+        const uint64_t own = mixSeed( seed ^ SaltLead, 0x5448454D4532ull );   // "THEME2"
+        MelodyPlan     b = from;
+        makeLead( b, key, sc, own, temperature, colour, src, style.m_lead, leadDensity, pitchEntropy, bassMask,
+                  SetMotif() );
+        makeCounter( b, key, sc, own );
+        for ( int i = 0; i < 2; ++i )
+        {
+            lead[i] = b.m_lead[i];
+            counter[i] = b.m_counter[i];
+        }
+    };
+    secondTheme( m, scale, m.m_lead2, m.m_counter2 );
     makeStab( m, seed );
     makeDrone( m, seed );
     // Modal interchange (Form.h): the material of every mode a section of the form borrows. The
@@ -765,6 +782,7 @@ MelodyPlan makeMelodyPlan( const ParamStore &p, const StyleProfile &style, uint6
                   motif );
         makeArp( tmp, key, sc, seed, temperature, colour, src );
         makeCounter( tmp, key, sc, seed );
+        secondTheme( tmp, sc, m.m_mode[sc].m_lead2, m.m_mode[sc].m_counter2 );
         for ( int c = 0; c < 4; ++c )
             tmp.m_padVoicing[c] = voiceChord( sc, key, tmp.m_chordDegree[c],
                                               chordTypeIn( sc, tmp.m_chordDegree[c], tmp.m_chordType[c] ),
@@ -966,8 +984,10 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
     (void)scale;
     const ModeMaterial            *mat = materialOf( m, bp.m_scale );
     const std::vector<MelodyNote> *acid = mat != nullptr ? mat->m_acid : m.m_acid;
-    const std::vector<MelodyNote> *lead = mat != nullptr ? mat->m_lead : m.m_lead;
-    const std::vector<MelodyNote> *counter = mat != nullptr ? mat->m_counter : m.m_counter;
+    const std::vector<MelodyNote> *lead = bp.m_secondTheme ? ( mat != nullptr ? mat->m_lead2 : m.m_lead2 )
+                                                           : ( mat != nullptr ? mat->m_lead : m.m_lead );
+    const std::vector<MelodyNote> *counter = bp.m_secondTheme ? ( mat != nullptr ? mat->m_counter2 : m.m_counter2 )
+                                                              : ( mat != nullptr ? mat->m_counter : m.m_counter );
     const std::vector<MelodyNote> *arp = mat != nullptr ? mat->m_arp : m.m_arp;
     const std::vector<int>        *voicing = mat != nullptr ? mat->m_padVoicing : m.m_padVoicing;
     const std::vector<int>        *breakVoicing = mat != nullptr ? mat->m_breakVoicing : m.m_breakVoicing;

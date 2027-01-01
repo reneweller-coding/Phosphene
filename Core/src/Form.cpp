@@ -55,10 +55,10 @@ namespace
 //
 // 19.09.2026, round "arrangement": the user's subgenre rules stand above the measured values. The tempo
 // windows are now the rule's -- Full-On 142 .. 146, Progressive 135 .. 138, Goa 142 .. 148, Dark/Forest
-// 148 .. 155 (Hi-Tech has no rule and keeps 154 .. 162) -- the measured Goa median of 142.8 lies inside its
-// window, the measured Full-On median of 144.6 inside its. The body weights pick each style's own template
-// (Form.cpp, Templates) with certainty: the rule text gives every subgenre one form. The fourth PDB variant
-// (the kick alone on beat 4) is never drawn any more: "on beat 4 of the last bar before the drop everything
+// 148 .. 155 (Hi-Tech has no rule: 161 .. 169 since 01.01.2027, 154 .. 162 before; the literature gives 170 and up)
+// -- the measured Goa median of 142.8 lies inside its window, the measured Full-On median of 144.6 inside its. The body
+// weights pick each style's own template (Form.cpp, Templates): the rule text gives every subgenre one form, and since
+// 01.01.2027 it is one of several. The fourth PDB variant (the kick alone on beat 4) is never drawn any more: "on beat 4 of the last bar before the drop everything
 // stops". breakShare and introBars are no longer read (the templates fix both).
 const StyleProfile Profiles[NumStyles] = {
     // Goa
@@ -66,7 +66,8 @@ const StyleProfile Profiles[NumStyles] = {
       145.0,
       3.0,
       { 0.15, 0.20, 0.15, 0.30, 0.15, 0.05 },   // scales: Phrygian dominant and double harmonic lead
-      { 0.0, 0.0, 1.0, 0.0 },                   // template: Goa
+      // forms: the two-drop Goa, the acts, the ascent without a breakdown (01.01.2027)
+      { 0.0, 0.0, 0.25, 0.0, 0.45, 0.30, 0.0, 0.0, 0.0, 0.0, 0.0 },
       { 0.0, 0.5, 0.0, 0.0, 0.0, 0.2, 0.0, 0.1, 0.0, 0.0, 0.4, 0.0 },   // i-bII and i-bVII
       { 1.15f, 1.10f, 1.10f, 1.25f, 0.80f, 1.20f, 1.20f },
       0.9f,
@@ -101,7 +102,8 @@ const StyleProfile Profiles[NumStyles] = {
       144.0,
       2.0,
       { 0.30, 0.25, 0.15, 0.15, 0.05, 0.10 },
-      { 1.0, 0.0, 0.0, 0.0 },   // template: the strict two-drop form
+      // forms: the strict two-drop one, two breakdowns, three waves, the mini break (01.01.2027)
+      { 0.35, 0.0, 0.0, 0.0, 0.0, 0.0, 0.30, 0.20, 0.15, 0.0, 0.0 },
       { 0.0, 0.1, 0.0, 0.0, 0.0, 0.1, 0.0, 0.1, 0.0, 0.0, 0.1, 0.0 },
       { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f },
       1.0f,
@@ -136,7 +138,8 @@ const StyleProfile Profiles[NumStyles] = {
       136.5,
       1.5,
       { 0.35, 0.10, 0.05, 0.05, 0.00, 0.45 },
-      { 0.0, 1.0, 0.0, 0.0 },   // template: long cycles, dry drops
+      // forms: long cycles with dry drops, or one line with a breakdown after the middle (01.01.2027)
+      { 0.0, 0.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.0 },
       { 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.0, 0.2, 0.0, 0.0, 0.2, 0.0 },
       { 0.9f, 0.55f, 0.50f, 0.8f, 1.20f, 1.3f, 1.30f },
       0.6f,
@@ -171,7 +174,8 @@ const StyleProfile Profiles[NumStyles] = {
       151.5,
       3.5,
       { 0.20, 0.40, 0.25, 0.10, 0.05, 0.00 },
-      { 0.0, 0.0, 0.0, 1.0 },   // template: fewer conventional drops
+      // forms: fewer conventional drops, or two long runs around a stop (01.01.2027)
+      { 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5 },
       { 0.0, 0.4, 0.0, 0.0, 0.0, 0.1, 0.0, 0.1, 0.0, 0.0, 0.3, 0.0 },
       { 1.2f, 0.4f, 0.50f, 0.9f, 1.00f, 0.8f, 1.30f },
       1.2f,
@@ -203,10 +207,11 @@ const StyleProfile Profiles[NumStyles] = {
           0.3 } } },   // register shift, counter modes (echo, answer, timbral, hocket) -- Dark Forest: E4 .. D#5, timbral and hocket
     // Hi-Tech: fastest, busiest; no rule of its own, so the strict two-drop form.
     { "Hi-Tech",
-      158.0,
+      165.0,
       4.0,
       { 0.20, 0.35, 0.25, 0.15, 0.05, 0.00 },
-      { 1.0, 0.0, 0.0, 0.0 },
+      // forms: the strict two-drop one, three waves, stop and go (01.01.2027)
+      { 0.40, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0, 0.25 },
       { 0.0, 0.3, 0.0, 0.0, 0.0, 0.1, 0.0, 0.1, 0.0, 0.0, 0.3, 0.0 },
       { 1.3f, 0.6f, 0.80f, 1.1f, 1.20f, 0.6f, 0.50f },
       1.4f,
@@ -254,12 +259,53 @@ const ArcPoint Morning[] = {
 const ArcPoint Closing[] = { { 0.0, 0.90 }, { 0.25, 0.75 }, { 0.70, 0.45 }, { 1.0, 0.20 } };   ///< the closing: falling
 const ArcPoint Flat[] = { { 0.0, 0.70 }, { 1.0, 0.70 } };                                      ///< flat
 
+/** @brief What a slot of a template is besides its type and its length (bits). */
+enum SlotFlagE : unsigned
+{
+    SLOT_TURN = 1u,       ///< the main breakdown, or the breather that stands for it (Section::m_main)
+    SLOT_CLIMAX = 2u,     ///< the last drop
+    SLOT_DRY = 4u,        ///< a drop without impact and sweep
+    SLOT_SPIRAL = 8u,     ///< the arp spirals through the breakdown
+    SLOT_DRUMS = 16u,     ///< two layers of percussion go on through the breakdown
+    SLOT_STOP = 32u,      ///< a short stop in the run, 8 to 16 bars
+    SLOT_SMALL = 64u,     ///< buildup: a four-bar roll inside a four-bar pre-drop break
+    SLOT_BIG = 128u,      ///< buildup: the long roll over its second half, and the stop on beat 4
+    SLOT_RUNS = 256u,     ///< buildup: a four-bar roll that runs into the drop without a stop
+    SLOT_THEME2 = 512u    ///< drop: the lead's second theme
+};
+constexpr int MaxSlots = 12;   ///< slots of a template, at most
+/** @brief One slot of a template. */
+struct Slot
+{
+    SectionTypeE m_type = SectionTypeE::GROOVE;   ///< its section type
+    int          m_bars = 0;                      ///< its length at 256 bars, 0 behind the last slot
+    unsigned     m_flags = 0u;                    ///< SlotFlagE bits
+};
+/** @brief One step of a template's growing or shrinking: a slot, and how long or short it may get. */
+struct FitStep
+{
+    int m_slot = -1;   ///< the slot, -1 ends the list
+    int m_limit = 0;   ///< the longest or the shortest it gets
+};
+/** @brief One form template. */
+struct Template
+{
+    Slot    m_slot[MaxSlots];   ///< the slots, in order
+    FitStep m_grow[8];          ///< what takes 16 more bars when the track is longer, in order
+    FitStep m_shrink[10];       ///< what gives up 16 bars when it is shorter, in order
+};
+constexpr SectionTypeE In = SectionTypeE::INTRO;    ///< short name for the table: the intro
+constexpr SectionTypeE Gr = SectionTypeE::GROOVE;   ///< ... a groove
+constexpr SectionTypeE Bu = SectionTypeE::BUILD;    ///< ... a buildup
+constexpr SectionTypeE Dr = SectionTypeE::DROP;     ///< ... a drop
+constexpr SectionTypeE Br = SectionTypeE::BREAK;    ///< ... a breakdown
+constexpr SectionTypeE Ou = SectionTypeE::OUTRO;    ///< ... the outro
+
 /**
- * @brief The two-drop templates (19.09.2026, round "arrangement"): the user's macro form, one per
- *        subgenre family.
+ * @brief The form templates, one per body.
  *
- * Every template has the same eight slots -- intro, groove, buildup 1, drop 1, breakdown, the big
- * buildup, drop 2, outro -- so that everything downstream can name them (kSlot*). The lengths are the
+ * **The two-drop templates** (0 to 3; 19.09.2026, round "arrangement"): the user's macro form, one per subgenre
+ * family -- intro, groove, buildup 1, drop 1, breakdown, the big buildup, drop 2, outro. The lengths are the
  * rule text's at 256 bars:
  *
  * | slot        | Full-On / Hi-Tech | Progressive | Goa     | Dark Forest |
@@ -279,53 +325,159 @@ const ArcPoint Flat[] = { { 0.0, 0.70 }, { 1.0, 0.70 } };                       
  * conventional drops": its first buildup runs into drop 1 without a pre-drop break, and its short
  * breakdown keeps two layers of percussion; drop 2 keeps the full gesture, because drop 2 is the climax
  * in every style.
+ *
+ * **The others** (4 to 10; 01.01.2027), from 121 measured tracks and the literature
+ * (docs/research/Arrangement-und-Akkorde-2027-01-01.md):
+ *  - *Goa acts*: three acts with a breather between them instead of two drops (Cole and Hannan 1997 and the Goa
+ *    School's analyses); no snare roll, the last buildup gathers; the second act has a theme of its own.
+ *  - *Goa ascent*: no breakdown at all, as in 27 % of Astral Projection's tracks and 46 % of Juno Reactor's: the track
+ *    grows, steps back to kick, bass and acid once, and climbs on.
+ *  - *Two breakdowns*: Astrix's form, a short one near a third and the main one past the middle.
+ *  - *Three waves*: 1200 Micrograms', two stops of sixteen bars.
+ *  - *Mini break*: the main breakdown early and a stop of sixteen bars before the last drop, without a buildup.
+ *  - *One line*: Progressive's long way with a single breakdown after the middle.
+ *  - *Stop and go*: Dark Forest's two long runs around eight bars without a kick.
  */
-enum : int
-{
-    SLOT_INTRO = 0,
-    SLOT_GROOVE,
-    SLOT_BUILD1,
-    SLOT_DROP1,
-    SLOT_BREAK,
-    SLOT_BUILD2,
-    SLOT_DROP2,
-    SLOT_OUTRO,
-    SLOTS
-};
-/** @brief One form template: the slots' lengths at 256 bars and how the track grows past them. */
-struct Template
-{
-    int m_bars[SLOTS];   ///< length of each slot at 256 bars
-    int m_grow[8];       ///< the slots that take 16 more bars when the track is longer, in order (-1 ends)
-    int m_growCap[8];    ///< the length each of those grows to at most
-};
-/** @brief each slot's section type */
-const SectionTypeE SlotType[SLOTS] = { SectionTypeE::INTRO, SectionTypeE::GROOVE, SectionTypeE::BUILD,
-                                       SectionTypeE::DROP,  SectionTypeE::BREAK,  SectionTypeE::BUILD,
-                                       SectionTypeE::DROP,  SectionTypeE::OUTRO };
-/** @brief The form templates, one per body. */
 const Template Templates[NumBodies] = {
-    // Full-On (and Hi-Tech): the strict two-drop form.
-    { { 32, 32, 16, 32, 32, 32, 48, 32 },
-      { SLOT_DROP2, SLOT_DROP1, SLOT_BREAK, SLOT_GROOVE, SLOT_DROP1, SLOT_BREAK, SLOT_GROOVE, -1 },
-      { 64, 48, 48, 48, 64, 64, 64, 0 } },
-    // Progressive: the 64-bar groove, a short big buildup, a 32-bar drop 2.
-    { { 32, 64, 16, 32, 32, 16, 32, 32 },
-      { SLOT_DROP2, SLOT_DROP1, SLOT_BREAK, SLOT_DROP2, SLOT_DROP1, SLOT_BREAK, -1, -1 },
-      { 48, 48, 48, 64, 64, 64, 0, 0 } },
-    // Goa: the Full-On lengths, with the spiral in the breakdown.
-    { { 32, 32, 16, 32, 32, 32, 48, 32 },
-      { SLOT_DROP2, SLOT_BREAK, SLOT_DROP1, SLOT_GROOVE, SLOT_BREAK, SLOT_DROP1, SLOT_GROOVE, -1 },
-      { 64, 48, 48, 48, 64, 64, 64, 0 } },
-    // Dark Forest: the long drop 1, the short breakdown.
-    { { 32, 32, 16, 48, 16, 32, 48, 32 },
-      { SLOT_DROP2, SLOT_DROP1, SLOT_GROOVE, SLOT_BREAK, SLOT_GROOVE, SLOT_BREAK, -1, -1 },
-      { 64, 64, 48, 32, 64, 48, 0, 0 } },
+    // 0 Full-On (and Hi-Tech): the strict two-drop form.
+    { { { In, 32 }, { Gr, 32 }, { Bu, 16, SLOT_SMALL }, { Dr, 32 }, { Br, 32, SLOT_TURN }, { Bu, 32, SLOT_BIG },
+        { Dr, 48, SLOT_CLIMAX }, { Ou, 32 } },
+      { { 6, 64 }, { 3, 48 }, { 4, 48 }, { 1, 48 }, { 3, 64 }, { 4, 64 }, { 1, 64 } },
+      { { 6, 32 }, { 1, 16 }, { 4, 16 }, { 3, 16 }, { 5, 16 }, { 0, 16 }, { 7, 16 }, { 6, 16 } } },
+    // 1 Progressive: the 64-bar groove, a short big buildup, a 32-bar drop 2.
+    { { { In, 32 }, { Gr, 64 }, { Bu, 16, SLOT_SMALL }, { Dr, 32, SLOT_DRY }, { Br, 32, SLOT_TURN },
+        { Bu, 16, SLOT_BIG }, { Dr, 32, SLOT_CLIMAX | SLOT_DRY }, { Ou, 32 } },
+      { { 6, 48 }, { 3, 48 }, { 4, 48 }, { 6, 64 }, { 3, 64 }, { 4, 64 } },
+      { { 6, 32 }, { 1, 16 }, { 4, 16 }, { 3, 16 }, { 5, 16 }, { 0, 16 }, { 7, 16 }, { 6, 16 } } },
+    // 2 Goa: the Full-On lengths, with the spiral in the breakdown.
+    { { { In, 32 }, { Gr, 32 }, { Bu, 16, SLOT_SMALL }, { Dr, 32 }, { Br, 32, SLOT_TURN | SLOT_SPIRAL },
+        { Bu, 32, SLOT_BIG }, { Dr, 48, SLOT_CLIMAX }, { Ou, 32 } },
+      { { 6, 64 }, { 4, 48 }, { 3, 48 }, { 1, 48 }, { 4, 64 }, { 3, 64 }, { 1, 64 } },
+      { { 6, 32 }, { 1, 16 }, { 4, 16 }, { 3, 16 }, { 5, 16 }, { 0, 16 }, { 7, 16 }, { 6, 16 } } },
+    // 3 Dark Forest: the long drop 1, the short breakdown.
+    { { { In, 32 }, { Gr, 32 }, { Bu, 16, SLOT_RUNS }, { Dr, 48 }, { Br, 16, SLOT_TURN | SLOT_DRUMS },
+        { Bu, 32, SLOT_BIG }, { Dr, 48, SLOT_CLIMAX }, { Ou, 32 } },
+      { { 6, 64 }, { 3, 64 }, { 1, 48 }, { 4, 32 }, { 1, 64 }, { 4, 48 } },
+      { { 6, 32 }, { 1, 16 }, { 4, 16 }, { 3, 16 }, { 5, 16 }, { 0, 16 }, { 7, 16 }, { 6, 16 } } },
+    // 4 Goa acts.
+    { { { In, 32 }, { Gr, 24 }, { Dr, 48 }, { Br, 24, SLOT_TURN | SLOT_SPIRAL }, { Dr, 56, SLOT_THEME2 }, { Bu, 16 },
+        { Dr, 32, SLOT_CLIMAX }, { Ou, 24 } },
+      { { 6, 48 }, { 3, 40 }, { 2, 64 }, { 1, 40 }, { 6, 64 } },
+      { { 4, 40 }, { 2, 32 }, { 4, 24 }, { 0, 16 } } },
+    // 5 Goa ascent: a breather on kick, bass and acid stands for the breakdown.
+    { { { In, 32 }, { Gr, 32 }, { Bu, 8 }, { Dr, 48 }, { Gr, 24, SLOT_TURN }, { Dr, 40, SLOT_THEME2 }, { Bu, 16 },
+        { Dr, 32, SLOT_CLIMAX }, { Ou, 24 } },
+      { { 7, 48 }, { 3, 64 }, { 5, 56 }, { 1, 48 }, { 4, 40 } },
+      { { 3, 32 }, { 5, 24 }, { 1, 16 }, { 0, 16 } } },
+    // 6 Two breakdowns (Full-On).
+    { { { In, 32 }, { Gr, 32 }, { Br, 16 }, { Bu, 16, SLOT_SMALL }, { Dr, 40 }, { Br, 24, SLOT_TURN },
+        { Bu, 16, SLOT_BIG }, { Dr, 48, SLOT_CLIMAX }, { Ou, 32 } },
+      { { 7, 64 }, { 5, 40 }, { 4, 56 }, { 1, 48 }, { 2, 32 } },
+      { { 7, 32 }, { 1, 16 }, { 4, 24 }, { 0, 16 }, { 8, 16 } } },
+    // 7 Three waves (Full-On, Hi-Tech).
+    { { { In, 32 }, { Gr, 32 }, { Bu, 16, SLOT_SMALL }, { Dr, 32 }, { Br, 16 }, { Bu, 8, SLOT_RUNS },
+        { Dr, 32, SLOT_THEME2 }, { Br, 16, SLOT_TURN }, { Bu, 16, SLOT_BIG }, { Dr, 32, SLOT_CLIMAX }, { Ou, 24 } },
+      { { 9, 48 }, { 3, 48 }, { 6, 48 }, { 1, 48 }, { 7, 32 } },
+      { { 1, 16 }, { 0, 16 } } },
+    // 8 Mini break (Full-On): the main breakdown early, a stop before the last drop.
+    { { { In, 32 }, { Gr, 32 }, { Dr, 32 }, { Br, 16, SLOT_TURN }, { Bu, 16, SLOT_BIG }, { Dr, 48 },
+        { Br, 16, SLOT_STOP }, { Dr, 40, SLOT_CLIMAX }, { Ou, 24 } },
+      { { 7, 56 }, { 5, 64 }, { 3, 32 }, { 1, 48 }, { 2, 48 } },
+      { { 5, 32 }, { 1, 16 }, { 0, 16 }, { 7, 24 } } },
+    // 9 One line (Progressive): one breakdown after the middle.
+    { { { In, 48 }, { Gr, 64 }, { Dr, 32, SLOT_DRY }, { Br, 24, SLOT_TURN }, { Bu, 8, SLOT_BIG },
+        { Dr, 48, SLOT_CLIMAX | SLOT_DRY }, { Ou, 32 } },
+      { { 5, 64 }, { 2, 48 }, { 1, 80 }, { 3, 40 }, { 2, 64 } },
+      { { 0, 32 }, { 1, 48 }, { 5, 32 }, { 1, 32 }, { 6, 16 } } },
+    // 10 Stop and go (Dark Forest, Hi-Tech): two long runs around eight bars without a kick.
+    { { { In, 32 }, { Gr, 40 }, { Bu, 8 }, { Dr, 64 }, { Br, 8, SLOT_TURN | SLOT_DRUMS | SLOT_STOP },
+        { Dr, 72, SLOT_CLIMAX }, { Ou, 32 } },
+      { { 1, 56 }, { 3, 80 }, { 5, 88 }, { 1, 72 }, { 3, 96 } },
+      { { 5, 56 }, { 3, 48 }, { 5, 40 }, { 3, 32 }, { 1, 24 }, { 0, 16 }, { 6, 16 } } },
 };
-/** @brief The order in which slots give up 16 bars when the track is shorter, and how far (all templates). */
-const int Shrink[9][2] = { { SLOT_DROP2, 32 }, { SLOT_GROOVE, 16 }, { SLOT_BREAK, 16 },
-                           { SLOT_DROP1, 16 }, { SLOT_BUILD2, 16 }, { SLOT_INTRO, 16 },
-                           { SLOT_OUTRO, 16 }, { SLOT_DROP2, 16 },  { SLOT_GROOVE, 16 } };
+
+/**
+ * @brief How many slots a template has.
+ * @param[in] t  the template
+ * @return the number of slots
+ */
+int slotsOf( const Template &t )
+{
+    int n = 0;
+    while ( n < MaxSlots && t.m_slot[n].m_bars > 0 ) ++n;
+    return n;
+}
+
+/**
+ * @brief The slot that carries a flag.
+ * @param[in] t     the template
+ * @param[in] flag  the flag
+ * @return its index, or -1
+ */
+int slotWith( const Template &t, unsigned flag )
+{
+    for ( int k = 0; k < slotsOf( t ); ++k )
+        if ( ( t.m_slot[k].m_flags & flag ) != 0u ) return k;
+    return -1;
+}
+
+/**
+ * @brief The first slot of a type.
+ * @param[in] t     the template
+ * @param[in] type  the type
+ * @return its index, or -1
+ */
+int firstSlot( const Template &t, SectionTypeE type )
+{
+    for ( int k = 0; k < slotsOf( t ); ++k )
+        if ( t.m_slot[k].m_type == type ) return k;
+    return -1;
+}
+
+/**
+ * @brief How short and how long the track's own dramaturgy may make a slot (shapeForm, jitterForm).
+ *
+ * The literature's frames: intro one to two minutes, breakdown 64 to 96 bars with an arc, drop 32 to 64 (Psytrance
+ * Blueprint, "7 rules of structure"; Psychedelic Island, "Track structure").
+ * @param[in] s  the slot
+ * @return the shortest and the longest, in bars
+ */
+std::pair<int, int> slotBounds( const Slot &s )
+{
+    std::pair<int, int> b{ 16, s.m_type == SectionTypeE::OUTRO ? 40 : 48 };   // the intro and the outro
+    switch ( s.m_type )
+    {
+    case SectionTypeE::GROOVE: b = { 16, 96 }; break;
+    case SectionTypeE::BUILD: b = { 8, 32 }; break;
+    case SectionTypeE::DROP: b = { 24, ( s.m_flags & SLOT_CLIMAX ) != 0u ? 80 : 64 }; break;
+    case SectionTypeE::BREAK:
+        b = { 16, 64 };
+        if ( ( s.m_flags & SLOT_STOP ) != 0u ) b = { ( s.m_flags & SLOT_DRUMS ) != 0u ? 8 : 16, 24 };
+        break;
+    default: break;
+    }
+    b.second = std::max( b.second, s.m_bars );
+    return b;
+}
+
+/**
+ * @brief The shortest track a template can build.
+ * @param[in] t  the template
+ * @return its length in bars
+ */
+int shortestOf( const Template &t )
+{
+    int total = 0;
+    for ( int k = 0; k < slotsOf( t ); ++k )
+    {
+        int bars = t.m_slot[k].m_bars;
+        for ( const FitStep &s : t.m_shrink )
+            if ( s.m_slot == k )
+                while ( bars - 16 >= s.m_limit ) bars -= 16;
+        total += bars;
+    }
+    return total;
+}
 
 /**
  * @brief True while every hard constraint holds (exposed as formConstraintsHold; Form.h says which).
@@ -341,7 +493,7 @@ bool constraintsHoldImpl( const FormPlan &f )
         if ( s.m_bars < 8 || s.m_bars % 8 != 0 || s.m_startBar % 8 != 0 ) return false;
         if ( isCore( s.m_type ) && s.m_bars < 16 ) return false;
         if ( s.m_type == SectionTypeE::BUILD && ( s.m_bars < 8 || s.m_bars > 32 ) ) return false;
-        if ( s.m_type == SectionTypeE::BREAK && s.m_bars < 16 ) return false;
+        if ( s.m_type == SectionTypeE::BREAK && s.m_bars < ( s.m_breakPerc > 0 ? 8 : 16 ) ) return false;
         if ( s.m_type == SectionTypeE::DROP ) lastDrop = i;
         if ( s.m_climax ) ++climaxes;
     }
@@ -373,39 +525,37 @@ void relayout( FormPlan &f )
  * From the rule's 256 bars, 16 bars at a time: a longer track lengthens the drops first, then the
  * breakdown and the groove (each up to its cap); a shorter one gives up drop 2's extra half, then the
  * groove, the breakdown, drop 1, the big buildup, and last the intro and the outro (never under the DJ
- * overlap). The walk is deterministic, so a length always maps to the same form.
+ * overlap). Each template says in which order. The walk is deterministic, so a length always maps to the same form.
  * @param[in]  t       the template
- * @param[in]  target  the track's bars
+ * @param[in]  target  the track's bars, not under shortestOf
  * @param[out] bars    the slot lengths
  */
 void fitTemplate( const Template &t, int target, int *bars )
 {
-    int total = 0;
-    for ( int k = 0; k < SLOTS; ++k )
+    int       total = 0;
+    const int slots = slotsOf( t );
+    for ( int k = 0; k < slots; ++k )
     {
-        bars[k] = t.m_bars[k];
+        bars[k] = t.m_slot[k].m_bars;
         total += bars[k];
     }
     for ( bool moved = true; total < target && moved; )
     {
         moved = false;
-        for ( int g = 0; g < 8 && t.m_grow[g] >= 0 && total < target; ++g )
-            if ( bars[t.m_grow[g]] + 16 <= t.m_growCap[g] )
+        for ( const FitStep &g : t.m_grow )
+            if ( g.m_slot >= 0 && total < target && bars[g.m_slot] + 16 <= g.m_limit )
             {
-                bars[t.m_grow[g]] += 16;
+                bars[g.m_slot] += 16;
                 total += 16;
                 moved = true;
             }
     }
-    for ( int k = 0; k < 9; ++k )
-    {
-        const int slot = Shrink[k][0], floor = Shrink[k][1];
-        while ( total > target && bars[slot] - 16 >= floor )
+    for ( const FitStep &s : t.m_shrink )
+        while ( s.m_slot >= 0 && total > target && bars[s.m_slot] - 16 >= s.m_limit )
         {
-            bars[slot] -= 16;
+            bars[s.m_slot] -= 16;
             total -= 16;
         }
-    }
 }
 
 /**
@@ -414,11 +564,12 @@ void fitTemplate( const Template &t, int target, int *bars )
  * With the fuzziness alone the first drop of nearly every track fell on bar 80 or eight bars beside it. A third of the
  * tracks still keep the rule's proportions; the others move sixteen bars once: an early first drop that lasts longer, a
  * long way to it, a long breakdown, or a short breakdown before a long climax. The order of the sections, the total, the
- * two buildups and the climax stay; a move that would leave a section's bounds (jitterForm's) is left out.
+ * buildups and the climax stay; a move that would leave a section's bounds (slotBounds) is left out.
+ * @param[in]     t     the template
  * @param[in,out] bars  the slot lengths, moved
  * @param[in]     seed  the form's seed
  */
-void shapeForm( int *bars, uint64_t seed )
+void shapeForm( const Template &t, int *bars, uint64_t seed )
 {
     struct Move
     {
@@ -426,23 +577,24 @@ void shapeForm( int *bars, uint64_t seed )
         int    m_from, m_to;   ///< from which slot to which (-1: none)
         int    m_instead;      ///< taken from where m_from has too little (-1: nothing)
     };
-    static const Move Moves[] = {
-        { 0.30, -1, -1, -1 },                            // the rule's proportions
-        { 0.25, SLOT_GROOVE, SLOT_DROP1, SLOT_INTRO },   // the first drop early, and longer
-        { 0.17, SLOT_DROP1, SLOT_GROOVE, SLOT_DROP2 },   // a long way to it
-        { 0.15, SLOT_DROP2, SLOT_BREAK, SLOT_DROP1 },    // a long breakdown
-        { 0.13, SLOT_BREAK, SLOT_DROP2, SLOT_OUTRO },    // a short one before a long climax
+    const int  groove = firstSlot( t, SectionTypeE::GROOVE ), first = firstSlot( t, SectionTypeE::DROP ),
+              turn = slotWith( t, SLOT_TURN ), climax = slotWith( t, SLOT_CLIMAX );
+    const Move moves[] = {
+        { 0.30, -1, -1, -1 },                         // the rule's proportions
+        { 0.25, groove, first, 0 },                   // the first drop early, and longer
+        { 0.17, first, groove, climax },              // a long way to it
+        { 0.15, climax, turn, first },                // a long breakdown
+        { 0.13, turn, climax, slotsOf( t ) - 1 },     // a short one before a long climax
     };
-    static const int Min[SLOTS] = { DjOverlap, 16, 8, 24, 16, 8, 32, DjOverlap };
-    static const int Max[SLOTS] = { 48, 96, 32, 64, 64, 32, 80, 48 };
-    Rng              r;
+    auto floorOf = [&]( int k ) { return k == climax ? 32 : slotBounds( t.m_slot[k] ).first; };
+    Rng  r;
     r.seed( mixSeed( seed ^ SaltShape, 0 ) );
     double      u = r.uniform();
-    const Move *m = Moves;
-    while ( m != std::end( Moves ) - 1 && u >= m->m_weight ) u -= ( m++ )->m_weight;
-    if ( m->m_to < 0 || bars[m->m_to] + 16 > Max[m->m_to] ) return;
+    const Move *m = moves;
+    while ( m != std::end( moves ) - 1 && u >= m->m_weight ) u -= ( m++ )->m_weight;
+    if ( m->m_to < 0 || bars[m->m_to] + 16 > slotBounds( t.m_slot[m->m_to] ).second ) return;
     for ( const int from : { m->m_from, m->m_instead } )
-        if ( from >= 0 && bars[from] - 16 >= Min[from] )
+        if ( from >= 0 && bars[from] - 16 >= floorOf( from ) )
         {
             bars[from] -= 16;
             bars[m->m_to] += 16;
@@ -457,10 +609,7 @@ void shapeForm( int *bars, uint64_t seed )
  * The user: "Die Vorgabe der Takte scheinst du SEHR ernst genommen zu haben, dadurch haben alle Stuecke eines
  * Genres immer genau dieselbe Einteilung. Da sollten wir durchaus eine (minimale) Fuzziness erlauben." The
  * template stays the rule and the total stays exact; a track moves eight bars from one section to its
- * neighbour once (seven in ten tracks) or twice, wherever both stay inside their bounds -- an intro of 16
- * to 48, a groove of 16 to 96, a buildup of 8 to 32, a drop of 24 to 64 (the second to 80), a breakdown of 16 to 64, an outro
- * of 16 to 48 (the literature's frames: intro one to two minutes, breakdown 64 to 96 bars with an arc, drop
- * 32 to 64; Psytrance Blueprint, "7 rules of structure"; Psychedelic Island, "Track structure"). Everything
+ * neighbour once (seven in ten tracks) or twice, wherever both stay inside their bounds (slotBounds). Everything
  * downstream reads the sections it gets: the roll and the pre-drop break of a buildup are cut from its
  * length, the energies from the arc at the bars the sections really have.
  *
@@ -469,43 +618,33 @@ void shapeForm( int *bars, uint64_t seed )
  * the main breakdown to drop 2 -- the climax grows where the floor wants it; in the warm-up or the closing
  * (0.35 and below) half the tracks do the reverse, a longer breakdown and a shorter climax. Drawn after the
  * fuzz moves from the same stream, so those stay what they were; the Flat arc (0.70) draws nothing.
+ * @param[in]     t     the template
  * @param[in,out] bars  the slot lengths, moved
  * @param[in]     seed  the form's seed
  * @param[in]     arc   the arc's energy
  */
-void jitterForm( int *bars, uint64_t seed, double arc )
+void jitterForm( const Template &t, int *bars, uint64_t seed, double arc )
 {
-    static const int Min[SLOTS] = { DjOverlap, 16, 8, 24, 16, 8, 24, DjOverlap };
-    static const int Max[SLOTS] = { 48, 96, 32, 64, 64, 32, 80, 48 };
-    static const int Pairs[7][2] = { { SLOT_INTRO, SLOT_GROOVE }, { SLOT_GROOVE, SLOT_BUILD1 },
-                                     { SLOT_BUILD1, SLOT_DROP1 }, { SLOT_DROP1, SLOT_BREAK },
-                                     { SLOT_BREAK, SLOT_BUILD2 }, { SLOT_BUILD2, SLOT_DROP2 },
-                                     { SLOT_DROP2, SLOT_OUTRO } };
-    Rng              j;
+    auto move = [&]( int from, int to )
+    {
+        if ( bars[from] - 8 < slotBounds( t.m_slot[from] ).first || bars[to] + 8 > slotBounds( t.m_slot[to] ).second )
+            return;
+        bars[from] -= 8;
+        bars[to] += 8;
+    };
+    Rng j;
     j.seed( mixSeed( seed ^ SaltFuzz, 0 ) );
     const int moves = j.uniform() < 0.3f ? 2 : 1;
     for ( int m = 0; m < moves; ++m )
     {
-        const int pair = j.below( 7 ), dir = j.below( 2 );
-        const int from = Pairs[pair][dir], to = Pairs[pair][1 - dir];
-        if ( bars[from] - 8 >= Min[from] && bars[to] + 8 <= Max[to] )
-        {
-            bars[from] -= 8;
-            bars[to] += 8;
-        }
+        const int pair = j.below( slotsOf( t ) - 1 ), dir = j.below( 2 );
+        move( pair + dir, pair + 1 - dir );
     }
     if ( arc >= 0.75 || arc <= 0.35 )
     {
         const bool peak = arc >= 0.75;
-        if ( j.uniform() < 0.5f )
-        {
-            const int from = peak ? SLOT_BREAK : SLOT_DROP2, to = peak ? SLOT_DROP2 : SLOT_BREAK;
-            if ( bars[from] - 8 >= Min[from] && bars[to] + 8 <= Max[to] )
-            {
-                bars[from] -= 8;
-                bars[to] += 8;
-            }
-        }
+        const int  turn = slotWith( t, SLOT_TURN ), climax = slotWith( t, SLOT_CLIMAX );
+        if ( j.uniform() < 0.5f ) move( peak ? turn : climax, peak ? climax : turn );
     }
 }
 
@@ -628,48 +767,51 @@ FormPlan makeFormPlan( const StyleProfile &s, uint64_t seed, int target, double 
     FormPlan f;
     target = std::clamp( ( target / TrackBarStep ) * TrackBarStep, MinTrackBars, MaxTrackBars );
 
-    // The template is the style's (19.09.2026: the rule text gives every subgenre one form; the draw
-    // stays a draw so that a profile may one day mix them).
+    // The template is the style's (19.09.2026: the rule text gives every subgenre one form; since 01.01.2027 every style
+    // has two to four of its own). A template the track is too short for stays out.
     // The listener's preferences reweight the choice (Preferences.h; factors of exactly 1 without them).
     double bodyWeight[NumBodies];
     for ( int i = 0; i < NumBodies; ++i )
-        bodyWeight[i] = s.m_bodyWeight[i] * preferenceFactor( "form.template", FormTemplateFeatureNames[i] );
+        bodyWeight[i] = target < shortestOf( Templates[i] )
+                            ? 0.0
+                            : s.m_bodyWeight[i] * preferenceFactor( "form.template", FormTemplateFeatureNames[i] );
     f.m_body = drawIndex( r, bodyWeight, NumBodies );
     const Template &tp = Templates[f.m_body];
-    int             lens[SLOTS];
+    int             lens[MaxSlots];
     fitTemplate( tp, target, lens );
-    shapeForm( lens, seed );                              // the track's dramaturgy (23.12.2026)
-    jitterForm( lens, seed, 0.5 * ( arcIn + arcOut ) );   // the form's fuzziness, and the arc's move (23.09.2026)
-    f.m_count = SLOTS;
-    for ( int k = 0; k < SLOTS; ++k )
+    shapeForm( tp, lens, seed );                              // the track's dramaturgy (23.12.2026)
+    jitterForm( tp, lens, seed, 0.5 * ( arcIn + arcOut ) );   // the form's fuzziness, and the arc's move (23.09.2026)
+    f.m_count = slotsOf( tp );
+    const int turn = slotWith( tp, SLOT_TURN ), climax = slotWith( tp, SLOT_CLIMAX );
+    for ( int k = 0; k < f.m_count; ++k )
     {
-        f.m_section[k].m_type = SlotType[k];
-        f.m_section[k].m_bars = lens[k];
+        // The form's own decisions per slot (Form.h, Section): the rolls, the pre-drop breaks, what the
+        // styles do differently.
+        Section   &sec = f.m_section[k];
+        const auto has = [&]( unsigned flag ) { return ( tp.m_slot[k].m_flags & flag ) != 0u; };
+        sec.m_type = tp.m_slot[k].m_type;
+        sec.m_bars = lens[k];
+        sec.m_climax = k == climax;
+        sec.m_main = k == turn;
+        sec.m_second = k > turn;
+        sec.m_secondTheme = has( SLOT_THEME2 );
+        sec.m_dry = has( SLOT_DRY );
+        sec.m_spiral = has( SLOT_SPIRAL );
+        sec.m_breakPerc = has( SLOT_DRUMS ) ? 2 : 0;
+        // Buildup 1: a four-bar roll inside the four-bar pre-drop break (bars 77-80 of the rule), except in
+        // Dark Forest, whose first drop comes without the conventional stop.
+        if ( has( SLOT_SMALL | SLOT_RUNS ) ) sec.m_rollBars = std::min( 4, sec.m_bars );
+        if ( has( SLOT_SMALL ) ) sec.m_pdbBars = std::min( 4, sec.m_bars );
+        // The big buildup: the sixteen-bar roll (quarters, eighths, sixteenths, thirty-seconds, four bars
+        // each) over its second half, and the stop on beat 4 of its last bar. A short big buildup (16 bars,
+        // Progressive) rolls over its last eight.
+        if ( has( SLOT_BIG ) )
+        {
+            sec.m_rollBars = std::min( 16, sec.m_bars / 2 );
+            sec.m_pdbBars = 1;
+        }
     }
     relayout( f );
-
-    // The form's own decisions per slot (Form.h, Section): the rolls, the pre-drop breaks, what the
-    // styles do differently.
-    Section &build1 = f.m_section[SLOT_BUILD1];
-    Section &build2 = f.m_section[SLOT_BUILD2];
-    Section &brk = f.m_section[SLOT_BREAK];
-    f.m_section[SLOT_DROP2].m_climax = true;
-    // Buildup 1: a four-bar roll inside the four-bar pre-drop break (bars 77-80 of the rule), except in
-    // Dark Forest, whose first drop comes without the conventional stop.
-    build1.m_rollBars = std::min( 4, build1.m_bars );
-    build1.m_pdbBars = f.m_body == 3 ? 0 : std::min( 4, build1.m_bars );
-    // The big buildup: the sixteen-bar roll (quarters, eighths, sixteenths, thirty-seconds, four bars
-    // each) over its second half, and the stop on beat 4 of its last bar. A short big buildup (16 bars,
-    // Progressive) rolls over its last eight.
-    build2.m_rollBars = std::min( 16, build2.m_bars / 2 );
-    build2.m_pdbBars = 1;
-    if ( f.m_body == 1 )
-    {
-        f.m_section[SLOT_DROP1].m_dry = true;
-        f.m_section[SLOT_DROP2].m_dry = true;
-    }
-    if ( f.m_body == 2 ) brk.m_spiral = true;
-    if ( f.m_body == 3 ) brk.m_breakPerc = 2;
 
     // Energies from the arc, and the per-section decisions that belong to the form.
     Rng d;
@@ -702,14 +844,14 @@ FormPlan makeFormPlan( const StyleProfile &s, uint64_t seed, int target, double 
     // arc does across the track (a Closing arc falls towards the end and would otherwise put drop 1 on
     // top). Where the margin would take it past 1, the others come down instead.
     {
-        Section &peak = f.m_section[SLOT_DROP2];
+        Section &peak = f.m_section[climax];
         float    others = 0.0f;
         for ( int i = 0; i < f.m_count; ++i )
-            if ( i != SLOT_DROP2 ) others = std::max( { others, f.m_section[i].m_energy, f.m_section[i].m_energyTo } );
+            if ( i != climax ) others = std::max( { others, f.m_section[i].m_energy, f.m_section[i].m_energyTo } );
         peak.m_energy = peak.m_energyTo = std::min( 1.0f, std::max( peak.m_energy, others + ClimaxMargin ) );
         for ( int i = 0; i < f.m_count; ++i )
         {
-            if ( i == SLOT_DROP2 ) continue;
+            if ( i == climax ) continue;
             f.m_section[i].m_energy = std::min( f.m_section[i].m_energy, peak.m_energy - ClimaxMargin );
             f.m_section[i].m_energyTo = std::min( f.m_section[i].m_energyTo, peak.m_energy - ClimaxMargin );
         }
@@ -976,8 +1118,11 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // The first core: kick and bass at full pressure, the acid as the first rhythmic lead, and one
         // percussion layer more every eight bars -- the clap on 2 and 4, then the congas, then the ride
         // (Rhythm.cpp puts them in that order behind the hats). The lead waits for drop 1.
+        // A breather in the middle of a track (01.01.2027, Goa's ascent) is the same step back: the hats, the acid and the
+        // pad, and the layers join again.
         layers = std::min( maxLayers, hatLayers + 1 + groupInSection );
         bp.m_shaker = true;   // the intro's shaker stays: layers join here, none leaves
+        if ( s.m_main && hasPad ) parts |= bPad;
         // 29.12.2026: in passages of eight to 24 bars, the arp where the acid rests. It ran from the groove's first bar
         // through the buildup to the drop's last, 74 bars in a quarter of the tracks.
         {
@@ -997,9 +1142,12 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // runs over the last rollBars bars. Buildup 1 thins the bass (beats 1 and 3) for the four bars
         // before its pre-drop break; the break itself has neither kick nor bass, and its last bar stops
         // on beat 4 -- that one beat is left to a vocal or a single zap (makeFormSfx).
+        // A buildup that only gathers (01.01.2027: Goa's, and Dark Forest's stop and go) keeps the kit, kick and bass
+        // running; the lines come back one after the other, and beat 4 of its last bar is left out.
         const int rollStart = s.m_bars - std::max( 0, s.m_rollBars );
         const int pdbStart = s.m_bars - std::max( 0, s.m_pdbBars );
-        layers = std::min( maxLayers, 1 + b / 4 );
+        layers = s.gathers() ? std::max( hatLayers, maxLayers - ( b < s.m_bars / 2 ? 2 : 1 ) )
+                             : std::min( maxLayers, 1 + b / 4 );
         // One after the other: one of acid and arp from the start, the other for the last half. Until 29.12.2026 always
         // the acid first. The arp keeps the late entry where it is alone.
         {
@@ -1019,7 +1167,8 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
                  hint.uniform() < 0.66f )
                 parts |= bLead;
         }
-        bp.m_hatsDense = b >= s.m_bars / 2;
+        bp.m_hatsDense = b >= s.m_bars / 2 && !s.gathers();
+        if ( s.gathers() && b == s.m_bars - 1 ) bp.m_kickBeats = bp.m_bassBeats = 0x7;
         if ( s.m_rollBars > 0 && b >= rollStart )
         {
             bp.m_rollBar = b - rollStart;
@@ -1035,12 +1184,14 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // draw of the section.
         if ( s.m_rollBars >= 8 && s.m_pdbBars == 1 && b == s.m_bars - 2 )
         {
-            static const float KickRollChance[NumBodies] = { 0.55f, 0.20f, 0.35f, 0.30f };
+            static const float KickRollChance[NumBodies] = { 0.55f, 0.20f, 0.35f, 0.30f, 0.0f, 0.0f,
+                                                             0.55f, 0.55f, 0.55f, 0.20f, 0.0f };
             Rng                kr;
             kr.seed( mixSeed( ss ^ SaltKickRoll, static_cast<uint64_t>( b ) ) );
             const bool roll = kr.uniform() < KickRollChance[std::clamp( f.m_body, 0, NumBodies - 1 )];
             const bool fast = kr.uniform() < 0.5f;
-            if ( roll ) bp.m_kickRoll = static_cast<int8_t>( f.m_body == 0 && fast ? 2 : 1 );
+            const bool fullOn = f.m_body == 0 || ( f.m_body >= 6 && f.m_body <= 8 );
+            if ( roll ) bp.m_kickRoll = static_cast<int8_t>( fullOn && fast ? 2 : 1 );
         }
         if ( s.m_pdbBars >= 4 && b >= pdbStart - 4 && b < pdbStart ) bp.m_bassBeats = 0x5;
         if ( s.m_pdbBars > 1 && b >= pdbStart && b < s.m_bars - 1 )
@@ -1103,7 +1254,8 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         // Hi-Tech 0.45, Progressive 0.15, Goa 0.30, Dark Forest 0.25 of these bars; its own stream.
         if ( b % 16 == 15 && b + 1 < s.m_bars )
         {
-            static const float AbrissChance[NumBodies] = { 0.45f, 0.15f, 0.30f, 0.25f };
+            static const float AbrissChance[NumBodies] = { 0.45f, 0.15f, 0.30f, 0.25f, 0.30f, 0.30f,
+                                                           0.45f, 0.45f, 0.45f, 0.15f, 0.25f };
             Rng                ab;
             ab.seed( mixSeed( ss ^ SaltAbriss, static_cast<uint64_t>( b ) ) );
             if ( ab.uniform() < AbrissChance[std::clamp( f.m_body, 0, NumBodies - 1 )] )
@@ -1184,7 +1336,8 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
             layers = step == 0 ? first : ( first > hatLayers ? std::max( hatLayers, first - 2 ) : 0 );
             bp.m_offbeatHat = layers == 0;
             if ( useAcid && step == 0 ) parts |= bAcid;
-            if ( hasPad ) parts |= bPad;
+            if ( hasPad && step < 2 ) parts |= bPad;
+            bare = step >= 2;   // a long outro's third step: the pad and the drone leave (01.01.2027)
         }
         bp.m_fills = false;
         break;
@@ -1319,28 +1472,11 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
     bp.m_leadOctave = static_cast<int8_t>( leadOct );
     bp.m_climax = s.m_climax;
     bp.m_sectionBars = s.m_bars;
-    // The main breakdown (22.09.2026): the breakdown whose next drop is the climax. It is the one
-    // place the pad's harmony leaves the pendulum -- the aeolian three, or one chord held throughout.
-    if ( s.m_type == SectionTypeE::BREAK )
-    {
-        for ( int j = si + 1; j < f.m_count; ++j )
-        {
-            if ( f.m_section[j].m_type != SectionTypeE::DROP ) continue;
-            bp.m_mainBreak = f.m_section[j].m_climax;
-            break;
-        }
-    }
-    // Behind the main breakdown (23.09.2026, round "Harmonie"): the pad may change its progression there.
-    for ( int k = 0; k < si; ++k )
-    {
-        if ( f.m_section[k].m_type != SectionTypeE::BREAK ) continue;
-        for ( int j = k + 1; j < f.m_count; ++j )
-        {
-            if ( f.m_section[j].m_type != SectionTypeE::DROP ) continue;
-            if ( f.m_section[j].m_climax ) bp.m_afterMainBreak = true;
-            break;
-        }
-    }
+    // The main breakdown (22.09.2026; since 01.01.2027 the template names it, Section::m_main): the one place the
+    // pad's harmony leaves the pendulum. Behind it (23.09.2026, round "Harmonie") the pad may change its progression.
+    bp.m_mainBreak = s.m_main && s.m_type == SectionTypeE::BREAK;
+    bp.m_afterMainBreak = s.m_second;
+    bp.m_secondTheme = s.m_secondTheme;
     bp.m_parts = parts;
 
     // The group's figure: at beat 1 of the last bar of every eight-bar group in which the bass plays --

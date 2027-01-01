@@ -21,7 +21,9 @@
 namespace phos
 {
 
-const char *const FormTemplateFeatureNames[4] = { "Full-On", "Progressive", "Goa", "Dark Forest" };
+const char *const FormTemplateFeatureNames[NumBodies] = { "Full-On",     "Progressive",    "Goa",         "Dark Forest",
+                                                          "Goa acts",    "Goa ascent",     "Two breaks",  "Three waves",
+                                                          "Mini break",  "One line",       "Stop and go" };
 const char *const ArpStyleFeatureNames[6] = { "corpus", "up", "down", "up-down", "Euclid", "polymeter" };
 const char *const CounterModeFeatureNames[4] = { "Echo", "Answer", "Timbral", "Hocket" };
 
@@ -135,7 +137,7 @@ std::string decisionFeatures( const TrackPlan &t, int barInTrack )
         add( "section", SectionNames[static_cast<int>( sec.m_type )] );
         add( "climax", sec.m_climax ? "1" : "0" );
     }
-    add( "form.template", FormTemplateFeatureNames[std::clamp( t.m_form.m_body, 0, 3 )] );
+    add( "form.template", FormTemplateFeatureNames[std::clamp( t.m_form.m_body, 0, NumBodies - 1 )] );
     const MelodyPlan &m = t.m_melody;
     if ( m.m_present[mpIndex( MelodyPartE::LEAD )] )
     {

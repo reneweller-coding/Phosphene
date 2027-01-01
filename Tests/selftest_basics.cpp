@@ -1393,7 +1393,9 @@ void testVarietyPlans()
     check( keys >= 6 && pats >= 4, "keys and bass patterns spread over the night",
            fmt( "%d keys, %d primary patterns, %d kick engine switches in %d tracks", keys, pats, engineSwitches,
                 tracks ) );
-    check( bpmLo >= base - range && bpmHi <= base + range && bpmHi - bpmLo >= range, "tempo wanders inside the range",
+    // (A guest of another style is up to eight BPM off, where its own style is played: Composer.cpp, GuestTempo.)
+    check( bpmLo >= base - range - 8.0 && bpmHi <= base + range + 8.0 && bpmHi - bpmLo >= range,
+           "tempo wanders inside the range",
            fmt( "%.1f .. %.1f BPM", bpmLo, bpmHi ) );
     check( minKick > 0.35 && minBass > 0.35, "no two consecutive tracks share a sound (best-candidate spread)",
            fmt( "closest consecutive recipes: kick %.2f, bass %.2f; mean kick distance %.2f", minKick, minBass,

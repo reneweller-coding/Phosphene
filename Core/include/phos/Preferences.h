@@ -22,6 +22,7 @@
  */
 #pragma once
 
+#include "phos/Form.h"
 #include <map>
 #include <memory>
 #include <string>
@@ -125,7 +126,7 @@ double preferenceFactor( const char *name, const std::string &value );
 
 /** @name The feature values' names at the draw sites (so the features and the factors spell them alike)
  *  @{ */
-extern const char *const FormTemplateFeatureNames[4];   ///< "Full-On", "Progressive", "Goa", "Dark Forest"
+extern const char *const FormTemplateFeatureNames[NumBodies];   ///< "Full-On", "Progressive", "Goa", "Dark Forest", ...
 extern const char *const ArpStyleFeatureNames[6];       ///< "corpus", "up", "down", "up-down", "Euclid", "polymeter"
 extern const char *const CounterModeFeatureNames[4];    ///< "Echo", "Answer", "Timbral", "Hocket"
 /** @} */

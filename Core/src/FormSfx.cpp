@@ -493,7 +493,8 @@ void makeFormSfx( FormPlan &f, uint64_t seed, float amount, float voiceDensity, 
             const double rise = std::min( s.m_bars >= 32 ? 16.0 : 8.0, static_cast<double>( s.m_bars ) ) * bar;
             const bool   dry = i + 1 < f.m_count && f.m_section[i + 1].m_dry;
             if ( i > 0 && mark() ) add( start - bar, static_cast<float>( bar ), SfxTypeE::REVERSE_SWELL );
-            if ( mark() ) add( arrive - rise, static_cast<float>( rise ), SfxTypeE::RISER );
+            // (01.01.2027: one that only gathers has none; Goa's tracks live with two or three risers in all.)
+            if ( mark() && !s.gathers() ) add( arrive - rise, static_cast<float>( rise ), SfxTypeE::RISER );
             const bool voice = r.uniform() < 0.5f;
             if ( mark() && stop ) add( end - 1.0, 1.0f, voice ? SfxTypeE::VOICE_CHOP : SfxTypeE::ZAP );
             if ( mark() && !dry ) add( arrive - 2.0 * bar, static_cast<float>( 2.0 * bar ), SfxTypeE::SWEEP );

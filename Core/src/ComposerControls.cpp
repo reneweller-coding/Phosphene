@@ -767,10 +767,11 @@ float voiceFilterRun( const TrackPlan &plan, const BarPlan &bar, PolyInstanceE v
     case SectionTypeE::INTRO: return between( pad ? -0.12f : -0.24f, 0.0f );
     case SectionTypeE::BREAK: return pad ? between( -0.20f, 0.02f ) : between( -0.30f, -0.16f );
     case SectionTypeE::BUILD: return pad ? 0.0f : between( voice == PolyInstanceE::LEAD ? -0.40f : -0.26f, 0.04f );
+    case SectionTypeE::GROOVE:
     case SectionTypeE::DROP: break;
     default: return 0.0f;
     }
-    // A drop: a slow wave of the voice's own length, and in some blocks of sixteen bars one voice's run.
+    // A drop, and since 01.01.2027 a groove, in which the lines play for longer than they did: a slow wave of the voice's own length, and in some blocks of sixteen bars one voice's run.
     const int      vi = polyIndex( voice );
     const uint64_t seed = plan.m_sectionSeed[std::clamp( bar.m_index, 0, MaxSections - 1 )] ^ SaltFilterRun;
     Rng            r;
@@ -779,6 +780,7 @@ float voiceFilterRun( const TrackPlan &plan, const BarPlan &bar, PolyInstanceE v
     static const float Reach[PolyInstances] = { 0.03f, 0.06f, 0.08f, 0.08f, 0.06f, 0.0f };
     const float        turn = static_cast<float>( b + 1 ) / static_cast<float>( Period[vi] ) + r.uniform();
     const float        wave = Reach[vi] * std::sin( 6.2831853f * turn );
+    if ( s.m_type == SectionTypeE::GROOVE ) return wave;
     const int          block = b / 16, at = b % 16;
     Rng                br;
     br.seed( mixSeed( seed, 100ull + static_cast<uint64_t>( block ) ) );

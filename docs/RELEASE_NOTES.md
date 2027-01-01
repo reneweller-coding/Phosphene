@@ -1,5 +1,26 @@
 # Phosphene release notes
 
+## Unreleased
+
+**Eleven forms instead of one** (01.01.2027). Every track used to be two drops around one breakdown. That is today's full-on
+track, and not the whole genre: measured over 121 tracks and read up in the literature, Goa grows in acts or without any
+breakdown, full-on stops twice or three times, progressive goes one long way, and the forest stops for eight bars and runs on.
+Each style now draws from two to four forms of its own. The two-drop form stays, as one among them.
+
+**A second theme and a second bass line** (01.01.2027). In many of the new forms the lead comes back with another tune behind
+the turn of the track, and the bass may go on with new notes.
+
+**Chords with a say** (01.01.2027). Fourteen progressions for the main breakdown, weighted by style, four or eight bars a chord,
+where every style used to play the same three chords or hold one. Harmonic minor, both Hijaz modes and Dorian had no harmony
+there at all. Five more progressions for the drops. The pads still play no flat ninth. In the drops the bass stays on the root
+more of the time, as on the records: the second chord comes in the last of four blocks instead of every other one, and a
+minor loop waits for the second half of the track.
+
+**Sets** (01.01.2027). Each of the 256 factory sets begins in a key, a mode and a tempo of its style; all of them used to begin
+in F# Phrygian. A guest from another style stays within 8 BPM of its neighbours. Hi-Tech plays at 161 to 169 BPM.
+
+Sounds and drum patterns are the same. Seeds give other tracks than in 1.8.2.
+
 ## 1.8.2 (30.12.2026): 48 kHz and ASIO from the first start
 
 **The audio output** (30.12.2026). The standalone opens at 48 kHz, and on Windows through ASIO:

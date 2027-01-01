@@ -256,6 +256,7 @@ struct TrackPlan
     int      m_primaryPattern = 0;              ///< bass pattern most of the time
     int      m_secondaryPattern = 1;            ///< bass pattern for variations
     BassLine m_bassLine;                        ///< the two-bar line of the pattern bass (BassLine.h, 25.12.2026)
+    BassLine m_bassLine2;                       ///< ... behind the turn: the same rhythm on other tones (01.01.2027)
     float    m_gate = 0.7f;                     ///< bass note length as a fraction of the slot
     int      m_kickEngine = -1;                 ///< override of kick.engine, -1 = the knob
     int      m_kickClip = -1;                   ///< override of kick.clip, -1 = the knob

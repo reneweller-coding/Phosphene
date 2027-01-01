@@ -8,116 +8,123 @@ seed 1 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Full-On, bass Gallop/Rollin
   voice pad      osc 2 table 233 filter 0 osc2 0/5 (drawn) +0.114 +0.181 -0.194 -0.045 +0.085
   voice drone    osc 3 table 208 filter 0 osc2 4/5 (drawn) +0.131 +0.110 +0.272 +0.234 +0.149
   perc: layers 7 (hats 2), hat mode 0, clap 1, order 0 7 4 9 2 11 1
-  harmony: loop, 4 bars each: im7 vitriad viisus4 im7; second half pendulum: itriad vitriad itriad vitriad; breakdown moves 8 bars each: itriad vitriad viisus2 itriad
+  harmony: pendulum, 4 bars each: im7 im7 im7 viisus2; second half loop: im7 viisus2 vitriad viisus2; breakdown moves 8 bars each: im7 vitriad ivsus4 im7
   parts: 1 1 1 1 0 1 1; acid 32 steps squelch -1; arp style 1; lead window 64, counter mode 1, density band 1
   lead 1: archetype 5 cell bd71 set-motif ops 0+0 2+1 0+0 7+1 0+0 2+1 0+0 1-1
   lead 2: archetype 1 cell 6edb corpus ops 0-1 0+0 0+0 7+1 0+1 0+0 0+0 1-1
-  form: template 0, hand-over 0, overlap tail 16, arc 0.70..0.70
+  form: template 6, hand-over 0, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
     Groove @ 32 x32 energy 0.61..0.61 scale 1 roll 0 pdb 0/0 cut 0
-    Build  @ 64 x16 energy 0.61..0.76 scale 1 roll 4 pdb 4/1 cut 0
-    Drop   @ 80 x32 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0
-    Break  @112 x24 energy 0.26..0.26 scale 1 roll 0 pdb 0/0 cut 1
-    Build  @136 x32 energy 0.26..0.76 scale 0 roll 16 pdb 1/2 cut 0
-    Drop   @168 x56 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
+    Break  @ 64 x16 energy 0.26..0.26 scale 1 roll 0 pdb 0/0 cut 1
+    Build  @ 80 x16 energy 0.26..0.76 scale 1 roll 4 pdb 4/0 cut 0
+    Drop   @ 96 x40 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0
+    Break  @136 x16 energy 0.26..0.26 scale 0 roll 0 pdb 0/0 cut 2 main
+    Build  @152 x24 energy 0.26..0.76 scale 1 roll 12 pdb 1/0 cut 0
+    Drop   @176 x48 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
     Outro  @224 x32 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
-  effects (94):
+  effects (101):
     Didgeridoo     beat       0 length   124 preset 146
     Singing Bowl   beat       0 length    16 preset 241
-    Atmosphere     beat       0 length    32 preset 482
+    Atmosphere     beat       0 length    32 preset 138
     Spoken Word    beat      16 length     8 preset 189
     Singing Bowl   beat      32 length    16 preset 112
-    Atmosphere     beat      32 length    32 preset 35
+    Atmosphere     beat      32 length    32 preset 141
     Spoken Word    beat      40 length     8 preset 200
     Singing Bowl   beat      48 length    16 preset 174
     Reverse Swell  beat      60 length     4 preset 93
-    Reverse Swell  beat      60 length     4 preset 65
+    Reverse Swell  beat      60 length     4 preset 117
     Singing Bowl   beat      64 length    16 preset 189
-    Atmosphere     beat      64 length    32 preset 99
+    Atmosphere     beat      64 length    32 preset 482
     Singing Bowl   beat      80 length    16 preset 79
-    Reverse Swell  beat      92 length     4 preset 235
+    Reverse Swell  beat      92 length     4 preset 65
     Singing Bowl   beat      96 length    16 preset 180
-    Atmosphere     beat      96 length    32 preset 291
+    Atmosphere     beat      96 length    32 preset 35
     Sweep          beat     120 length     8 preset 237
-    Reverse Swell  beat   155.5 length   4.5 preset 141
-    Reverse Swell  beat     156 length     4 preset 62
-    Bubble         beat  174.75 length     1 preset 54
-    Bubble         beat   175.5 length   0.5 preset 55
-    Sweep          beat     188 length     4 preset 202
-    Reverse Swell  beat     220 length     4 preset 119
+    Reverse Swell  beat   155.5 length   4.5 preset 245
+    Reverse Swell  beat     156 length     4 preset 235
+    Bubble         beat  174.75 length     1 preset 9
+    Bubble         beat   175.5 length   0.5 preset 54
+    Sweep          beat     188 length     4 preset 62
+    Reverse Swell  beat     220 length     4 preset 202
     Reverse Swell  beat     252 length     4 preset 94
-    Riser          beat     287 length    32 preset 8
-    Sweep          beat     311 length     8 preset 199
-    Zap            beat     319 length     1 preset 76
-    Impact         beat     320 length     4 preset 70
-    Sub Drop       beat     320 length     4 preset 0
-    Zap            beat     351 length   0.5 preset 81
-    Atmosphere     beat     352 length    32 preset 305
-    Reverse Swell  beat     380 length     4 preset 8
-    Reverse Crash  beat     382 length     2 preset 36
-    Bubble         beat  398.75 length     1 preset 32
-    Bubble         beat   399.5 length   0.5 preset 41
-    Voice Chop     beat     414 length     2 preset 65
-    Squelch        beat  431.25 length  0.25 preset 75
-    Squelch        beat  431.75 length  0.25 preset 107
-    Reverse Swell  beat     444 length     4 preset 43
-    Downlifter     beat     448 length    16 preset 89
-    Sub Drop       beat     448 length     8 preset 0
-    Atmosphere     beat     448 length    32 preset 415
-    Spoken Word    beat     452 length     8 preset 11
-    Singing Bowl   beat     452 length    16 preset 223
-    Didgeridoo     beat     452 length    48 preset 169
-    Singing Bowl   beat     468 length    16 preset 41
-    Space Shot     beat     472 length    16 preset 0
-    Singing Bowl   beat     484 length    16 preset 6
-    Alien Chatter  beat   484.5 length     4 preset 88
-    Singing Bowl   beat     500 length    16 preset 52
-    Bubble         beat  503.25 length     1 preset 24
-    Reverse Swell  beat     508 length     4 preset 34
-    Atmosphere     beat     512 length    32 preset 462
-    Spoken Word    beat     516 length     8 preset 29
-    Singing Bowl   beat     516 length    16 preset 176
-    Didgeridoo     beat     516 length    24 preset 183
-    Singing Bowl   beat     532 length    16 preset 153
-    Reverse Swell  beat     540 length     4 preset 102
-    Riser          beat     607 length    64 preset 206
-    Riser          beat     655 length    16 preset 117
-    Sweep          beat     663 length     8 preset 196
-    Zap            beat     671 length     1 preset 31
-    Impact         beat     672 length     4 preset 37
-    Sub Drop       beat     672 length     4 preset 0
-    Squelch        beat  686.25 length  0.25 preset 3
-    Alien Chatter  beat  686.75 length  1.25 preset 147
-    Squelch        beat  700.75 length  0.25 preset 103
-    Atmosphere     beat     704 length    32 preset 31
-    Bubble         beat  718.75 length     1 preset 30
-    Bubble         beat   719.5 length   0.5 preset 4
-    Reverse Swell  beat     732 length     4 preset 250
-    Squelch        beat  732.25 length  0.25 preset 37
-    Squelch        beat  748.75 length  0.25 preset 91
-    Squelch        beat  751.25 length  0.25 preset 31
-    Squelch        beat  751.75 length  0.25 preset 83
-    Squelch        beat  765.25 length  0.25 preset 42
-    Atmosphere     beat     768 length    16 preset 167
-    Squelch        beat  780.75 length  0.25 preset 18
-    Stutter        beat   799.5 length   0.5 preset 0
-    Stutter        beat   815.5 length   0.5 preset 0
-    Reverse Swell  beat     828 length     4 preset 219
-    Atmosphere     beat     832 length    16 preset 108
-    Squelch        beat  838.75 length   0.5 preset 28
-    Squelch        beat  845.75 length  0.25 preset 23
-    Bubble         beat  855.75 length     1 preset 10
-    Squelch        beat  860.75 length  0.25 preset 117
-    Reverse Crash  beat     862 length     2 preset 73
-    Squelch        beat  877.75 length  0.25 preset 108
-    Alien Chatter  beat  878.75 length  1.25 preset 123
-    Squelch        beat  895.25 length  0.25 preset 10
+    Downlifter     beat     256 length    16 preset 8
+    Sub Drop       beat     256 length     8 preset 0
+    Spoken Word    beat     260 length     8 preset 65
+    Singing Bowl   beat     260 length    16 preset 11
+    Didgeridoo     beat     260 length    48 preset 223
+    Singing Bowl   beat     276 length    16 preset 169
+    Space Shot     beat     280 length    16 preset 0
+    Zap            beat     287 length   0.5 preset 55
+    Atmosphere     beat     288 length    32 preset 99
+    Singing Bowl   beat     292 length    16 preset 41
+    Alien Chatter  beat   292.5 length     4 preset 6
+    Singing Bowl   beat     308 length    16 preset 88
+    Reverse Swell  beat     316 length     4 preset 140
+    Riser          beat     351 length    32 preset 199
+    Sweep          beat     375 length     8 preset 198
+    Voice Chop     beat     383 length     1 preset 52
+    Impact         beat     384 length     4 preset 43
+    Sub Drop       beat     384 length     4 preset 0
+    Bubble         beat  398.75 length     1 preset 55
+    Bubble         beat   399.5 length   0.5 preset 32
+    Reverse Swell  beat     412 length     4 preset 177
+    Squelch        beat  431.25 length  0.25 preset 41
+    Squelch        beat  431.75 length  0.25 preset 75
+    Reverse Crash  beat     446 length     2 preset 122
+    Voice Chop     beat     446 length     2 preset 29
+    Reverse Swell  beat  478.75 length  5.25 preset 108
+    Bubble         beat  503.25 length     1 preset 43
+    Stutter        beat   511.5 length   0.5 preset 0
+    Alien Chatter  beat  526.75 length  1.25 preset 176
+    Reverse Swell  beat     540 length     4 preset 217
+    Downlifter     beat     544 length    16 preset 102
+    Sub Drop       beat     544 length     8 preset 0
+    Atmosphere     beat     544 length    32 preset 291
+    Formant Voice  beat     548 length     8 preset 183
+    Singing Bowl   beat     548 length    16 preset 153
+    Didgeridoo     beat     548 length    48 preset 147
+    Singing Bowl   beat     564 length    16 preset 123
+    Space Shot     beat     568 length    16 preset 0
+    Atmosphere     beat     576 length    32 preset 305
+    Spoken Word    beat     580 length     8 preset 172
+    Singing Bowl   beat     580 length    16 preset 191
+    Bubble         beat  590.75 length     1 preset 24
+    Bubble         beat   591.5 length   0.5 preset 30
+    Reverse Swell  beat     604 length     4 preset 206
+    Riser          beat     671 length    32 preset 191
+    Sweep          beat     695 length     8 preset 196
+    Voice Chop     beat     703 length     1 preset 130
+    Impact         beat     704 length     4 preset 37
+    Sub Drop       beat     704 length     4 preset 0
+    Squelch        beat  718.25 length  0.25 preset 10
+    Squelch        beat  719.25 length  0.25 preset 4
+    Squelch        beat  719.75 length  0.25 preset 31
+    Squelch        beat  732.75 length  0.25 preset 3
+    Atmosphere     beat     736 length    32 preset 415
+    Reverse Swell  beat     764 length     4 preset 8
+    Squelch        beat  764.25 length  0.25 preset 103
+    Reverse Crash  beat     766 length     2 preset 91
+    Squelch        beat  780.75 length  0.25 preset 37
+    Stutter        beat   783.5 length   0.5 preset 0
+    Squelch        beat  797.25 length  0.25 preset 91
+    Atmosphere     beat     800 length    32 preset 462
+    Squelch        beat  806.75 length   0.5 preset 83
+    Squelch        beat  812.75 length  0.25 preset 42
+    Bubble         beat  823.75 length     1 preset 28
+    Reverse Crash  beat     830 length     2 preset 36
+    Stutter        beat   831.5 length   0.5 preset 0
+    Alien Chatter  beat  846.75 length  1.25 preset 131
+    Reverse Swell  beat     860 length     4 preset 34
+    Atmosphere     beat     864 length    32 preset 31
+    Squelch        beat  877.75 length  0.25 preset 18
+    Alien Chatter  beat  878.75 length  1.25 preset 98
+    Squelch        beat  892.75 length  0.25 preset 23
     Downlifter     beat     896 length    16 preset 117
-    Singing Bowl   beat     896 length    16 preset 172
-    Didgeridoo     beat     896 length    64 preset 191
-    Singing Bowl   beat     928 length    16 preset 130
-  field (1):
-    beat     448 length    96 velocity 105
+    Singing Bowl   beat     896 length    16 preset 125
+    Didgeridoo     beat     896 length    64 preset 105
+    Singing Bowl   beat     928 length    16 preset 68
+    Alien Chatter  beat  935.25 length  0.75 preset 162
+  field (0):
     place Scenes / Riverbank, tuned +0 semitones, fine +0 / +0 cents
 seed 1 track 2: bars 224..479, 144.5 BPM, G# Phrygian, Full-On, bass Rolling/Skip gate 0.66, kick engine -1 clip -1
   recipes: kick -0.834 -0.560 -0.562 -0.814 +0.027; bass +0.071 -0.077 +0.979 -0.162 +0.788; acid voicing 0.009 0.124 0.866
@@ -128,112 +135,125 @@ seed 1 track 2: bars 224..479, 144.5 BPM, G# Phrygian, Full-On, bass Rolling/Ski
   voice pad      osc 3 table 295 filter 3 osc2 0/3 (drawn) -0.886 +0.678 +0.389 -0.536 -0.099
   voice drone    osc 1 table 262 filter 0 osc2 2/3 (drawn) -0.924 -0.065 +0.120 +0.441 -0.153
   perc: layers 6 (hats 3), hat mode 1, clap 1, order 0 1 7 4 9 2
-  harmony: loop, 8 bars each: itriad iiitriad viisus4 ivm7; second half pendulum: itriad viisus2 itriad viisus2; breakdown moves 8 bars each: im7 vitriad viisus4 itriad
+  harmony: pendulum, 8 bars each: itriad itriad itriad viisus2; second half loop: itriad viisus2 ivm7 itriad; breakdown moves 8 bars each: itriad vitriad viisus2 itriad
   parts: 1 1 1 1 0 1 1; acid 16 steps squelch 0; arp style 0; lead window 66, counter mode 0, density band 1
   lead 1: archetype 4 cell eadb corpus ops 0+0 1+0 0+0 3+0 0+0 1+1 0+1 1+0
   lead 2: archetype 1 cell 6adb corpus ops 0-1 2+1 0+0 2+1 0+1 2+1 0+0 1-1
-  form: template 0, hand-over 32, overlap tail 16, arc 0.70..0.70
-    Intro  @  0 x40 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
-    Groove @ 40 x24 energy 0.61..0.61 scale 1 roll 0 pdb 0/0 cut 0
-    Build  @ 64 x16 energy 0.61..0.76 scale 0 roll 4 pdb 4/1 cut 0
-    Drop   @ 80 x32 energy 0.76..0.76 scale 0 roll 0 pdb 0/0 cut 0
-    Break  @112 x32 energy 0.26..0.26 scale 1 roll 0 pdb 0/0 cut 1
-    Build  @144 x32 energy 0.26..0.76 scale 1 roll 16 pdb 1/1 cut 0
-    Drop   @176 x48 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
-    Outro  @224 x32 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
-  effects (88):
-    Atmosphere     beat       0 length    32 preset 329
+  form: template 6, hand-over 32, overlap tail 16, arc 0.70..0.70
+    Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
+    Groove @ 32 x32 energy 0.61..0.61 scale 1 roll 0 pdb 0/0 cut 0
+    Break  @ 64 x16 energy 0.26..0.26 scale 0 roll 0 pdb 0/0 cut 1
+    Build  @ 80 x16 energy 0.26..0.76 scale 0 roll 4 pdb 4/0 cut 0
+    Drop   @ 96 x40 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0
+    Break  @136 x24 energy 0.26..0.26 scale 1 roll 0 pdb 0/0 cut 2 main
+    Build  @160 x16 energy 0.26..0.76 scale 1 roll 8 pdb 1/2 cut 0
+    Drop   @176 x56 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
+    Outro  @232 x24 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
+  effects (99):
+    Atmosphere     beat       0 length    32 preset 230
     Spoken Word    beat      16 length     8 preset 77
-    Sweep          beat      28 length     4 preset 51
-    Atmosphere     beat      32 length    32 preset 31
+    Sweep          beat      28 length     4 preset 247
+    Atmosphere     beat      32 length    32 preset 169
+    Space Shot     beat      32 length    16 preset 0
     Reverse Swell  beat      60 length     4 preset 109
-    Reverse Swell  beat      60 length     4 preset 81
-    Atmosphere     beat      64 length    32 preset 375
-    Reverse Swell  beat      92 length     4 preset 247
-    Atmosphere     beat      96 length    32 preset 221
+    Reverse Swell  beat      60 length     4 preset 234
+    Atmosphere     beat      64 length    32 preset 54
+    Reverse Swell  beat      92 length     4 preset 79
+    Atmosphere     beat      96 length    32 preset 314
     Bubble         beat  110.75 length     1 preset 43
     Bubble         beat   111.5 length   0.5 preset 18
-    Downlifter     beat     124 length     4 preset 106
-    Reverse Crash  beat     124 length     4 preset 20
-    Impact         beat     128 length     4 preset 24
-    Sub Drop       beat     128 length     4 preset 0
-    Didgeridoo     beat     128 length    28 preset 107
-    Atmosphere     beat     128 length    32 preset 230
-    Sweep          beat     152 length     8 preset 215
+    Sweep          beat     120 length     8 preset 215
+    Didgeridoo     beat     120 length     4 preset 107
+    Alien Chatter  beat  142.75 length  1.25 preset 243
+    Reverse Swell  beat  155.25 length  4.75 preset 119
+    Reverse Swell  beat     156 length     4 preset 227
+    Jaw Harp       beat     160 length    32 preset 112
     Bubble         beat  174.75 length     1 preset 64
     Bubble         beat   175.5 length   0.5 preset 10
-    Sweep          beat     184 length     8 preset 79
-    Jaw Harp       beat     192 length    32 preset 243
     Stutter        beat   207.5 length   0.5 preset 0
     Bubble         beat  215.75 length     1 preset 1
-    Reverse Swell  beat     220 length     4 preset 227
+    Reverse Swell  beat     220 length     4 preset 88
+    Atmosphere     beat     224 length    16 preset 304
     Bubble         beat  238.75 length     1 preset 34
     Bubble         beat   239.5 length   0.5 preset 9
     Reverse Swell  beat     252 length     4 preset 128
-    Riser          beat     287 length    32 preset 244
-    Sweep          beat     311 length     8 preset 77
-    Zap            beat     319 length     1 preset 61
-    Impact         beat     320 length     4 preset 71
-    Sub Drop       beat     320 length     4 preset 0
-    Bubble         beat  334.75 length     1 preset 35
-    Bubble         beat   335.5 length   0.5 preset 24
-    Sweep          beat     348 length     4 preset 88
-    Atmosphere     beat     352 length    32 preset 169
-    Reverse Swell  beat     380 length     4 preset 42
+    Downlifter     beat     256 length    16 preset 116
+    Sub Drop       beat     256 length     8 preset 0
+    Atmosphere     beat     256 length    32 preset 78
+    Formant Voice  beat     260 length     8 preset 46
+    Didgeridoo     beat     260 length    48 preset 47
+    Space Shot     beat     280 length    16 preset 0
+    Sweep          beat     284 length     4 preset 42
+    Atmosphere     beat     288 length    32 preset 454
+    Spoken Word    beat     292 length     8 preset 149
+    Reverse Swell  beat     316 length     4 preset 93
+    Riser          beat     351 length    32 preset 77
+    Sweep          beat     375 length     8 preset 75
+    Zap            beat     383 length     1 preset 7
+    Impact         beat     384 length     4 preset 39
+    Sub Drop       beat     384 length     4 preset 0
     Reverse Swell  beat     412 length     4 preset 252
-    Bubble         beat  430.75 length     1 preset 5
-    Bubble         beat   431.5 length   0.5 preset 31
-    Reverse Swell  beat     444 length     4 preset 75
-    Downlifter     beat     448 length    16 preset 39
-    Sub Drop       beat     448 length     8 preset 0
-    Atmosphere     beat     448 length    32 preset 54
-    Spoken Word    beat     452 length     8 preset 112
-    Didgeridoo     beat     452 length    48 preset 46
-    Reverse Swell  beat     476 length     4 preset 25
-    Atmosphere     beat     480 length    32 preset 314
-    Alien Chatter  beat   484.5 length     4 preset 47
-    Sweep          beat     508 length     4 preset 161
-    Atmosphere     beat     512 length    32 preset 304
-    Jaw Harp       beat     516 length    48 preset 149
-    Reverse Swell  beat     540 length     4 preset 178
-    Atmosphere     beat     544 length    32 preset 78
+    Atmosphere     beat     416 length    16 preset 99
+    Bubble         beat  430.75 length     1 preset 35
+    Bubble         beat   431.5 length   0.5 preset 24
+    Reverse Swell  beat     444 length     4 preset 25
+    Reverse Crash  beat     446 length     2 preset 24
+    Reverse Swell  beat     476 length     4 preset 161
+    Atmosphere     beat     480 length    32 preset 155
+    Bubble         beat  494.75 length     1 preset 5
+    Bubble         beat   495.5 length   0.5 preset 31
+    Stutter        beat   511.5 length   0.5 preset 0
+    Stutter        beat   527.5 length   0.5 preset 0
+    Reverse Swell  beat     540 length     4 preset 118
+    Downlifter     beat     544 length    16 preset 110
+    Sub Drop       beat     544 length     8 preset 0
+    Atmosphere     beat     544 length    32 preset 164
     Spoken Word    beat     548 length     8 preset 63
-    Reverse Swell  beat     572 length     4 preset 118
-    Riser          beat     639 length    64 preset 110
-    Riser          beat     687 length    16 preset 95
-    Sweep          beat     695 length     8 preset 38
-    Voice Chop     beat     703 length     1 preset 14
-    Impact         beat     704 length     4 preset 54
+    Didgeridoo     beat     548 length    48 preset 14
+    Reverse Swell  beat     572 length     4 preset 178
+    Atmosphere     beat     576 length    32 preset 491
+    Sweep          beat     604 length     4 preset 19
+    Atmosphere     beat     608 length    32 preset 202
+    Jaw Harp       beat     612 length    24 preset 22
+    Squelch        beat   631.5 length   0.5 preset 17
+    Reverse Swell  beat     636 length     4 preset 38
+    Riser          beat     671 length    32 preset 182
+    Sweep          beat     695 length     8 preset 59
+    Zap            beat     703 length     1 preset 95
+    Impact         beat     704 length     4 preset 51
     Sub Drop       beat     704 length     4 preset 0
-    Squelch        beat  719.25 length  0.25 preset 58
-    Stutter        beat   719.5 length   0.5 preset 0
-    Reverse Swell  beat     732 length     4 preset 19
-    Squelch        beat   759.5 length   0.5 preset 17
-    Sweep          beat     760 length     8 preset 127
-    Voice Chop     beat     766 length     2 preset 22
-    Squelch        beat  781.25 length  0.25 preset 81
-    Bubble         beat  782.75 length     1 preset 17
-    Bubble         beat   783.5 length   0.5 preset 51
+    Bubble         beat  718.75 length     1 preset 17
+    Squelch        beat  719.25 length  0.25 preset 81
+    Bubble         beat   719.5 length   0.5 preset 51
+    Sweep          beat     732 length     4 preset 127
+    Atmosphere     beat     736 length    32 preset 341
+    Sweep          beat  767.25 length     2 preset 221
+    Squelch        beat  781.25 length  0.25 preset 15
+    Stutter        beat   783.5 length   0.5 preset 0
     Reverse Swell  beat     796 length     4 preset 26
-    Squelch        beat  797.75 length  0.25 preset 15
-    Atmosphere     beat     800 length    32 preset 454
-    Squelch        beat  815.25 length  0.25 preset 96
-    Squelch        beat  828.75 length  0.25 preset 92
+    Squelch        beat  797.75 length  0.25 preset 96
+    Squelch        beat  815.25 length  0.25 preset 92
+    Stutter        beat   815.5 length   0.5 preset 0
+    Squelch        beat  828.75 length  0.25 preset 9
     Stutter        beat   831.5 length   0.5 preset 0
-    Squelch        beat  845.25 length  0.25 preset 9
-    Stutter        beat   847.5 length   0.5 preset 0
+    Squelch        beat  845.25 length  0.25 preset 22
     Sweep          beat     856 length     8 preset 251
-    Squelch        beat  863.25 length  0.25 preset 22
-    Squelch        beat  878.25 length  0.25 preset 18
+    Squelch        beat  863.25 length  0.25 preset 18
+    Atmosphere     beat     864 length    32 preset 383
+    Squelch        beat  878.25 length  0.25 preset 2
     Stutter        beat   879.5 length   0.5 preset 0
-    Squelch        beat  894.25 length  0.25 preset 2
-    Downlifter     beat     896 length    16 preset 59
-    Didgeridoo     beat     896 length    64 preset 107
+    Reverse Crash  beat     894 length     2 preset 20
+    Squelch        beat  894.25 length  0.25 preset 73
+    Squelch        beat  908.75 length  0.25 preset 31
+    Downlifter     beat     928 length    16 preset 81
+    Didgeridoo     beat     928 length    32 preset 107
+    Bubble         beat  942.75 length     1 preset 58
     Reverse Swell  beat     956 length     4 preset 34
-  field (1):
-    beat       0 length   160 velocity 100
+  field (2):
+    beat       0 length   128 velocity 100
+    beat     544 length    96 velocity 105
     place Factory / Deep Factory, tuned +0 semitones, fine +0 / +0 cents
-seed 1 track 3: bars 448..687, 144.5 BPM, D# Phrygian, Goa, bass Rolling/Skip gate 0.75, kick engine -1 clip 1
+seed 1 track 3: bars 456..695, 145.0 BPM, D# Phrygian, Goa, bass Rolling/Skip gate 0.75, kick engine -1 clip 1
   recipes: kick -0.879 +0.087 +0.491 -0.863 -0.578; bass -0.764 +0.621 +0.067 -0.787 +0.702; acid voicing 0.796 0.168 0.035
   voice lead     osc 3 table 8 filter 0 osc2 2/5 (drawn) -0.445 +0.731 -0.095 +0.758 -0.508
   voice counter  osc 1 table 382 filter 1 osc2 2/0 (drawn) +0.813 +0.515 -0.120 +0.015 +0.258
@@ -242,131 +262,149 @@ seed 1 track 3: bars 448..687, 144.5 BPM, D# Phrygian, Goa, bass Rolling/Skip ga
   voice pad      osc 0 table 251 filter 0 osc2 2/5 (drawn) -0.092 -0.504 -0.177 -0.948 -0.885
   voice drone    osc 2 table 423 filter 0 osc2 2/3 (drawn) +0.669 +0.037 -0.919 -0.632 +0.633
   perc: layers 6 (hats 3), hat mode 1, clap 1, order 0 1 7 4 9 2
-  harmony: pendulum, 8 bars each: itriad viisus4 itriad viisus4; second half pendulum: itriad iitriad itriad iitriad; breakdown moves 8 bars each: im7 vitriad viisus2 itriad
+  harmony: pendulum, 8 bars each: itriad itriad itriad viisus4; second half pendulum: itriad itriad itriad iitriad; breakdown holds 16 bars each: im7
   parts: 1 1 1 1 1 1 1; acid 16 steps squelch 0; arp style 0; lead window 67, counter mode 0, density band 1
   lead 1: archetype 2 cell ff71 corpus ops 0+0 0+0 0+0 7+0 0+0 0+0 0+0 1+0
   lead 2: archetype 5 cell bd71 set-motif ops 0+0 0+0 0+0 7+1 0+0 0+0 0+0 1-1
-  form: template 2, hand-over 32, overlap tail 16, arc 0.70..0.70
+  form: template 4, hand-over 24, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
-    Groove @ 32 x24 energy 0.61..0.61 scale 1 roll 0 pdb 0/0 cut 0
-    Build  @ 56 x24 energy 0.61..0.76 scale 1 roll 4 pdb 4/1 cut 0
-    Drop   @ 80 x32 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0
-    Break  @112 x32 energy 0.26..0.55 scale 1 roll 0 pdb 0/0 cut 0 spiral
-    Build  @144 x32 energy 0.55..0.76 scale 3 roll 16 pdb 1/2 cut 0
-    Drop   @176 x32 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
-    Outro  @208 x32 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
-  effects (68):
+    Groove @ 32 x16 energy 0.61..0.61 scale 1 roll 0 pdb 0/0 cut 0
+    Drop   @ 48 x40 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0
+    Break  @ 88 x40 energy 0.26..0.61 scale 5 roll 0 pdb 0/0 cut 0 spiral main
+    Drop   @128 x40 energy 0.76..0.76 scale 1 roll 0 pdb 0/0 cut 0 theme2
+    Build  @168 x16 energy 0.76..0.76 scale 3 roll 0 pdb 0/0 cut 0
+    Drop   @184 x32 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
+    Outro  @216 x24 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
+  effects (85):
     Singing Bowl   beat       0 length    16 preset 39
-    Atmosphere     beat       0 length    32 preset 78
-    Sweep          beat      28 length     4 preset 37
-    Atmosphere     beat      32 length    32 preset 154
+    Atmosphere     beat       0 length    32 preset 448
+    Sweep          beat      28 length     4 preset 187
+    Atmosphere     beat      32 length    32 preset 321
     Singing Bowl   beat      48 length    16 preset 32
     Reverse Swell  beat      60 length     4 preset 185
-    Zap            beat      63 length   0.5 preset 63
+    Zap            beat      63 length   0.5 preset 50
     Singing Bowl   beat      64 length    16 preset 242
-    Atmosphere     beat      64 length    32 preset 341
-    Sweep          beat      92 length     4 preset 201
+    Atmosphere     beat      64 length    32 preset 11
+    Sweep          beat      92 length     4 preset 251
+    Reverse Crash  beat      92 length     4 preset 83
+    Impact         beat      96 length     4 preset 101
+    Sub Drop       beat      96 length     4 preset 0
     Singing Bowl   beat      96 length    16 preset 41
-    Atmosphere     beat      96 length    32 preset 151
+    Atmosphere     beat      96 length    32 preset 343
     Sweep          beat     120 length     8 preset 252
-    Sweep          beat  155.25 length     2 preset 240
-    Sweep          beat   187.5 length     2 preset 87
-    Sweep          beat     188 length     4 preset 212
-    Reverse Swell  beat     220 length     4 preset 119
-    Riser          beat     287 length    32 preset 195
-    Sweep          beat     311 length     8 preset 36
-    Zap            beat     319 length     1 preset 22
-    Impact         beat     320 length     4 preset 36
-    Sub Drop       beat     320 length     4 preset 0
-    Squelch        beat  335.25 length  0.25 preset 83
-    Squelch        beat  335.75 length  0.25 preset 61
-    Sweep          beat     344 length     8 preset 38
-    Voice Chop     beat     350 length     2 preset 127
-    Atmosphere     beat     352 length    32 preset 320
-    Bubble         beat  366.75 length     1 preset 9
-    Bubble         beat   367.5 length   0.5 preset 51
-    Sweep          beat     380 length     4 preset 11
-    Reverse Crash  beat     382 length     2 preset 101
-    Alien Chatter  beat  407.25 length  0.75 preset 150
-    Zap            beat     415 length   0.5 preset 17
-    Atmosphere     beat     416 length    16 preset 218
-    Reverse Swell  beat     444 length     4 preset 23
-    Downlifter     beat     448 length    16 preset 31
-    Sub Drop       beat     448 length     8 preset 0
-    Atmosphere     beat     448 length    32 preset 473
-    Spoken Word    beat     452 length     8 preset 113
-    Singing Bowl   beat     452 length    16 preset 150
-    Atmosphere     beat     480 length    32 preset 292
-    Singing Bowl   beat     484 length    16 preset 70
-    Singing Bowl   beat     500 length    16 preset 223
-    Atmosphere     beat     512 length    32 preset 338
-    Singing Bowl   beat     532 length    16 preset 83
-    Atmosphere     beat     544 length    32 preset 448
-    Singing Bowl   beat     548 length    16 preset 183
-    Alien Chatter  beat   548.5 length     4 preset 69
-    Singing Bowl   beat     564 length    16 preset 209
-    Reverse Swell  beat     572 length     4 preset 140
-    Riser          beat     639 length    64 preset 73
-    Riser          beat     687 length    16 preset 251
-    Sweep          beat     695 length     8 preset 187
-    Zap            beat     703 length     1 preset 71
-    Impact         beat     704 length     4 preset 82
-    Sub Drop       beat     704 length     4 preset 0
-    Squelch        beat  719.25 length  0.25 preset 108
-    Sweep          beat     732 length     4 preset 208
-    Voice Chop     beat     734 length     2 preset 235
-    Squelch        beat  748.75 length  0.25 preset 70
-    Squelch        beat  764.25 length  0.25 preset 29
-    Zap            beat     767 length   0.5 preset 27
-    Reverse Swell  beat   799.5 length   4.5 preset 81
-    Sweep          beat  831.75 length     2 preset 197
-    Downlifter     beat     832 length    16 preset 24
-    Singing Bowl   beat     832 length    16 preset 168
-    Singing Bowl   beat     864 length    16 preset 40
+    Sweep          beat  155.25 length     2 preset 217
+    Sweep          beat     184 length     8 preset 119
+    Reverse Crash  beat     188 length     4 preset 61
+    Impact         beat     192 length     4 preset 67
+    Sub Drop       beat     192 length     4 preset 0
+    Sweep          beat     220 length     4 preset 152
+    Atmosphere     beat     224 length    32 preset 121
+    Squelch        beat  239.25 length  0.25 preset 112
+    Squelch        beat  239.75 length  0.25 preset 87
+    Sweep          beat     248 length     8 preset 37
+    Reverse Crash  beat     254 length     2 preset 9
+    Bubble         beat  270.75 length     1 preset 17
+    Bubble         beat   271.5 length   0.5 preset 5
+    Sweep          beat     284 length     4 preset 127
+    Atmosphere     beat     288 length    16 preset 181
+    Alien Chatter  beat  311.25 length  0.75 preset 127
+    Stutter        beat   319.5 length   0.5 preset 0
+    Reverse Swell  beat     348 length     4 preset 118
+    Downlifter     beat     352 length    16 preset 36
+    Sub Drop       beat     352 length     8 preset 0
+    Atmosphere     beat     352 length    32 preset 190
+    Spoken Word    beat     356 length     8 preset 150
+    Singing Bowl   beat     356 length    16 preset 113
+    Sweep          beat     376 length     8 preset 201
+    Space Shot     beat     376 length    16 preset 0
+    Atmosphere     beat     384 length    32 preset 357
+    Singing Bowl   beat     388 length    16 preset 150
+    Singing Bowl   beat     404 length    16 preset 70
+    Atmosphere     beat     416 length    32 preset 299
+    Spoken Word    beat     420 length     8 preset 223
+    Singing Bowl   beat     436 length    16 preset 83
+    Atmosphere     beat     448 length    32 preset 373
+    Spoken Word    beat     452 length     8 preset 183
+    Singing Bowl   beat     452 length    16 preset 69
+    Singing Bowl   beat     468 length    16 preset 209
+    Downlifter     beat     476 length     4 preset 84
+    Atmosphere     beat     480 length    32 preset 315
+    Singing Bowl   beat     484 length    16 preset 235
+    Singing Bowl   beat     500 length    16 preset 168
+    Sweep          beat     504 length     8 preset 164
+    Reverse Crash  beat     508 length     4 preset 115
+    Impact         beat     512 length     4 preset 23
+    Sub Drop       beat     512 length     4 preset 0
+    Sweep          beat     540 length     4 preset 38
+    Sweep          beat     568 length     8 preset 11
+    Reverse Crash  beat     574 length     2 preset 108
+    Sweep          beat   607.5 length     2 preset 36
+    Reverse Crash  beat     638 length     2 preset 70
+    Stutter        beat   639.5 length   0.5 preset 0
+    Stutter        beat   655.5 length   0.5 preset 0
+    Reverse Swell  beat     668 length     4 preset 159
+    Sweep          beat     728 length     8 preset 140
+    Impact         beat     736 length     4 preset 73
+    Sub Drop       beat     736 length     4 preset 0
+    Bubble         beat  750.75 length     1 preset 14
+    Squelch        beat  751.25 length  0.25 preset 23
+    Bubble         beat   751.5 length   0.5 preset 26
+    Sweep          beat     764 length     4 preset 177
+    Squelch        beat  775.25 length   0.5 preset 85
+    Squelch        beat  780.75 length  0.25 preset 64
+    Squelch        beat  796.25 length  0.25 preset 90
+    Reverse Crash  beat     798 length     2 preset 29
+    Zap            beat     799 length   0.5 preset 80
+    Alien Chatter  beat  814.75 length  1.25 preset 40
+    Zap            beat     831 length   0.5 preset 27
+    Reverse Swell  beat   863.5 length   4.5 preset 82
+    Downlifter     beat     864 length    16 preset 7
+    Singing Bowl   beat     864 length    16 preset 4
     Sweep          beat     892 length     4 preset 81
   field (1):
     beat       0 length   128 velocity 100
     place Sea / Warm Sea, tuned +0 semitones, fine +0 / +0 cents
-bars    0..  15:   289 notes 8f8b82efa672d37e,  2532 controls 72ede6cc04fd53de
-bars   16..  31:   505 notes cab3fd21fdd59698,   107 controls 7a396d38bb627262
-bars   32..  47:   900 notes b5eb7799a0e8c4fe,   204 controls ad903af5eb300386
-bars   48..  63:  1183 notes 4d4d3a6f51f63286,   167 controls 812a89b0530086f7
-bars   64..  79:   644 notes 05cb03d6c3d2d6dc,   217 controls 867bce6c5720c6f0
-bars   80..  95:  1264 notes d90d57cf0150c7e9,   217 controls 9a60e4201265437b
-bars   96.. 111:  1182 notes 6e2924e00cee63d8,   178 controls 51219a4c1caa1c29
-bars  112.. 127:    65 notes 0ce26fcd80fc5a3e,   197 controls 8c7e0cbc4a44ec46
-bars  128.. 143:   369 notes 8e4a5593a2e969e2,   200 controls d8151a73f35f2000
-bars  144.. 159:   929 notes b86f04090bf3cb67,   163 controls e8f8c4934477a5fe
-bars  160.. 175:  1381 notes c9bde5f9044316b1,   213 controls 162d0b6fe53a4a37
-bars  176.. 191:  1371 notes 0bc05a837b762685,   174 controls 1abae2ab083ecba6
-bars  192.. 207:  1262 notes 167b9554a8e736f1,   181 controls bf90783503586905
-bars  208.. 223:  1473 notes aedb21b03d20c2fb,   175 controls d9357f6fec1a7fd6
-bars  224.. 239:   518 notes 2d2345865f2c20d6,  2141 controls 2cf7f95af53c588c
-bars  240.. 255:   563 notes e99dd02bf40602b0,   220 controls ce39323632368abd
-bars  256.. 271:   679 notes 25c3399a4783c342,   775 controls 70a9a602d9b6000d
-bars  272.. 287:  1104 notes bebdb992f0491170,   176 controls d2c52b3c7cfe463c
-bars  288.. 303:   682 notes 743d3974e6f3025f,   220 controls 753308212b60e9eb
-bars  304.. 319:  1200 notes d1bc9b3b8f92090e,   228 controls fa2eccbe0878eb28
-bars  320.. 335:  1120 notes 133e598f06c86683,   189 controls d48f389fc948e45c
-bars  336.. 351:    51 notes eaca9846a72809fc,   206 controls 8148a7530b1f4926
-bars  352.. 367:   120 notes 72f0348f288bb4c7,   171 controls 366a9a7578273538
-bars  368.. 383:   722 notes 3227cf0a8c61ca4b,   210 controls c5747d0b82a21c21
-bars  384.. 399:  1522 notes 1a6aae834e580e66,   178 controls b53421e2966f0384
-bars  400.. 415:  1461 notes c852417cab6eadfa,   230 controls 20395bf4b1d27b0d
-bars  416.. 431:  1271 notes be73994f947eb252,   189 controls 5cfe7cd3367acd86
-bars  432.. 447:  1321 notes 188e58602882315d,   186 controls fac7a2f7a92c7090
-bars  448.. 463:   753 notes b21f2f069c471839,  2162 controls 108384e082fd2760
-bars  464.. 479:   646 notes 57e92254d4296802,   241 controls 442886acdf7d8c8a
-bars  480.. 495:   871 notes fbb56451a2283b25,   758 controls 1452cfb9afc5720c
-bars  496.. 511:   865 notes 2960957eb3b593ad,   224 controls cdd673e43db2e3e5
-bars  512.. 527:   684 notes e28788d7ff2380c5,   181 controls 24542986e911ab46
-bars  528.. 543:  1338 notes da7f38f63604428d,   229 controls 6598d9df0a1c15e2
-bars  544.. 559:  1282 notes 0279d9670c3030b9,   190 controls add35a828de17feb
-bars  560.. 575:   275 notes aab084658c543eab,   208 controls 57ae678cf7d2788b
-bars  576.. 591:   397 notes 96760c20124e1ca2,   172 controls e43dc18cf8c1a6f0
-bars  592.. 607:   513 notes 4ceef498e734f9eb,   211 controls e7f016f5e81dd25a
-bars  608.. 623:  1348 notes b924718070801dc6,   179 controls 39ce48eff6a9ba8a
-bars  624.. 639:  1616 notes 09b83a71b9c4e250,   231 controls a09c9679f7d387f5
-bars  640.. 655:  1366 notes b1089cb014e812bf,   190 controls 745f66331ca950d6
-bars  656.. 671:   977 notes 9a44a63ef16f65cf,  2131 controls 3fc3fedcd67b9818
-bars  672.. 687:   700 notes 74b2396cdbc5958e,   216 controls 2c478f2d763a224f
+bars    0..  15:   286 notes 3efe9456d5c322c8,  2532 controls 72ede6cc04fd53de
+bars   16..  31:   505 notes b10ce71c5e0e6c18,   107 controls 7a396d38bb627262
+bars   32..  47:   906 notes 54cd0c08e7cdfb14,   204 controls 79ba3cd6a38072e4
+bars   48..  63:  1190 notes 250c777fe45e190b,   167 controls 63f3f7948879984a
+bars   64..  79:    77 notes 5d47973cba46d64c,   199 controls d4962d0ef5ebf1f9
+bars   80..  95:   820 notes fc2a994f6a356009,   214 controls 3ad4da661edcda01
+bars   96.. 111:  1251 notes eaedd548dfbade9e,   220 controls e4e05c3e6617ec1f
+bars  112.. 127:  1163 notes 1b005a519fd16445,   175 controls 3cb23907ea473fc6
+bars  128.. 143:   581 notes 4b908461b28ba11f,   208 controls 2ddd83d6b070976b
+bars  144.. 159:   283 notes 942a3b7e9a6ff063,   201 controls f4f60c5d93bbfa5f
+bars  160.. 175:   833 notes d6191f30510b3955,   165 controls 323b6f6191ab3d3b
+bars  176.. 191:  1466 notes 72805d4ba2789e98,   219 controls 5a680397c0f87db8
+bars  192.. 207:  1300 notes c1a88fb5b491a438,   178 controls 14e2860cf2781c60
+bars  208.. 223:  1350 notes 46c91009f7b19a61,   175 controls 2f30acf80ed81939
+bars  224.. 239:   519 notes 7ab5e434e343b674,  2141 controls a533e5995dd969bb
+bars  240.. 255:   563 notes fc35849b67a61719,   220 controls f1408af4f682a02f
+bars  256.. 271:   978 notes ba0dafa397ddd82d,   754 controls 28f73e64922f8812
+bars  272.. 287:  1040 notes 3550ad4b24e5e3b3,   178 controls 02c28e3dd1a22322
+bars  288.. 303:    80 notes 72069859c531cbec,   210 controls 1484c722776af01c
+bars  304.. 319:   867 notes fd626e0c1ab60412,   225 controls 31091c2d018ee398
+bars  320.. 335:  1185 notes b32a42582479ae23,   231 controls c0a5f02d2c86d8a3
+bars  336.. 351:  1121 notes 7235124c87cdce65,   186 controls f60240aadd59f223
+bars  352.. 367:   535 notes edcd7f98bf945cca,   219 controls 050726179b3ce394
+bars  368.. 383:   104 notes edcb23da8dcd7aa2,   168 controls f3286583271a0268
+bars  384.. 399:   718 notes 1041aaf712c312ea,   220 controls 3a9f4df646d3b37e
+bars  400.. 415:  1462 notes 8c3f63fd88f11ca5,   230 controls 4e462a98da3f17d7
+bars  416.. 431:  1270 notes e9fff28487871919,   189 controls cd5ffdc996501bee
+bars  432.. 447:  1331 notes 25ebb9805216cfcb,   186 controls 7258a8346c73d50c
+bars  448.. 463:  1178 notes 3b065117f37c942d,  2143 controls d2d5511441673140
+bars  464.. 479:   664 notes 1e2255f5b583fafa,   239 controls 03db3a9bf37a8b58
+bars  480.. 495:   767 notes b0737c7fe564d416,   779 controls d89df671dc8866a7
+bars  496.. 511:  1038 notes 8c334f5b5c79ddd1,   225 controls 4c12062e2537fd39
+bars  512.. 527:  1350 notes 7379d0fa0fc29506,   189 controls d07253f1bc4a6038
+bars  528.. 543:  1210 notes 4c3e104b3f8aabf0,   190 controls d65cb940969a7407
+bars  544.. 559:   272 notes 8ce52323930c6e97,   211 controls 10fbee26ec7ee2be
+bars  560.. 575:   359 notes a09317427d302548,   169 controls 664cc8733929d034
+bars  576.. 591:   758 notes 41f57af992169282,   220 controls 82223b0c5c988b74
+bars  592.. 607:  1356 notes 1c3694791c645bb3,   186 controls 94fb2ef2ac269604
+bars  608.. 623:  1188 notes 467c4fe16a722bfc,   193 controls a6d800d866e8dcde
+bars  624.. 639:   788 notes d0f98b8c415ac3cd,   218 controls a053191faaed3162
+bars  640.. 655:  1617 notes 68e21a59e0448aaf,   234 controls fe58246247905d68
+bars  656.. 671:  1369 notes f2c68edf55501c4e,   187 controls e6c5bf09476ba8e0
+bars  672.. 687:   873 notes bc9509acdd737f48,  2137 controls a6592891f6d89ea7
+bars  688.. 703:   337 notes aa653827b980f63f,   110 controls c862a12ace3c9be3

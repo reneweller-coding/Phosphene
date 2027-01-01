@@ -57,6 +57,9 @@ namespace
  */
 constexpr double ArcTempoPerUnit = 6.0;
 
+/// BPM: the farthest a guest of another style stands from the set's tempo (a deck's pitch reaches it, and the ears do).
+constexpr double GuestTempo = 8.0;
+
 /**
  * @brief The delay times a voice's role may draw (20.09.2026, round "dialogue").
  *
@@ -508,7 +511,9 @@ MelodyContext melodyContext( const TrackPlan &plan, const BarPlan &bp, int inTra
     MelodyContext c;
     const int     index = std::clamp( bp.m_index, 0, std::max( 0, plan.m_form.m_count - 1 ) );
     int           breaks = 0;
-    for ( int s = 0; s < index; ++s ) breaks += plan.m_form.m_section[s].m_type == SectionTypeE::BREAK ? 1 : 0;
+    // (A breather that stands for the main breakdown turns the material as a breakdown does: 01.01.2027, Goa's ascent.)
+    for ( int s = 0; s < index; ++s )
+        breaks += plan.m_form.m_section[s].m_type == SectionTypeE::BREAK || plan.m_form.m_section[s].m_main ? 1 : 0;
     c.m_material = breaks % MaterialSets;
     const PartAvailability a = availabilityOf( plan );
     const bool             droneHere =
@@ -850,7 +855,14 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
             }
             // From here on the track's own profile: its modes, and its tempo centre when Style Tempo is on.
             const StyleProfile &ts = styleProfile( static_cast<StyleIdE>( w.m_style ) );
-            const double        trackBpm = styleTempo ? ts.m_bpmCentre : baseBpm;
+            // (01.01.2027: with the knob's tempo, a track in another style stands as far from it as the two styles stand
+            // from each other -- a Progressive track at Goa's 145 BPM is none. A range of 0 still means one tempo.)
+            const double apart =
+                range > 0.0 ? std::clamp( ts.m_bpmCentre -
+                                              styleProfile( static_cast<StyleIdE>( m_walk[0].m_style ) ).m_bpmCentre,
+                                          -GuestTempo, GuestTempo )
+                            : 0.0;
+            const double        trackBpm = styleTempo ? ts.m_bpmCentre : baseBpm + apart;
             const double        trackRange = styleTempo ? ts.m_bpmRange : range;
 
             // Length: the knob, give or take one 16-bar block -- at the default 256 bars that is 240 .. 272, inside
@@ -873,9 +885,10 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                 static const double Weights[8] = { 0.28, 0.28, 0.12, 0.12, 0.06, 0.06, 0.04, 0.04 };
                 w.m_key = ( ( prev.m_key + Moves[pick( r, Weights, 8 )] ) % 12 + 12 ) % 12;
             }
-            // Mode: mostly kept; when it changes, the track's style profile's weights decide.
+            // Mode: when it changes, the track's style profile's weights decide. (0.25 until 01.01.2027: an hour's set
+            // stayed in one mode, and with it in one set of chords.)
             w.m_scale = prev.m_scale;
-            if ( r.uniform() < 0.25f * tv ) w.m_scale = pick( r, ts.m_scaleWeight, NumScales );
+            if ( r.uniform() < 0.9f * tv ) w.m_scale = pick( r, ts.m_scaleWeight, NumScales );
             // The family jam (02.10.2026, setJam): a follower holds its key and takes the leader's mode.
             if ( m_jamHold )
             {
@@ -1329,6 +1342,16 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
     r.seed( trackSeed( index ) );
     const BassStyle &bass = bassStyle( static_cast<StyleIdE>( t.m_style ) );   // the style's families (25.12.2026)
     t.m_bassLine = drawBassLine( mixSeed( trackSeed( index ), 0x4C494E45ull ), bass, t.m_scale );   // "LINE"
+    // Behind the turn (01.01.2027): full-on's part B has new bass notes, and a forest track goes on from another root. The
+    // rhythm of the line stays -- it is the track's groove -- and its other tones and its second root are drawn anew.
+    t.m_bassLine2 = t.m_bassLine;
+    for ( uint64_t k = 0; k < 4; ++k )
+    {
+        const BassLine other = drawBassLine( mixSeed( trackSeed( index ), 0x4C494E4532ull + k ), bass, t.m_scale );
+        std::copy( std::begin( other.m_tone ), std::end( other.m_tone ), t.m_bassLine2.m_tone );
+        std::copy( std::begin( other.m_root ), std::end( other.m_root ), t.m_bassLine2.m_root );
+        if ( other.m_tone[0] != t.m_bassLine.m_tone[0] ) break;
+    }
     // Auto (24.12.2026, the default): the first track draws its pattern as the others do. "Rolling" was the knob's
     // default and the first track takes the knobs as they are, so every single track and every set's first rolled.
     const int patternKnob = p.getInt( cb + compose::BASS_PATTERN );
@@ -1489,7 +1512,7 @@ std::vector<SectionMark> Composer::sections( const ParamStore &p, int bars ) con
             m.m_energy = sec.m_energy;
             m.m_track = i;
             // The cut sits at the head of the breakdown it belongs to, the pre-drop break in the last
-            // bar of its buildup; both are sub-bar categories of Grosz et al. and get their own mark.
+            // bar of its buildup, where it has one; both are sub-bar categories of Grosz et al. and get their own mark.
             if ( sec.m_type == SectionTypeE::BREAK && sec.m_cutBeats > 0.0f )
             {
                 SectionMark c = m;
@@ -1497,7 +1520,7 @@ std::vector<SectionMark> Composer::sections( const ParamStore &p, int bars ) con
                 out.push_back( c );
             }
             out.push_back( m );
-            if ( sec.m_type == SectionTypeE::BUILD )
+            if ( sec.m_type == SectionTypeE::BUILD && sec.m_pdbBars > 0 )
             {
                 SectionMark d = m;
                 d.m_type = SectionTypeE::PDB;
@@ -1769,6 +1792,7 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
     ctx.m_low[0] = bassNote > 0 ? bassNote + 12 : 0;   // the bass's octave partial, as loud as its fundamental
     // Both octaves of the drone: on a silent floor it holds the upper one beside the root where the pad has the sixth.
     ctx.m_low[1] = plays( MelodyPartE::DRONE ) ? plan.m_melody.m_root[mpIndex( MelodyPartE::DRONE )] + shift : 0;
+    if ( ctx.m_low[1] >= DroneLowest + 12 ) ctx.m_low[1] -= 12;   // (the low octave stays under D3, followWithDrone)
     ctx.m_low[2] = ctx.m_low[1] > 0 ? ctx.m_low[1] + 12 : 0;
     if ( ctx.m_low[2] > 0 && ctx.m_low[2] < DroneLowest + 12 ) ctx.m_low[2] += 12;   // it stays above D3
     // The acid's root, which goes with the chord as well (29.12.2026), never under D3.
@@ -1784,8 +1808,8 @@ static void meetLowNotes( MelodyContext &ctx, const TrackPlan &plan, const BarPl
  * composeMelodyBar placed from @p from on is cut at the chord blocks it spans (and where the bass stops or starts
  * following, followsHere), and every piece moves by the bass's shift there (bassChordShift), to the nearer octave
  * so the drone keeps its register. A chord that stands in the upper octave (D3 and up) stays there, an octave higher
- * where the shift would carry its root below D3: down there kick and bass have the floor (29.12.2026). Pieces that would
- * repeat the pitch before them are joined back.
+ * where the shift would carry its root below D3: down there kick and bass have the floor (29.12.2026). One in the low
+ * octave stays under D3 in the same way (01.01.2027). Pieces that would repeat the pitch before them are joined back.
  * @param[in]     plan      the track
  * @param[in]     baseRoot  the bass's root note on the tonic, MIDI
  * @param[in,out] out       the bar's notes; the drone's are replaced by their pieces
@@ -1826,6 +1850,8 @@ static void followWithDrone( const TrackPlan &plan, int baseRoot, std::vector<No
             shift = ( ( shift % 12 ) + 12 ) % 12;
             if ( shift > 6 ) shift -= 12;
             if ( root >= DroneLowest + 12 && root + shift < DroneLowest + 12 ) shift += 12;
+            // ... and one in the low octave stays there: carried over D3 it was a second pad chord (01.01.2027).
+            if ( root < DroneLowest + 12 && root + shift >= DroneLowest + 12 ) shift -= 12;
             NoteEvent piece = whole;
             piece.m_beat = at;
             piece.m_length = static_cast<float>( cut - at );
@@ -2276,7 +2302,9 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                 if ( family && !lineHere && figure < 0 && beat % 2 == 1 && s == own.m_octaveSlot ) pitch += 12;
                 if ( lineHere && figure < 0 )
                 {
-                    const int over = plan.m_bassLine.semitones( inTrack, beat, BassSlots - onsets + s, bp.m_climax );
+                    const BassLine &line =
+                        bp.m_afterMainBreak && plan.m_melody.m_secondHalf ? plan.m_bassLine2 : plan.m_bassLine;
+                    const int over = line.semitones( inTrack, beat, BassSlots - onsets + s, bp.m_climax );
                     // On a chord's root the line keeps its shape and takes that chord's fifth for its other tones.
                     pitch = root + ( shift == 0 || over % 12 == 0 ? over
                                                                   : scaleDegree( plan.m_scale, chordDeg + 4 ) -

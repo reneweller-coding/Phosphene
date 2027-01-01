@@ -373,7 +373,7 @@ inline void cueMarksForBar( const FormPlan &form, int firstBar, int key, int sca
             base.m_keyChanged = 0;
             lastKey = key;
         }
-        if ( sec.m_type == SectionTypeE::BUILD && sec.m_startBar + sec.m_bars - 1 == barInTrack )
+        if ( sec.m_type == SectionTypeE::BUILD && sec.m_pdbBars > 0 && sec.m_startBar + sec.m_bars - 1 == barInTrack )
         {
             CueMark d = base;
             d.m_type = static_cast<uint8_t>( SectionTypeE::PDB );

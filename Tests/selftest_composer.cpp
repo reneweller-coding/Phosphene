@@ -1987,12 +1987,21 @@ void testKnobFuzz()
         int              badNotes = 0, badControls = 0, kickDoubles = 0, bassOverlaps = 0;
         std::vector<int> kicks( static_cast<size_t>( lastBar ) * 4 + 4, 0 );
         const NoteEvent *lastBass = nullptr;
+        std::string      firstNote;
         for ( const NoteEvent &e : notes )
         {
-            if ( !std::isfinite( e.m_beat ) || e.m_beat < -1e-9 || e.m_beat > end + 1e-6 ||
+            // (A run of the drone is placed whole in its first bar, cut at the chords it goes with: a run that reaches
+            // over the last bar asked for has pieces behind it, 01.01.2027.)
+            const double reach = e.m_part == PartE::DRONE ? end + 64.0 * BeatsPerBar : end;
+            if ( !std::isfinite( e.m_beat ) || e.m_beat < -1e-9 || e.m_beat > reach + 1e-6 ||
                  !std::isfinite( e.m_length ) || e.m_length <= 0.0f || e.m_pitch > 127 || e.m_velocity < 1 ||
                  e.m_velocity > 127 || static_cast<int>( e.m_part ) < 0 || static_cast<int>( e.m_part ) >= NumParts )
-                ++badNotes;
+            {
+                if ( badNotes++ == 0 )
+                    firstNote = fmt( "part %d at beat %.3f of %.0f, length %.4f, pitch %d, velocity %d",
+                                     static_cast<int>( e.m_part ), e.m_beat, end, static_cast<double>( e.m_length ),
+                                     static_cast<int>( e.m_pitch ), static_cast<int>( e.m_velocity ) );
+            }
             if ( e.m_part == PartE::KICK && std::fabs( e.m_beat - std::round( e.m_beat ) ) < 1e-6 && e.m_beat >= 0.0 &&
                  e.m_beat <= end )
                 if ( ++kicks[static_cast<size_t>( std::llround( e.m_beat ) )] == 2 ) ++kickDoubles;
@@ -2006,7 +2015,7 @@ void testKnobFuzz()
             if ( !std::isfinite( e.m_beat ) || !std::isfinite( e.m_value ) || !std::isfinite( e.m_length ) ||
                  e.m_param < 0 || e.m_param >= q.count() )
                 ++badControls;
-        if ( badNotes ) why.push_back( fmt( "%d malformed notes", badNotes ) );
+        if ( badNotes ) why.push_back( fmt( "%d malformed notes, the first %s", badNotes, firstNote.c_str() ) );
         if ( badControls ) why.push_back( fmt( "%d malformed controls", badControls ) );
         if ( kickDoubles ) why.push_back( fmt( "%d beats with two kicks", kickDoubles ) );
         if ( bassOverlaps ) why.push_back( fmt( "%d overlapping bass notes", bassOverlaps ) );
@@ -2455,7 +2464,11 @@ void testSetArc()
     //    drop: both a minority of the bars they may take, both present.
     {
         int rollBars = 0, rollCandidates = 0, abriss = 0, abrissCandidates = 0, sixteenths = 0;
-        for ( const TrackPlan &t : flat )
+        // (Four sets since 01.01.2027: not every form has a big buildup any more.)
+        std::vector<TrackPlan> all;
+        for ( const std::vector<TrackPlan> *v : { &flat, &warm, &peak, &closing } )
+            all.insert( all.end(), v->begin(), v->end() );
+        for ( const TrackPlan &t : all )
         {
             PartAvailability av;
             for ( int k = 0; k < MelodyParts; ++k ) av.m_part[k] = t.m_melody.m_present[k];
@@ -3550,7 +3563,8 @@ void testSectionRules()
             if ( t.m_form.m_section[i - 3].m_type != SectionTypeE::GROOVE &&
                  t.m_form.m_section[i - 3].m_type != SectionTypeE::DROP )
                 continue;
-            if ( t.m_form.m_section[i - 2].m_type != SectionTypeE::BREAK ||
+            // (the main breakdown with the big buildup behind it, 01.01.2027: a form may have a smaller one before)
+            if ( t.m_form.m_section[i - 2].m_type != SectionTypeE::BREAK || !t.m_form.m_section[i - 2].m_main ||
                  t.m_form.m_section[i - 1].m_type != SectionTypeE::BUILD )
                 continue;
             // A sixteen-bar buildup, so that its rise can be read over four four-bar windows, and a

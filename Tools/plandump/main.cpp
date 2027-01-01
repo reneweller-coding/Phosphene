@@ -189,12 +189,13 @@ void dumpDecisions( Composer &composer, const ParamStore &params, uint64_t seed,
         for ( int s = 0; s < p.m_form.m_count; ++s )
         {
             const Section &sec = p.m_form.m_section[s];
-            std::printf( "    %-6s @%3d x%2d energy %.2f..%.2f scale %d%s roll %d pdb %d/%d cut %.0f%s%s%s\n",
+            std::printf( "    %-6s @%3d x%2d energy %.2f..%.2f scale %d%s roll %d pdb %d/%d cut %.0f%s%s%s%s%s\n",
                          SectionNames[static_cast<int>( sec.m_type )], sec.m_startBar, sec.m_bars,
                          static_cast<double>( sec.m_energy ), static_cast<double>( sec.m_energyTo ), sec.m_scale,
                          sec.m_climax ? " climax" : "", sec.m_rollBars, sec.m_pdbBars, sec.m_pdbVariant,
                          static_cast<double>( sec.m_cutBeats ), sec.m_spiral ? " spiral" : "", sec.m_dry ? " dry" : "",
-                         sec.m_breakPerc > 0 ? " perc" : "" );
+                         sec.m_breakPerc > 0 ? " perc" : "", sec.m_main ? " main" : "",
+                         sec.m_secondTheme ? " theme2" : "" );
         }
         std::printf( "  effects (%zu):\n", p.m_form.m_sfx.size() );
         for ( const SfxEvent &e : p.m_form.m_sfx )
