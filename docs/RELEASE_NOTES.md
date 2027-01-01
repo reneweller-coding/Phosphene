@@ -1,6 +1,6 @@
 # Phosphene release notes
 
-## Unreleased
+## 1.9.0 (01.01.2027): eleven forms, chords in every mode, 256 more sets
 
 **Eleven forms instead of one** (01.01.2027). Every track used to be two drops around one breakdown. That is today's full-on
 track, and not the whole genre: measured over 121 tracks and read up in the literature, Goa grows in acts or without any
@@ -16,8 +16,15 @@ there at all. Five more progressions for the drops. The pads still play no flat 
 more of the time, as on the records: the second chord comes in the last of four blocks instead of every other one, and a
 minor loop waits for the second half of the track.
 
-**Sets** (01.01.2027). Each of the 256 factory sets begins in a key, a mode and a tempo of its style; all of them used to begin
+**Sets** (01.01.2027). Each factory set begins in a key, a mode and a tempo of its style; all of them used to begin
 in F# Phrygian. A guest from another style stays within 8 BPM of its neighbours. Hi-Tech plays at 161 to 169 BPM.
+
+**256 more sets** (01.01.2027), 512 in all. The first ones lie near the knobs' defaults, so each of them has some of everything.
+The new ones go to the edges. Each style comes in ten characters: Acid, Anthems, Arpeggios, Space, Percussion, Stripped, Voices
+and places, Short tracks, Long tracks and Rare modes, and there are six more long nights. Some leave a voice out
+for the whole set, as Acid does the lead. 1260 candidates were composed and
+described by their tempi, voices, modes and course, and those that lie farthest from the first 256 and from each other were
+taken.
 
 Sounds and drum patterns are the same. Seeds give other tracks than in 1.8.2.
 

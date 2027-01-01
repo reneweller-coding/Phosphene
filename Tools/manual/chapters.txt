@@ -477,6 +477,13 @@ Your saved sets, each with a picture of its form. Save to gallery keeps the set 
 style, arc, knobs, locks and rerolls -- and a click on an entry loads it back. The files are ordinary
 .phosset files in your Sets folder; Open folder shows it.
 
+The Sets button in the header opens the factory's sets, 512 in all, and your own; the one taken plays from its start. The
+first half goes by the style a set starts in and its arc. The second half takes the composer's knobs to their ends, in ten
+characters from each style: Acid, Anthems (melodies with an answer, wide pads), Arpeggios, Space (pads and places, few
+drums), Percussion, Stripped, Voices and places, Short tracks, Long tracks and Rare modes. Some leave a voice out for the
+whole set: in Acid no lead plays, in Stripped neither lead nor arpeggio, stab or drone. You can do the same: at an Amount
+of 0 a voice is not in the set at all, above 0 it plays in the drops and the knob says how much of the rest it takes.
+
 Phosphene Sets, a small program beside the instrument (in the Start menu, or PhospheneSets.exe in its folder), renders without the instrument: a set from each start style -- ten minutes to three hours, its arc shaped over that length -- and every set you saved (the gallery's and those in Documents/Phosphene), each with the length of its rendering; or a set's first track alone, at its own tempo, as the DJ export writes it. Choose one or several (Ctrl, Shift), the format (WAV or FLAC at 24 bits, Ogg Vorbis or MP3 at 320 kbit/s) and the folder (Documents/Phosphene/Renders at first), and Render: one after another, faster than real time, with the progress, the speed and the time left. A set never ends by itself, so its last twenty seconds are faded out. New dice composes everything anew; a saved set plays as it was saved.
 
 == Filters and modulation ==

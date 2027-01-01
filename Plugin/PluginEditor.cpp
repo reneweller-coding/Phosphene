@@ -859,8 +859,8 @@ PhospheneEditor::PhospheneEditor( PhospheneProcessor &p ) : juce::AudioProcessor
         m_arrangeDirty = true;
     };
     m_sets.onClick = [this] { browseSets(); };
-    m_sets.setTooltip( "The sets: the factory's 256 -- every start style through the five arcs, from half an hour to "
-                       "a night of five -- and yours (the gallery's and your own). The one taken plays from its "
+    m_sets.setTooltip( "The sets: the factory's 512 -- every start style through the five arcs, from half an hour to "
+                       "a night of five, and in ten characters from Acid to Rare modes -- and yours (the gallery's and your own). The one taken plays from its "
                        "start." );
     m_content.addAndMakeVisible( m_sets );
     m_newSeed.setTooltip(

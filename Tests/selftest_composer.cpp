@@ -2170,15 +2170,16 @@ void testSoloTrack()
 }
 
 /**
- * @brief The factory's sets (FactorySets.h, 17.10.2026): 256, every name unique, every one a set that reads, starts in
- *        its style, runs its arc (a long night any) and lasts what the table says; every 128th planned, its second
+ * @brief The factory's sets (FactorySets.h, 17.10.2026): 512, every name unique, every one a set that reads, starts in
+ *        its style, runs its arc (a long night and a character any) and lasts what the table says; every 256th planned, its second
  *        track beginning inside the first (they hand over as a DJ mixes; a plan runs the probes, which take their time
  *        without the cache).
  */
 void testFactorySets()
 {
     section( "the factory's sets" );
-    std::set<std::string> names;
+    std::set<std::string>      names;
+    std::map<std::string, int> characters;
     int                   unread = 0, unknown = 0, planned = 0, unplanned = 0;
     std::string           firstError;
     for ( int i = 0; i < numFactorySets(); ++i )
@@ -2193,13 +2194,15 @@ void testFactorySets()
             if ( unread++ == 0 ) firstError = std::string( f.m_name ) + ": " + error;
             continue;
         }
-        const bool longNight = std::string( f.m_group ) == "Long night";
+        bool named = false;
+        for ( const char *name : ArcNames ) named = named || std::string( name ) == f.m_group;
+        if ( !named ) ++characters[f.m_group];
         const bool style = std::string( StyleNames[static_cast<int>( styleOf( q ) )] ) == f.m_section;
-        const bool arc = longNight || std::string( ArcNames[static_cast<int>( arcOf( q ) )] ) == f.m_group;
+        const bool arc = !named || std::string( ArcNames[static_cast<int>( arcOf( q ) )] ) == f.m_group;
         const bool length =
             q.get( q.base( ModuleE::COMPOSE ) + compose::SET_MINUTES ) * 60.0f == static_cast<float>( f.m_seconds );
         if ( !style || !arc || !length ) ++unknown;
-        if ( i % 128 == 0 )
+        if ( i % 256 == 0 )
         {
             const TrackPlan &a = c.track( q, 0 );
             const TrackPlan &b = c.track( q, 1 );
@@ -2209,11 +2212,13 @@ void testFactorySets()
                 ++unplanned;
         }
     }
-    check( numFactorySets() == 256 && static_cast<int>( names.size() ) == numFactorySets() && unread == 0 &&
-               unknown == 0 && planned == 2 && unplanned == 0,
-           "256 factory sets, every name its own, every one a set of its style, arc and length; every 128th planned",
-           fmt( "%d sets, %zu names, %d unread, %d not what the table says, %d of %d planned badly %s",
-                numFactorySets(), names.size(), unread, unknown, unplanned, planned, firstError.c_str() ) );
+    check( numFactorySets() == 512 && static_cast<int>( names.size() ) == numFactorySets() && unread == 0 &&
+               unknown == 0 && characters.size() == 11 && planned == 2 && unplanned == 0,
+           "512 factory sets, every name its own, every one a set of its style, arc (or character) and length; every 256th "
+           "planned",
+           fmt( "%d sets, %zu names, %d unread, %d not what the table says, %zu characters, %d of %d planned badly %s",
+                numFactorySets(), names.size(), unread, unknown, characters.size(), unplanned, planned,
+                firstError.c_str() ) );
 }
 
 /**

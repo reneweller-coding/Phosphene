@@ -23,6 +23,9 @@
  * decisions that moved, which is the review question "was this meant?" asked of every commit. Continuous
  * values are printed at the resolution a decision has (energies to two places, recipe directions to three),
  * so the dump says *what* was decided and not how the floating point unit rounded it.
+ *
+ *     phos_plandump --describe sets.txt   (a line of JSON for each `.phosset` of a list: Tools/sets/make_sets.py)
+ *
  * @author Rene Weller
  */
 #include "phos/Composer.h"
@@ -31,7 +34,9 @@
 #include "phos/Form.h"
 #include "phos/Melody.h"
 #include "phos/Sfx.h"
+#include "phos/SetFile.h"
 #include "phos/SoundPresets.h"
+#include "../sets/Describe.h"
 #include <algorithm>
 #include <cmath>
 #if __has_include( "phos/Probe.h" )
@@ -44,6 +49,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -264,6 +270,80 @@ void dumpDecisions( Composer &composer, const ParamStore &params, uint64_t seed,
                      static_cast<unsigned long long>( hn.m_h ), nc, static_cast<unsigned long long>( hc.m_h ) );
     }
 }
+/**
+ * @brief The sets of a list, one after the other (Tools/sets/make_sets.py writes them so).
+ * @param[in] path   the list
+ * @param[in] first  how a set's first line begins
+ * @return their texts
+ */
+std::vector<std::string> readSetList( const char *path, const std::string &first )
+{
+    std::vector<std::string> sets;
+    std::ifstream            f( path );
+    std::string              line;
+    while ( std::getline( f, line ) )
+    {
+        if ( line.rfind( first, 0 ) == 0 ) sets.emplace_back();
+        if ( !sets.empty() ) sets.back() += line + "\n";
+    }
+    return sets;
+}
+
+/**
+ * @brief --describe: a line of JSON for each set of a list (Describe.h), null for one that cannot be read. The levels are
+ *        not matched, so nothing is rendered for it; beside the notes the shares of the styles and the modes.
+ * @param[in] path  the list
+ * @return the exit code
+ */
+int describeSets( const char *path )
+{
+    for ( const std::string &text : readSetList( path, "phosset" ) )
+    {
+        auto p = std::make_unique<ParamStore>();
+        auto c = std::make_unique<Composer>();
+        if ( !readSetText( text, *c, *p ) )
+        {
+            std::printf( "null\n" );
+            continue;
+        }
+        p->parseText( "compose.level_match=Off compose.presence_match=Off compose.audibility_match=Off "
+                      "master.auto_gain=Off master.auto_tone=Off" );
+        const double seconds = 60.0 * p->get( p->base( ModuleE::COMPOSE ) + compose::SET_MINUTES );
+        // The bars: as many as the set's tempi need for its length.
+        int bars = static_cast<int>( seconds / 240.0 * 190.0 );
+        {
+            const TempoMap map = c->tempoMap( *p, bars );
+            while ( bars > 16 && map.secondsAt( ( bars - 16 ) * 4.0 ) >= seconds ) bars -= 16;
+        }
+        const TempoMap map = c->tempoMap( *p, bars );
+        SetDescriber   d( NumParts, bars, c->track( *p, 0 ).m_key );
+        std::vector<NoteEvent> notes;
+        for ( int b = 0; b < bars; b += 64 )
+        {
+            notes.clear();
+            c->composeBars( *p, b, std::min( bars, b + 64 ) - b, notes, nullptr );
+            for ( const NoteEvent &n : notes )
+                d.note( n.m_beat, static_cast<double>( n.m_length ), static_cast<int>( n.m_part ), n.m_pitch,
+                        n.m_part == PartE::BASS || ( n.m_part >= PartE::ACID && n.m_part <= PartE::DRONE ) );
+        }
+        std::vector<double> styles( static_cast<size_t>( NumStyles ) ), modes( 6 );
+        int                 tracks = 0;
+        for ( ;; ++tracks )
+        {
+            const TrackPlan &t = c->track( *p, tracks );
+            if ( t.m_firstBar >= bars ) break;
+            const double share = static_cast<double>( std::min( bars, t.m_firstBar + t.m_bars ) - t.m_firstBar ) / bars;
+            styles[static_cast<size_t>( std::clamp( t.m_style, 0, NumStyles - 1 ) )] += share;
+            modes[static_cast<size_t>( std::clamp( t.m_scale, 0, 5 ) )] += share;
+        }
+        std::printf( "{%s,\"pieces\":%d,\"styles\":%s,\"modes\":%s}\n",
+                     d.json( map.secondsAt( bars * 4.0 ), [&]( double b ) { return map.bpmAt( b ); } ).c_str(), tracks,
+                     SetDescriber::list( styles ).c_str(), SetDescriber::list( modes ).c_str() );
+        std::fflush( stdout );
+    }
+    return 0;
+}
+
 }   // namespace
 
 /**
@@ -304,6 +384,8 @@ int main( int argc, char **argv )
             decisions = true;
         else if ( a == "--presets" )
             presets = true;
+        else if ( a == "--describe" )
+            return describeSets( next() );
         else
         {
             std::fprintf(

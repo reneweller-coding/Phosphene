@@ -794,7 +794,7 @@ private:
      */
     void browsePresets( PresetBox &pb );
     /**
-     * @brief Opens the preset browser on the sets: the factory's 256 (phos/FactorySets.h, by their start style and
+     * @brief Opens the preset browser on the sets: the factory's 512 (phos/FactorySets.h, by their start style and
      *        arc) and the player's own (the gallery's and Documents/Phosphene's .phosset). The one taken is planned
      *        and plays from its start.
      */

@@ -18,22 +18,22 @@ Licence: AGPL-3.0.
 
 ## Download
 
-**[Phosphene-1.8.2-Setup.exe](https://github.com/reneweller-coding/Phosphene/releases/download/v1.8.2/Phosphene-1.8.2-Setup.exe)**
+**[Phosphene-1.9.0-Setup.exe](https://github.com/reneweller-coding/Phosphene/releases/download/v1.9.0/Phosphene-1.9.0-Setup.exe)**
 installs the standalone and the VST3 and fetches the data it needs (the wavetable pack, the two
 learned models, the spoken phrases) and, if you leave the box ticked, the Field track's recordings
 (2 GB, from the [field-data-1](https://github.com/reneweller-coding/Phosphene/releases/tag/field-data-1)
 release). Nothing else has to be installed: the runtime is linked in.
 There is a
-**[portable zip](https://github.com/reneweller-coding/Phosphene/releases/download/v1.8.2/Phosphene-1.8.2-portable.zip)**
+**[portable zip](https://github.com/reneweller-coding/Phosphene/releases/download/v1.9.0/Phosphene-1.9.0-portable.zip)**
 with everything in it for anyone who would rather not run an installer, and the
-**[manual](https://github.com/reneweller-coding/Phosphene/releases/download/v1.8.2/Phosphene-Manual.pdf)** —
+**[manual](https://github.com/reneweller-coding/Phosphene/releases/download/v1.9.0/Phosphene-Manual.pdf)** —
 every tab as a picture, every parameter, and the reasons behind the design.
 
-**[macOS zip](https://github.com/reneweller-coding/Phosphene/releases/download/v1.8.2/Phosphene-1.8.2-macOS.zip)** for Apple Silicon (macOS 12 or newer): the standalone,
+**[macOS zip](https://github.com/reneweller-coding/Phosphene/releases/download/v1.9.0/Phosphene-1.9.0-macOS.zip)** for Apple Silicon (macOS 12 or newer): the standalone,
 the VST3 and the Audio Unit, built on GitHub's runners and attached to the release within the hour after it; signed ad hoc,
 not notarized (README-macOS.txt inside says how to open it), and not yet tried on a real Mac.
 
-**[Linux archive](https://github.com/reneweller-coding/Phosphene/releases/download/v1.8.2/Phosphene-1.8.2-linux-x86_64.tar.gz)** for x86-64 (glibc 2.35 or newer: Ubuntu 22.04, Debian 12,
+**[Linux archive](https://github.com/reneweller-coding/Phosphene/releases/download/v1.9.0/Phosphene-1.9.0-linux-x86_64.tar.gz)** for x86-64 (glibc 2.35 or newer: Ubuntu 22.04, Debian 12,
 Fedora 36 and later): the standalone, the VST3, the LV2 and the renderer, built and tested on GitHub's Ubuntu runners
 and tried under WSL; README-Linux.txt inside says where everything goes.
 
@@ -71,8 +71,9 @@ and the master. Along the bottom the modulation of every voice.
 * **Eleven forms.** Goa in acts or as one long ascent, full-on with one, two or three breakdowns, progressive on one line,
   the forest in two runs around a stop of eight bars, each style with its own; a second theme and a second bass line behind
   the turn.
-* **256 sets to begin with.** The Sets button opens the factory's sets -- every start style through the five energy
-  arcs, from half an hour to a night of five hours -- and your own; the one taken plays from its start.
+* **512 sets to begin with.** The Sets button opens the factory's sets -- every start style through the five energy
+  arcs, from half an hour to a night of five hours, and in ten characters, from the acid line alone to pads and places
+  without much of a kit -- and your own; the one taken plays from its start.
 * **Nine synthesizers, 17,920 sound presets.** Kick (sweep or resonator, tuned to the key and
   phase-locked to the bass), rolling bass (oscillator and sub), a 303 acid on a diode ladder with
   accent, slide, squelch comb and disperser, and six polyphonic voices — lead, counter, arp, stab,
@@ -276,7 +277,7 @@ bin/msvc/phos_render.exe --minutes 60 --seed 2026 --tracks --sections --report \
 ```
 
 **Phosphene Sets** (`PhospheneSets.exe`, in the Start menu) renders with a small window of its own: the five start
-styles (a set of ten minutes to three hours, its arc shaped over it), the factory's 256 sets and the sets you saved
+styles (a set of ten minutes to three hours, its arc shaped over it), the factory's 512 sets and the sets you saved
 (the gallery, and
 `.phosset` files in Documents/Phosphene), each listed with the length of its rendering -- or a set's first track alone,
 as the DJ export writes it --, as WAV or FLAC (24 bit), Ogg Vorbis or MP3 (320 kbit/s), faster than real time;
