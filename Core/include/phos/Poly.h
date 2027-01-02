@@ -447,6 +447,20 @@ private:
      */
     void voiceCoefs( int voice );
     /**
+     * @brief The note itself under the sound (02.01.2027, Rene: "Kannst du die Pads und Drones nicht so programmieren,
+     *        dass sie immer auf dem Grundton klingen?"): a sine on the played note and its octaves, never another partial.
+     *
+     * A harmonic sound's third and fifth partial are a fifth and a major third; where the ear hears them louder than the
+     * note -- and under 300 Hz it does even on a plain saw -- a chord's upper partials rub against its roots. The anchor
+     * follows the amplitude envelope and the velocity. The lower the note, the more of it lies an octave or two up, where
+     * it is heard; under the High Pass Floor, the kick's and the bass's room, it yields.
+     * @param[in,out] sumL  the voices' sum, left
+     * @param[in,out] sumR  ... and right
+     * @param[in]     n     samples, at most PolyBlock
+     * @param[in]     on    which voices sounded when the segment began
+     */
+    void anchorRoot( float *sumL, float *sumR, int n, const bool *on );
+    /**
      * @brief Sets a voice's low-pass coefficients from its envelope, key tracking, drift and LFO.
      * @param[in] voice    the voice
      * @param[in] damping  the damping
@@ -529,6 +543,8 @@ private:
     double           m_subDown = 0.5;          ///< its frequency against the note's
     Svf              m_subLp;   ///< the voice's cutoff on it (its key-tracked high pass would take it away)
     double           m_subPhase[PolyVoices] = {};    ///< its phase
+    double           m_rootPhase[PolyVoices] = {};   ///< the anchor's phase (anchorRoot)
+    float            m_rootVel[PolyVoices] = {};     ///< the note's velocity gain on it
     bool             m_layerEnds[PolyVoices] = {};   ///< the voice's gate has ended, the second body follows
     const WaveTable *m_sawTable = nullptr;     ///< the Classic table, whose frame ClassicSawFrame is the saw
     float            m_posDecay = 0.999f;      ///< the position envelope's per-sample decay

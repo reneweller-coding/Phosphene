@@ -343,6 +343,8 @@ int main( int argc, char **argv )
     run( "testTransitions", testTransitions );
     run( "testArrangement", testArrangement );
     run( "testOpenings", testOpenings );
+    run( "testRootAnchor", testRootAnchor );
+    run( "testMotionChange", testMotionChange );
     run( "testClimax", testClimax );
     run( "testPresence", testPresence );
     run( "testCues", testCues );

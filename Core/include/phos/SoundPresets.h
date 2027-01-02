@@ -42,7 +42,7 @@ struct SoundPreset
     float m_trimDb =
         0.0f;   ///< what brings it to the loudness of the synth's default knobs (PresetTrims.inl), the composer's offset on Level
     float m_clear =
-        1.0f;   ///< pads and drones: how much of what is heard lies on the notes played (PresetClear.inl, 02.01.2027), 0..1
+        1.0f;   ///< the six polyphonic voices: how much of what is heard lies on the notes played (PresetClear.inl, 02.01.2027), 0..1
     /** @} */
 };
 

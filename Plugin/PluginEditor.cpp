@@ -236,7 +236,7 @@ const std::vector<Section> PolySectionsOwn = {
         { "osc2_table", N },
         { "osc2_position", N },
         { "osc2_detune", S } } },
-    { "Sub", 3, { { "sub", N }, { "sub_wave", N }, { "sub_octave", S } } },
+    { "Sub", 4, { { "root", N }, { "sub", N }, { "sub_wave", N }, { "sub_octave", S } } },
     { "Filter",
       6,
       { { "filter_model", N },

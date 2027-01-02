@@ -120,6 +120,7 @@ struct Darks
 struct Clear
 {
     const unsigned char *m_percent;   ///< how much of what is heard lies on the notes played, per cent
+    const unsigned char *m_root;      ///< the anchor that takes (poly::ROOT), per cent
     int                  m_count;     ///< how many presets have one
 };
 
@@ -252,9 +253,10 @@ int tableOf( const Synth &s )
  * @param[in]     col   its column: the noun, on the grid the axis B
  * @param[in]     draw  the number of a free draw, -1 the grid
  * @param[in]     dark  how far it is turned down (darkenPreset), octaves
+ * @param[in]     root  the anchor under it (poly::ROOT; a polyphonic voice only)
  * @return the preset, its level not yet corrected
  */
-SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int draw, float dark = 0.0f )
+SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int draw, float dark = 0.0f, float root = 0.0f )
 {
     const int base = p.base( s.m_module, s.m_instance ), count = ParamStore::moduleCount( s.m_module );
     uint64_t  salt = 0x50524553'45544231ull;   // "PRESETB1"
@@ -325,6 +327,7 @@ SoundPreset one( ParamStore &p, const Synth &s, size_t g, int row, int col, int 
                     landSweep( d, 140.0f );   // (inside a sixteenth: testHarmonyAuditBank)
                 }
                 if ( dark > 0.0f ) darkenPreset( p, s.m_instance, dark );
+                if ( root > 0.0f ) p.set( base + poly::ROOT, root );
                 SoundPreset sp;
                 sp.m_group = grp.m_name;
                 sp.m_name = std::string( s.m_adj[nameRow] ) + " " + grp.m_nouns[nameCol];
@@ -353,7 +356,8 @@ std::vector<SoundPreset> build( const Synth &s )
             const int   i = static_cast<int>( out.size() );
             SoundPreset sp =
                 one( p, s, g, at / 8, at % 8, i < PresetPicks[synth].m_count ? PresetPicks[synth].m_draws[i] : -1,
-                     i < PresetDarks[synth].m_count ? 0.125f * static_cast<float>( PresetDarks[synth].m_eighths[i] ) : 0.0f );
+                     i < PresetDarks[synth].m_count ? 0.125f * static_cast<float>( PresetDarks[synth].m_eighths[i] ) : 0.0f,
+                     i < PresetClear[synth].m_count ? 0.01f * static_cast<float>( PresetClear[synth].m_root[i] ) : 0.0f );
             if ( i < PresetTrims[synth].m_count )
                 sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[i] );
             if ( i < PresetClear[synth].m_count )

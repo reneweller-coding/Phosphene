@@ -195,6 +195,7 @@ void Poly::reset()
     for ( auto &side : m_layerHp )
         for ( Svf &hp : side ) hp.reset();
     std::fill( std::begin( m_subPhase ), std::end( m_subPhase ), 0.0 );
+    std::fill( std::begin( m_rootPhase ), std::end( m_rootPhase ), 0.0 );
 }
 
 void Poly::advanceDrift()
@@ -408,7 +409,7 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
     m_vel[voice] = clampv( velocity, 0.0f, 1.0f );
     m_gate[voice] = std::max( 1, gateSamples );
     m_layerEnds[voice] = false;
-    if ( wasIdle ) m_subPhase[voice] = 0.0;
+    if ( wasIdle ) m_subPhase[voice] = m_rootPhase[voice] = 0.0;
     if ( m_layerOn )
     {
         m_layer.noteOff( voice );
@@ -441,6 +442,7 @@ void Poly::noteOn( int pitch, float velocity, double lengthBeats, int gateSample
     // oscillators, not the patch.
     const double f0Note = midiToHz( pitch );
     const double velGain = 1.0 - v[poly::VEL_SENS] + v[poly::VEL_SENS] * m_vel[voice];
+    m_rootVel[voice] = static_cast<float>( velGain );
     const double width = v[poly::WIDTH];
     const double wave = v[poly::WAVE];
     // Frequency modulation is band-limited by Carson's rule instead of by oversampling: the significant
@@ -1018,6 +1020,7 @@ void Poly::renderSegment( float *L, float *R, int n )
                 hp[0].tick( x, lo, bp, high );
                 hp[1].tick( high, lo, bp, x );
             }
+    if ( v[poly::ROOT] > 0.0f ) anchorRoot( sumL, sumR, n, voiceOn );
     for ( int i = 0; i < n; ++i )
     {
         float l = sumL[i], r = sumR[i];
@@ -1036,6 +1039,40 @@ void Poly::renderSegment( float *L, float *R, int n )
     m_delay.process( m_sendBuf.data(), L, R, n );
     m_pos += static_cast<uint64_t>( n );
     m_beat += m_beatsPerSample * static_cast<double>( n );
+}
+
+void Poly::anchorRoot( float *sumL, float *sumR, int n, const bool *on )
+{
+    const float  root = 2.5f * m_values[poly::ROOT];   // (full: over the loudest partial of any factory sound)
+    const double floorHz = std::max( 30.0f, m_values[poly::HP_FLOOR] );
+    for ( int voice = 0; voice < PolyVoices; ++voice )
+    {
+        if ( !on[voice] ) continue;
+        const double step = static_cast<double>( m_slots.m_dt[voice * PolyUnison + PolyUnison / 2] );
+        const double hz = step * m_sr;
+        // Second-order high pass at the floor, as a gain: the octaves lie above it and keep more of theirs.
+        auto room = [&]( double f )
+        {
+            const double r = f * f / ( floorHz * floorHz );
+            return r / std::sqrt( 1.0 + r * r );
+        };
+        const double below = std::log2( 523.25 / std::max( 20.0, hz ) );   // octaves under C5
+        const float  one = static_cast<float>( room( hz ) ),
+                     two = static_cast<float>( std::clamp( 0.3 * below, 0.0, 0.8 ) * room( 2.0 * hz ) ),
+                     four = static_cast<float>( std::clamp( 0.3 * ( below - 1.0 ), 0.0, 0.6 ) * room( 4.0 * hz ) );
+        const float  g = root * m_rootVel[voice];
+        for ( int i = 0; i < n; ++i )
+        {
+            const double ph = m_rootPhase[voice];
+            const double ph2 = 2.0 * ph - std::floor( 2.0 * ph ), ph4 = 4.0 * ph - std::floor( 4.0 * ph );
+            const float  y = g * ( one * m_sawTable->sampleAt( 0, 0.0f, ph ) + two * m_sawTable->sampleAt( 0, 0.0f, ph2 ) +
+                                  four * m_sawTable->sampleAt( 0, 0.0f, ph4 ) );
+            sumL[i] += y * m_chanAmp[static_cast<size_t>( i * PolyLanes + voice * 2 )];
+            sumR[i] += y * m_chanAmp[static_cast<size_t>( i * PolyLanes + voice * 2 + 1 )];
+            m_rootPhase[voice] += step;
+            if ( m_rootPhase[voice] >= 1.0 ) m_rootPhase[voice] -= 1.0;
+        }
+    }
 }
 
 void Poly::lowPassCoefs( int voice, double damping )

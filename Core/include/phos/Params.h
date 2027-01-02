@@ -680,6 +680,7 @@ enum : int
     SUB,             ///< the sub oscillator's level
     SUB_WAVE,        ///< sine, triangle, saw, square
     SUB_OCTAVE,      ///< one or two octaves down
+    ROOT,            ///< the note itself under the sound: its fundamental and octaves (Poly::anchorRoot)
     /** @} */
     COUNT
 };

@@ -809,6 +809,7 @@ const ParamDesc PolyParams[poly::COUNT] = {
     { "sub", "Sub", "", 0.0f, 1.0f, 0.0f, CurveE::LINEAR },
     { "sub_wave", "Sub Wave", "", 0.0f, 3.0f, 0.0f, CurveE::CHOICE, SubWaveNames },
     { "sub_octave", "Sub Octave", "", 0.0f, 1.0f, 0.0f, CurveE::CHOICE, SubOctaveNames },
+    { "root", "Root", "", 0.0f, 1.0f, 0.0f, CurveE::LINEAR },
 };
 
 /**

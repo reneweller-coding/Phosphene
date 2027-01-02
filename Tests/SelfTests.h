@@ -140,6 +140,8 @@ void testModulationBlockSize();               ///< selftest_modulation.cpp
 void testModulationSync();                    ///< selftest_modulation.cpp
 void testModulationFilterAdsr();              ///< selftest_modulation.cpp
 void testModulationDisplay();                 ///< selftest_modulation.cpp
+void testRootAnchor();                        ///< selftest_modulation.cpp
+void testMotionChange();                      ///< selftest_modulation.cpp
 void testPresetBank();                        ///< selftest_modulation.cpp
 void testSecondBody();                        ///< selftest_modulation.cpp
 void testFieldLevel();                        ///< selftest_field.cpp

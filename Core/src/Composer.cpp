@@ -1195,6 +1195,9 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                     k == 4
                         ? presetSource( factoryPresets( ModuleE::POLY, 0 )[static_cast<size_t>( w.m_soundPreset[3] )] )
                         : -1;
+                // What is held must let its notes be heard; a line's overtones only colour it (the root anchor sees to them).
+                const bool held = k == 3 + static_cast<int>( PolyInstanceE::PAD ) || k == 3 + static_cast<int>( PolyInstanceE::DRONE );
+                auto       heard = [held]( const SoundPreset &sp ) { return !held || sp.m_clear >= ClearChord; };
                 std::vector<double> weight( static_cast<size_t>( groups ), 0.0 );
                 double              total = 0.0;
                 for ( int g = 0; g < groups; ++g )
@@ -1207,11 +1210,11 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                     for ( size_t n = 0; leadSource >= 0 && n < static_cast<size_t>( PresetsPerGroup ); ++n )
                         if ( presetSource( bank[first + n] ) == leadSource ) wg = 0.0;
                     if ( leadSource >= FirstTableSource && presetSource( bank[first] ) >= FirstTableSource ) wg /= 3.0;
-                    // A group counts by how many of its presets let their notes be heard (ClearChord): with three clear
+                    // A group of pads or drones counts by how many of its presets let their notes be heard (ClearChord): with three clear
                     // ones of sixty-four it would bring the same three again and again.
                     int clear = 0;
                     for ( size_t n = 0; n < static_cast<size_t>( PresetsPerGroup ); ++n )
-                        clear += bank[first + n].m_clear >= ClearChord ? 1 : 0;
+                        clear += heard( bank[first + n] ) ? 1 : 0;
                     wg *= static_cast<double>( clear ) / PresetsPerGroup;
                     weight[static_cast<size_t>( g )] = wg;
                     total += wg;
@@ -1227,7 +1230,7 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                 // them be heard (02.01.2027, ClearChord); no draw moves. A group without one is never drawn (above).
                 int n = rp.below( PresetsPerGroup );
                 for ( int step = 0; step < PresetsPerGroup; ++step, n = ( n + 1 ) % PresetsPerGroup )
-                    if ( bank[static_cast<size_t>( g * PresetsPerGroup + n )].m_clear >= ClearChord ) break;
+                    if ( heard( bank[static_cast<size_t>( g * PresetsPerGroup + n )] ) ) break;
                 w.m_soundPreset[k] = g * PresetsPerGroup + n;
             }
         }

@@ -11,6 +11,7 @@
 #include "SelfTestHelpers.h"
 #include "PresetPool.h"
 #include "phos/SoundPresets.h"
+#include "phos/PadLayer.h"
 #include "phos/Loudness.h"
 #include "phos/Fft.h"
 #include <cstring>
@@ -611,24 +612,56 @@ void writePresetDarks( const char *path )
     }
 }
 
-/**
- * @brief How much of what the ear gets of a pad or a drone lies on the notes it plays (02.01.2027; ClearChord).
- *
- * A pad plays a minor chord (E2, B2, G3) and a major one (C3, G3, E4), and the worse counts; a drone its root, where the
- * fifth counts as its own (any string has it). Power by the A curve between 50 Hz and 12 kHz, within 35 cents of a note of
- * the chord in any octave. The slow movements are quickened, as in presetCentre.
- * @param[in] preset    the preset
- * @param[in] instance  the pad or the drone
- * @return the share, 0..1
- */
-double heardOnNotes( const SoundPreset &preset, PolyInstanceE instance )
+/** @brief How a voice's chords are heard: what heardOnNotes() plays and how much of it has to lie on the notes. */
+struct HeardAs
 {
-    const bool        pad = instance == PolyInstanceE::PAD;
-    const int         voice = static_cast<int>( instance );
-    const std::string name = pad ? "pad" : "drone";
-    ParamStore        p;
-    const int         b = p.base( ModuleE::POLY, voice );
+    std::vector<std::vector<int>> m_chords;   ///< the notes, one chord after the other
+    double                        m_held;     ///< how long each is held, seconds
+    std::vector<double>           m_at;       ///< where the windows begin after the onset, seconds
+    size_t                        m_window;   ///< their length, samples
+    double                        m_aim;      ///< the share the anchor is set for (writePresetClear)
+};
+
+/**
+ * @brief How a voice is measured.
+ *
+ * Held sounds late, when they stand; struck ones from the onset. A chord's partials rub against each other, a single
+ * line's only colour it: the chords' aim is the higher one, just over ClearChord, a line's is that its note weighs as much
+ * as all its colour. The first aims, 75 and 65 %, left a sound's own colour 3 to 7 dB behind its anchor (the trims).
+ * @param[in] instance  the voice
+ * @return the measurement
+ */
+const HeardAs &heardAs( PolyInstanceE instance )
+{
+    static const HeardAs voices[PolyInstances] = {
+        { { { 62 }, { 69 } }, 0.7, { 0.03, 0.3 }, 16384, 0.50 },                         // lead
+        { { { 67 }, { 76 } }, 0.7, { 0.03, 0.3 }, 16384, 0.50 },                         // counter
+        { { { 64 }, { 73 } }, 0.5, { 0.01 }, 16384, 0.50 },                              // arp
+        { { { 57, 60, 64 }, { 62, 65, 69 } }, 0.5, { 0.01 }, 16384, 0.60 },              // stab
+        { { { 40, 47, 55 }, { 48, 55, 64 } }, 3.0, { 1.4, 2.25 }, 32768, 0.67 },         // pad
+        { { { 40 } }, 3.0, { 1.4, 2.25 }, 32768, 0.67 },                                 // drone
+    };
+    return voices[static_cast<int>( instance )];
+}
+
+/**
+ * @brief Renders what heardOnNotes() listens to.
+ * @param[in] preset    the preset
+ * @param[in] instance  its voice
+ * @param[in] root      the anchor's level (poly::ROOT); under 0 the preset's own
+ * @return the audio, mono
+ */
+std::vector<float> renderHeard( const SoundPreset &preset, PolyInstanceE instance, float root )
+{
+    static const PartE parts[PolyInstances] = { PartE::LEAD, PartE::COUNTER, PartE::ARP, PartE::STAB, PartE::PAD, PartE::DRONE };
+    const HeardAs     &h = heardAs( instance );
+    const int          voice = static_cast<int>( instance );
+    const std::string  name = PolyInstanceNames[voice];
+    ParamStore         p;
+    const int          b = p.base( ModuleE::POLY, voice );
     for ( const std::pair<int, float> &v : preset.m_values ) p.set( b + v.first, v.second );
+    if ( root >= 0.0f ) p.set( b + poly::ROOT, root );
+    p.set( b + poly::DELAY_SEND, 0.0f );
     for ( const char *rate : { ".tone_rate", ".lfo1_rate", ".lfo2_rate", ".lfo3_rate", ".lfo4_rate" } )
     {
         const int id = p.find( name + rate );
@@ -636,38 +669,52 @@ double heardOnNotes( const SoundPreset &preset, PolyInstanceE instance )
     }
     std::string text = "mix.kick_mute=0 " + moduleText( p, ModuleE::POLY, voice );
     std::replace( text.begin(), text.end(), '\n', ' ' );
-    const double                  second = 145.0 / 60.0, held = 3.0;
-    const std::vector<std::vector<int>> chords =
-        pad ? std::vector<std::vector<int>>{ { 40, 47, 55 }, { 48, 55, 64 } } : std::vector<std::vector<int>>{ { 40 } };
+    const double           second = 145.0 / 60.0;
     std::vector<NoteEvent> notes;
-    for ( size_t c = 0; c < chords.size(); ++c )
-        for ( const int k : chords[c] )
-            notes.push_back( note( pad ? PartE::PAD : PartE::DRONE, held * second * static_cast<double>( c ),
-                                   static_cast<float>( held * second ), k ) );
-    const std::vector<float> y = renderBlocks( text, notes, held * static_cast<double>( chords.size() ), 512 );
-    constexpr size_t         N = 32768;
-    double                   worst = 1.0;
-    for ( size_t c = 0; c < chords.size(); ++c )
+    for ( size_t c = 0; c < h.m_chords.size(); ++c )
+        for ( const int k : h.m_chords[c] )
+            notes.push_back( note( parts[voice], h.m_held * second * static_cast<double>( c ),
+                                   static_cast<float>( h.m_held * second ), k ) );
+    return renderBlocks( text, notes, h.m_held * static_cast<double>( h.m_chords.size() ) + 0.2, 512 );
+}
+
+/**
+ * @brief How much of what the ear gets of a sound lies on the notes it plays (02.01.2027; ClearChord).
+ *
+ * The worst of the voice's chords (heardAs) counts; a drone's fifth counts as its own (any string has it). Power by the A
+ * curve between 50 Hz and 12 kHz, within 35 cents of a note of the chord in any octave. The slow movements are quickened,
+ * as in presetCentre.
+ * @param[in] y         the audio (renderHeard)
+ * @param[in] instance  the voice
+ * @return the share, 0..1
+ */
+double heardOnNotes( const std::vector<float> &y, PolyInstanceE instance )
+{
+    const HeardAs &h = heardAs( instance );
+    const size_t   N = h.m_window;
+    double         worst = 1.0;
+    for ( size_t c = 0; c < h.m_chords.size(); ++c )
     {
-        std::vector<int> own = chords[c];
-        if ( !pad ) own.push_back( own[0] + 7 );
+        std::vector<int> own = h.m_chords[c];
+        if ( instance == PolyInstanceE::DRONE ) own.push_back( own[0] + 7 );
         double on = 0.0, all = 1e-20;
-        for ( const double at : { 1.4, 2.25 } )
+        for ( const double at : h.m_at )
         {
-            const size_t       from = static_cast<size_t>( ( held * static_cast<double>( c ) + at ) * 48000.0 );
+            const size_t       from = static_cast<size_t>( ( h.m_held * static_cast<double>( c ) + at ) * 48000.0 );
             std::vector<float> w( N );
-            for ( size_t i = 0; i < N; ++i )
-                w[i] = y[from + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * PiD * static_cast<double>( i ) / N ) );
+            for ( size_t i = 0; i < N && from + i < y.size(); ++i )
+                w[i] = y[from + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * PiD * static_cast<double>( i ) /
+                                                                               static_cast<double>( N ) ) );
             const std::vector<double> power = powerSpectrum( w.data(), N );
             for ( size_t k = 1; k < N / 2; ++k )
             {
-                const double f = static_cast<double>( k ) * 48000.0 / N, f2 = f * f;
+                const double bin = 48000.0 / static_cast<double>( N ), f = static_cast<double>( k ) * bin, f2 = f * f;
                 if ( f < 50.0 || f > 12000.0 ) continue;
                 const double a = 12194.0 * 12194.0 * f2 * f2 /
                                  ( ( f2 + 424.36 ) * std::sqrt( ( f2 + 11599.29 ) * ( f2 + 544496.41 ) ) * ( f2 + 148693636.0 ) );
                 const double e = power[k] * a * a, semi = 69.0 + 12.0 * std::log2( f / 440.0 );
-                // A bin of this length is wider than 35 cents under 70 Hz: there half a bin more.
-                const double width = std::max( 0.35, 9.0 / f * 1.46 );
+                // The window's lobe is wider than 35 cents low down: there its own width.
+                const double width = std::max( 0.35, 6.15 * bin / f * 1.46 );
                 bool         mine = false;
                 for ( const int n : own ) mine = mine || std::fabs( std::remainder( semi - n, 12.0 ) ) < width;
                 all += e;
@@ -680,55 +727,232 @@ double heardOnNotes( const SoundPreset &preset, PolyInstanceE instance )
 }
 
 /**
- * @brief PHOS_BANK_CLEAR=\<Core/src/PresetClear.inl\>: heardOnNotes of every pad and drone preset (02.01.2027). Minutes.
+ * @brief PHOS_BANK_CLEAR=\<Core/src/PresetClear.inl\>: the anchor (poly::ROOT) each preset of the six polyphonic voices
+ *        needs for its notes to be what is heard, and how much of it then lies on them (02.01.2027). Minutes.
+ *
+ * The anchor is added to the sound, so two renders, without it and with all of it, give every level between them; the
+ * smallest that reaches the voice's aim is taken. Every sixteenth preset is played once more with what was found.
  * @param[in] path  the file
  */
 void writePresetClear( const char *path )
 {
-    section( "preset bank: how much of a pad and a drone lies on the notes they play" );
-    std::string tables, list;
-    for ( const PolyInstanceE voice : { PolyInstanceE::PAD, PolyInstanceE::DRONE } )
+    section( "preset bank: the root anchor every preset needs" );
+    std::string tables, rows;
+    for ( int voice = 0; voice < PolyInstances; ++voice )
     {
-        const std::vector<SoundPreset> &ps = factoryPresets( ModuleE::POLY, static_cast<int>( voice ) );
-        std::vector<int>                percent( ps.size(), 0 );
+        const PolyInstanceE             instance = static_cast<PolyInstanceE>( voice );
+        const double                    aim = heardAs( instance ).m_aim;
+        const std::vector<SoundPreset> &ps = factoryPresets( ModuleE::POLY, voice );
+        std::vector<int>                percent( ps.size(), 0 ), root( ps.size(), 0 ), before( ps.size(), 0 );
+        std::vector<double>             off( ps.size(), 0.0 );
         std::atomic<size_t>             next{ 0 };
         std::vector<std::thread>        threads;
-        for ( int t = 0; t < 12; ++t )
-            threads.emplace_back(
-                [&]
+        auto                            work = [&]
+        {
+            for ( size_t i = next++; i < ps.size(); i = next++ )
+            {
+                const std::vector<float> none = renderHeard( ps[i], instance, 0.0f );
+                double                   share = heardOnNotes( none, instance );
+                before[i] = static_cast<int>( 100.0 * share );
+                if ( share < aim )
                 {
-                    for ( size_t i = next++; i < ps.size(); i = next++ )
-                        percent[i] = static_cast<int>( std::floor( 100.0 * heardOnNotes( ps[i], voice ) ) );
-                } );
+                    const std::vector<float> full = renderHeard( ps[i], instance, 1.0f );
+                    std::vector<float>       mixed( none.size() );
+                    auto                     with = [&]( int level )
+                    {
+                        for ( size_t k = 0; k < none.size(); ++k )
+                            mixed[k] = none[k] + 0.01f * static_cast<float>( level ) * ( full[k] - none[k] );
+                        return heardOnNotes( mixed, instance );
+                    };
+                    int lo = 0, hi = 100;
+                    share = with( hi );
+                    while ( share >= aim && hi - lo > 2 )
+                    {
+                        const int    mid = ( lo + hi ) / 2;
+                        const double s = with( mid );
+                        ( s >= aim ? hi : lo ) = mid;
+                        if ( s >= aim ) share = s;
+                    }
+                    root[i] = hi;
+                    if ( i % 16 == 0 )
+                        off[i] = std::fabs( heardOnNotes( renderHeard( ps[i], instance, 0.01f * static_cast<float>( hi ) ),
+                                                          instance ) -
+                                            share );
+                }
+                percent[i] = static_cast<int>( std::floor( 100.0 * share ) );
+            }
+        };
+        for ( int t = 0; t < 16; ++t ) threads.emplace_back( work );
         for ( std::thread &t : threads ) t.join();
-        const char *name = voice == PolyInstanceE::PAD ? "PadClear" : "DroneClear";
-        tables += std::string( "/** @brief How much of what is heard of each preset lies on the notes played, per cent. */\n" ) +
-                  "static const unsigned char " + name + "[] = {";
-        int good = 0;
+        const std::string name = PolyInstanceNames[voice];
+        auto              table = [&]( const char *what, const char *brief, const std::vector<int> &v )
+        {
+            tables += std::string( "/** @brief " ) + brief + " */\nstatic const unsigned char " + name + what + "[] = {";
+            for ( size_t i = 0; i < v.size(); ++i ) tables += fmt( "%s%d,", i % 32 == 0 ? "\n" : "", v[i] );
+            tables += " };\n";
+        };
+        table( "Clear", "How much of what is heard of each preset lies on the notes played, per cent.", percent );
+        table( "Root", "The anchor each preset needs for it (poly::ROOT), per cent.", root );
+        rows += fmt( "    { %sClear, %sRoot, static_cast<int>( sizeof( %sClear ) ) },\n", name.c_str(), name.c_str(), name.c_str() );
+        const int limit = static_cast<int>( 100.0 * std::min( aim, static_cast<double>( ClearChord ) ) );
+        int       good = 0, was = 0, most = 0, anchored = 0;
         for ( size_t i = 0; i < ps.size(); ++i )
         {
-            tables += fmt( "%s%d,", i % 32 == 0 ? "\n" : "", percent[i] );
-            good += percent[i] >= static_cast<int>( 100.0f * ClearChord ) ? 1 : 0;
+            good += percent[i] >= limit - 1 ? 1 : 0;
+            was += before[i] >= limit ? 1 : 0;
+            anchored += root[i] > 0 ? 1 : 0;
+            most += root[i] == 100 ? 1 : 0;
         }
-        tables += " };\n";
-        check( good * 4 > static_cast<int>( ps.size() ),
-               voice == PolyInstanceE::PAD ? "a quarter of the pads at least lets its chord be heard"
-                                           : "a quarter of the drones at least lets its note be heard",
-               fmt( "%d of %d", good, static_cast<int>( ps.size() ) ) );
+        check( good * 100 > static_cast<int>( ps.size() ) * 85, "all but a few presets let their notes be heard",
+               fmt( "%s: %d of %d, without the anchor %d; %d anchored, %d of them fully", name.c_str(), good,
+                    static_cast<int>( ps.size() ), was, anchored, most ) );
+        check( *std::max_element( off.begin(), off.end() ) < 0.15, "played with its anchor a preset gives what was worked out",
+               fmt( "%s: %.3f off at most", name.c_str(), *std::max_element( off.begin(), off.end() ) ) );
     }
     if ( std::FILE *f = std::fopen( path, "wb" ) )
     {
         std::fprintf( f,
                       "// Generated by phos_selftest --only testPresetBank with PHOS_BANK_CLEAR=<this file> "
-                      "(Tests/selftest_modulation.cpp, heardOnNotes).\n%s/** @brief The banks' tables, in the order of the "
+                      "(Tests/selftest_modulation.cpp, writePresetClear).\n%s/** @brief The banks' tables, in the order of the "
                       "modules; an empty one counts as clear. */\n"
-                      "static const Clear PresetClear[] = { { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, "
-                      "{ nullptr, 0 },\n                                     { nullptr, 0 }, { nullptr, 0 },\n"
-                      "                                     { PadClear, static_cast<int>( sizeof( PadClear ) ) },\n"
-                      "                                     { DroneClear, static_cast<int>( sizeof( DroneClear ) ) } };\n",
-                      tables.c_str() );
+                      "static const Clear PresetClear[] = {\n    { nullptr, nullptr, 0 },\n    { nullptr, nullptr, 0 },\n"
+                      "    { nullptr, nullptr, 0 },\n%s};\n",
+                      tables.c_str(), rows.c_str() );
         std::fclose( f );
     }
+}
+
+/**
+ * @brief The root anchor (02.01.2027; Poly::anchorRoot): it adds the note and its octaves and nothing else, does not
+ *        depend on the host's blocks, yields under the High Pass Floor, and a sample of every voice's bank lets its notes
+ *        be heard.
+ */
+void testRootAnchor()
+{
+    section( "root anchor: the note itself under every sound" );
+    const std::string            base = "mix.kick_mute=0 pad.osc=VA pad.wave=0 pad.osc2_mix=0 pad.width=0 pad.slow_mod=0 "
+                                        "pad.lfo_amp=0 pad.plate_send=0 pad.distance=0 pad.drift=0 ";
+    const std::vector<NoteEvent> one{ note( PartE::PAD, 0.0, 8.0f, 57 ) };
+    // At the voice itself: behind the master its saturation would add partials to any tone.
+    auto added = [&]( float floorHz )
+    {
+        std::vector<float> y[2];
+        for ( int with = 0; with < 2; ++with )
+        {
+            ParamStore p;
+            p.parseText( base );
+            const int b = p.base( ModuleE::POLY, static_cast<int>( PolyInstanceE::PAD ) );
+            p.set( b + poly::ROOT, 0.5f * static_cast<float>( with ) );
+            p.set( b + poly::HP_FLOOR, floorHz );
+            const std::vector<float> v = moduleValues( p, ModuleE::POLY, static_cast<int>( PolyInstanceE::PAD ) );
+            auto                     voice = std::make_unique<Poly>();
+            voice->prepare( 48000.0 );
+            voice->update( v.data(), 145.0 );
+            voice->noteOn( 57, 1.0f, 8.0, 1 << 24, 0.0 );
+            y[with] = renderMono( [&]( float *L, float *R, int k ) { voice->process( L, R, k ); }, 3 * 48000 );
+        }
+        for ( size_t k = 0; k < y[0].size(); ++k ) y[1][k] -= y[0][k];
+        return y[1];
+    };
+    const std::vector<float> d = added( 100.0f );
+    {
+        constexpr size_t   N = 32768;
+        std::vector<float> w( N );
+        for ( size_t i = 0; i < N; ++i )
+            w[i] = d[72000 + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * PiD * static_cast<double>( i ) / N ) );
+        const std::vector<double> power = powerSpectrum( w.data(), N );
+        double                    on = 0.0, all = 1e-30;
+        for ( size_t k = 1; k < N / 2; ++k )
+        {
+            const double f = static_cast<double>( k ) * 48000.0 / N;
+            bool         mine = false;
+            for ( const double h : { 220.0, 440.0, 880.0 } ) mine = mine || std::fabs( f - h ) < 6.0;
+            all += power[k];
+            on += mine ? power[k] : 0.0;
+        }
+        check( on / all > 0.999, "the anchor is the played note and its octaves, no other partial",
+               fmt( "%.2f %% of what it adds to an A3", 100.0 * on / all ) );
+    }
+    {
+        const std::vector<float> a = renderBlocks( base + "pad.root=0.5", one, 2.0, 512 ),
+                                 b = renderBlocks( base + "pad.root=0.5", one, 2.0, 37 );
+        size_t                   off = 0;
+        for ( size_t i = 0; i < std::min( a.size(), b.size() ); ++i ) off += a[i] != b[i] ? 1 : 0;
+        check( off == 0, "the anchor does not depend on the block size", fmt( "%d samples differ", static_cast<int>( off ) ) );
+    }
+    {
+        const double open = rmsDb( d, 48000.0, 72000.0 ), shut = rmsDb( added( 400.0f ), 48000.0, 72000.0 );
+        check( shut < open - 2.0, "under the High Pass Floor, the kick's and the bass's room, the anchor yields",
+               fmt( "A3 with the floor at 400 Hz %.1f dB against %.1f dB", shut, open ) );
+    }
+    std::string worst;
+    int         played = 0, clear = 0;
+    for ( int voice = 0; voice < PolyInstances; ++voice )
+    {
+        const PolyInstanceE             instance = static_cast<PolyInstanceE>( voice );
+        const std::vector<SoundPreset> &ps = factoryPresets( ModuleE::POLY, voice );
+        for ( size_t i = 61; i < ps.size(); i += 512 )
+        {
+            const double share = heardOnNotes( renderHeard( ps[i], instance, -1.0f ), instance );
+            ++played;
+            const bool good = share >= heardAs( instance ).m_aim - 0.05 || share >= static_cast<double>( ps[i].m_clear ) - 0.03;
+            clear += good ? 1 : 0;
+            if ( !good )
+                worst += fmt( " %s '%s' %.0f %%, the table says %.0f;", PolyInstanceNames[voice], ps[i].m_name.c_str(),
+                              100.0 * share, 100.0 * static_cast<double>( ps[i].m_clear ) );
+        }
+    }
+    check( clear == played, "a sample of every voice's bank lets its notes be heard as the table says",
+           fmt( "%d of %d;", clear, played ) + worst );
+}
+
+/**
+ * @brief A change of the second body's motion while it sounds (02.01.2027): every pair, at every place between two control
+ *        points, stays finite and bounded.
+ *
+ * In "Galactic Flight" the pad went from Dimension to the Phaser at the second track's beginning. The states were emptied,
+ * but until the next control point the old motion's numbers stood: a delay of 340 samples as an all-pass coefficient. It
+ * blew up, and pad, returns and mix were not a number from there to the end of the set.
+ */
+void testMotionChange()
+{
+    section( "second body: the motion changes while the pad sounds" );
+    int         pairs = 0, bad = 0;
+    float       peak = 0.0f;
+    std::string first;
+    auto        layer = std::make_unique<PadLayer>();
+    for ( int from = 0; from < PadMotionCount; ++from )
+        for ( int to = 0; to < PadMotionCount; ++to )
+            for ( const int at : { 16, 48, 4801, 4815 } )
+            {
+                layer->prepare( 48000.0, 7 );
+                PadLayerSettings s;
+                s.m_motion = from;
+                s.m_depth = s.m_tint = 1.0f;
+                layer->set( s );
+                std::vector<float> l( 9600 ), r( l.size() );
+                for ( size_t i = 0; i < l.size(); ++i )
+                    l[i] = r[i] = 0.5f * static_cast<float>( std::sin( 2.0 * PiD * 220.0 * static_cast<double>( i ) / 48000.0 ) );
+                layer->process( l.data(), r.data(), at );
+                s.m_motion = to;
+                layer->set( s );
+                layer->process( l.data() + at, r.data() + at, static_cast<int>( l.size() ) - at );
+                float top = 0.0f;
+                bool  ok = true;
+                for ( size_t i = 0; i < l.size(); ++i )
+                {
+                    ok = ok && std::isfinite( l[i] ) && std::isfinite( r[i] );
+                    top = std::max( top, std::max( std::fabs( l[i] ), std::fabs( r[i] ) ) );
+                }
+                ++pairs;
+                if ( ok ) peak = std::max( peak, top );
+                if ( ok && top < 8.0f ) continue;
+                if ( bad++ == 0 )
+                    first = fmt( "; first %s to %s after %d samples: %s", PadMotionNames[from], PadMotionNames[to], at,
+                                 ok ? fmt( "peak %.1f", static_cast<double>( top ) ).c_str() : "not a number" );
+            }
+    check( bad == 0, "from every motion to every other the pad stays finite and bounded",
+           fmt( "%d of %d changes bad, highest peak %.2f", bad, pairs, static_cast<double>( peak ) ) + first );
 }
 
 /**
@@ -883,10 +1107,17 @@ void testPresetBank()
         // testen?"): PHOS_BANK_FULL renders every preset, PHOS_BANK_TRIMS every one and writes the corrections; a plain
         // run checks the table's structure only, in seconds -- every preset was rendered when the table was generated.
         const bool          full = std::getenv( "PHOS_BANK_FULL" ) != nullptr || trimsPath != nullptr;
+        // PHOS_BANK_ANCHORED (02.01.2027): only the presets a root anchor lies under, the ones a new PresetClear.inl moves.
+        auto anchored = [&]( const SoundPreset &sp )
+        {
+            return sy.m_m == ModuleE::POLY &&
+                   std::any_of( sp.m_values.begin(), sp.m_values.end(),
+                                []( const std::pair<int, float> &v ) { return v.first == poly::ROOT && v.second > 0.0f; } );
+        };
         std::vector<size_t> which;
         for ( size_t i = static_cast<size_t>( from ); full && ( only < 0 || only == bank ) && i < ps.size();
               i += static_cast<size_t>( step ) )
-            which.push_back( i );
+            if ( std::getenv( "PHOS_BANK_ANCHORED" ) == nullptr || anchored( ps[i] ) ) which.push_back( i );
         struct R
         {
             double              m_rms = 0.0, m_peak = 0.0, m_k = 0.0, m_bright = 0.0;
@@ -901,7 +1132,8 @@ void testPresetBank()
             {
                 std::string oneLine;
                 for ( char c : ps[which[j]].m_text ) oneLine += c == '\n' ? ' ' : c;
-                const std::vector<float> y = renderBlocks( "mix.kick_mute=0 " + oneLine, notes, full ? 3.0 : 5.0, 512 );
+                const std::vector<float> y = renderBlocks( "mix.kick_mute=0 " + oneLine, notes,
+                                                             std::getenv( "PHOS_BANK_ANCHORED" ) != nullptr ? 1.0 : full ? 3.0 : 5.0, 512 );
                 R                       &r = res[j];
                 for ( float x : y )
                 {
