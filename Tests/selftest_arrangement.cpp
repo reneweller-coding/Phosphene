@@ -6,11 +6,99 @@
 #include <future>
 
 #include "SelfTestHelpers.h"
+#include "phos/FactorySets.h"
+#include "phos/SetFile.h"
+#include "phos/SoundPresets.h"
 
 using namespace phos;
 
 namespace phostest
 {
+
+/**
+ * @brief How a set begins (02.01.2027; OpeningE): not always the same way, and with a beat one can hear.
+ *
+ * The user: "Kann es sein, dass die Stücke alle gleich anfangen? Ein komplett schief klingendes Pad mit seltsamen HiHats?"
+ * 47 factory sets of 47 began with pad, drone and one and the same hat figure, every sixteenth but the beats, where a kick
+ * would be and none was. Every check of variety looked at whole pieces, none at their beginning. Here the first sixteen
+ * bars of the factory's sets, as they are composed: what plays in each pair of bars, and where the hats strike.
+ */
+void testOpenings()
+{
+    section( "how a set begins: five ways, no hats in the gaps of a kick that is not there, pads whose chord is heard" );
+    constexpr int                          Sets = 60;
+    std::map<std::string, int>             shapes, hats;
+    std::array<int, static_cast<size_t>( OpeningE::COUNT )> openings{};
+    int                                    early = 0, gaps = 0, mute = 0, late = 0, covered = 0, unclear = 0, pads = 0;
+    for ( int n = 0; n < Sets; ++n )
+    {
+        ParamStore p;
+        Composer   c( 1 );
+        readSetText( factorySet( n * numFactorySets() / Sets ).m_text, c, p );
+        p.parseText( "compose.level_match=Off master.auto_gain=Off master.auto_tone=Off compose.presence_match=Off "
+                     "compose.audibility_match=Off" );
+        const TrackPlan        t = c.track( p, 0 );
+        std::vector<NoteEvent> ev;
+        c.composeBars( p, 0, 24, ev );
+        ++openings[static_cast<size_t>( t.m_form.m_opening )];
+        std::string shape;
+        for ( int two = 0; two < 8; ++two )
+        {
+            unsigned here = 0;
+            for ( const NoteEvent &e : ev )
+                if ( e.m_beat < 8.0 * ( two + 1 ) && e.m_beat + e.m_length > 8.0 * two + 0.01 )
+                    here |= 1u << static_cast<unsigned>( e.m_part );
+            here &= ~( 1u << static_cast<unsigned>( PartE::SFX ) | 1u << static_cast<unsigned>( PartE::TEXTURE ) |
+                       1u << static_cast<unsigned>( PartE::VOCAL ) | 1u << static_cast<unsigned>( PartE::FIELD ) );
+            shape += fmt( "%x ", here );
+            if ( here == 0 ) ++mute;
+        }
+        ++shapes[shape];
+        unsigned figure = 0, beats = 0, conga = 0;
+        bool     padHeard = false;
+        for ( const NoteEvent &e : ev )
+        {
+            if ( e.m_part == PartE::KICK && e.m_beat < 4.0 * IntroKickBar - 0.01 ) ++early;
+            const OpeningE o = t.m_form.m_opening;
+            if ( e.m_part == PartE::DRONE && e.m_beat < 15.9 &&
+                 ( o == OpeningE::ARP || o == OpeningE::ACID || o == OpeningE::DRUMS ) )
+                ++covered;
+            padHeard = padHeard || ( e.m_part == PartE::PAD && e.m_beat < 4.0 * 9 );
+            if ( e.m_part != PartE::PERC || e.m_beat >= 4.0 * 15 ) continue;
+            const int s = static_cast<int>( std::lround( e.m_beat * 4.0 ) ) % 16;
+            if ( e.m_pitch == 63 ) conga |= 1u << s;
+            if ( e.m_pitch != 42 ) continue;
+            figure |= 1u << s;
+            beats |= s % 4 == 0 ? 1u << ( s / 4 ) : 0u;
+        }
+        if ( figure != 0 ) ++hats[fmt( "%04x", figure )];
+        if ( ( figure != 0 && beats != 0xF ) || ( conga != 0 && ( conga & 0x0101u ) != 0x0101u ) ) ++gaps;
+        if ( t.m_melody.m_present[mpIndex( MelodyPartE::PAD )] && !padHeard ) ++late;
+        for ( const PolyInstanceE v : { PolyInstanceE::PAD, PolyInstanceE::DRONE } )
+            if ( const SoundPreset *sp = Composer::presetOf( p, t, 3 + polyIndex( v ) ) )
+            {
+                ++pads;
+                unclear += sp->m_clear < ClearChord ? 1 : 0;
+            }
+    }
+    int most = 0, kinds = 0, same = 0;
+    for ( const auto &s : shapes ) same = std::max( same, s.second );
+    for ( const int k : openings ) most = std::max( most, k ), kinds += k > 0 ? 1 : 0;
+    check( openings[0] == 0 && kinds == 5 && most <= Sets * 4 / 10 && static_cast<int>( shapes.size() ) >= 5 &&
+               same <= Sets * 4 / 10,
+           "sets begin in five ways, none of them more than four times in ten",
+           fmt( "of %d factory sets pad %d, arp %d, acid %d, drums %d, air %d; %d different courses of parts over the first "
+                "sixteen bars, the commonest %d times",
+                Sets, openings[1], openings[2], openings[3], openings[4], openings[5], static_cast<int>( shapes.size() ), same ) );
+    check( early == 0 && gaps == 0 && mute == 0 && late == 0 && covered == 0 && hats.size() >= 6,
+           "before the first kick on bar 17 the hats strike every beat and the congas one and three, never two bars are silent, a line or "
+           "drums that open have four bars alone, the pad is there by bar 9",
+           fmt( "%d early kicks, %d sets with hats or congas that leave their beat out, %d silent pairs of bars, %d drones over "
+                "an opening line, %d late pads, %d hat figures",
+                early, gaps, mute, covered, late, static_cast<int>( hats.size() ) ) );
+    check( pads > Sets && unclear == 0, "every pad and drone the composer chose lets its notes be heard (ClearChord)",
+           fmt( "%d of %d under %.0f %%", unclear, pads, 100.0 * static_cast<double>( ClearChord ) ) );
+}
 
 /**
  * @brief The user's arrangement rules of 19.09.2026 (round "arrangement"): the two-drop form, the DJ intro
@@ -468,12 +556,16 @@ void testArrangement()
                         const BarPlan bp = planBar( tp.m_form, av, tp.m_sectionSeed, s.m_startBar + 8 * g );
                         const bool    kick = 8 * g >= kickBar;
                         const bool ok = ( bp.m_kickBeats != 0 ) == kick && ( bp.m_bassBeats != 0 ) == kick &&
-                                        bp.m_quietHats == !kick && bp.m_offbeatHat == kick &&
-                                        bp.m_shaker == ( g >= 1 ) &&
+                                        bp.m_offbeatHat == kick &&
+                                        // A set's own beginning (02.01.2027): testOpenings.
+                                        ( tp.m_form.m_handover == 0
+                                              ? !bp.m_quietHats && ( bp.m_parts & partBit( MelodyPartE::LEAD ) ) == 0
+                                              : bp.m_quietHats == !kick && bp.m_shaker == ( g >= 1 ) &&
+                                                    ( bp.m_parts &
+                                                      ( partBit( MelodyPartE::ACID ) | partBit( MelodyPartE::LEAD ) |
+                                                        partBit( MelodyPartE::ARP ) ) ) == 0 ) &&
                                         ( kick || ( 8 * g < kickBar / 2 ? bp.m_percLayers == 0
-                                                                        : bp.m_percLayers <= tp.m_perc.m_layers ) ) &&
-                                        ( bp.m_parts & ( partBit( MelodyPartE::ACID ) | partBit( MelodyPartE::LEAD ) |
-                                                         partBit( MelodyPartE::ARP ) ) ) == 0;
+                                                                        : bp.m_percLayers <= tp.m_perc.m_layers ) );
                         if ( !ok ) ++introBlocksBad;
                     }
                 }
@@ -2277,9 +2369,9 @@ void testFoundationRender()
         // The band under the closed high pass (100 Hz; 140 until 26.12.2026): a second-order low pass twice (24 dB/octave), then 20-ms RMS.
         std::vector<float> mono( total );
         for ( size_t i = 0; i < total; ++i ) mono[i] = 0.5f * ( L[i] + R[i] );
-        auto lowPass = [&]( std::vector<float> &x )
+        auto lowPass = [&]( std::vector<float> &x, double hz )
         {
-            const double w = std::tan( PiD * PadFloorHz / sr ), k = std::sqrt( 2.0 ), a0 = 1.0 + k * w + w * w;
+            const double w = std::tan( PiD * hz / sr ), k = std::sqrt( 2.0 ), a0 = 1.0 + k * w + w * w;
             const double b0 = w * w / a0, b1 = 2.0 * b0, b2 = b0, a1 = 2.0 * ( w * w - 1.0 ) / a0,
                          a2 = ( 1.0 - k * w + w * w ) / a0;
             double       x1 = 0, x2 = 0, y1 = 0, y2 = 0;
@@ -2294,8 +2386,14 @@ void testFoundationRender()
             }
         };
         std::vector<float> low = mono;
-        lowPass( low );
-        lowPass( low );
+        lowPass( low, PadFloorHz );
+        lowPass( low, PadFloorHz );
+        // The sub's own register (02.01.2027): it lies at F#1 .. C#2, 46 to 69 Hz, the pad's own root an octave over it at 92.
+        // Since the composer takes pads whose fundamentals are strong (ClearChord), that root stood 14.8 dB under the pad in the
+        // band below 100 Hz while kick and bass played, and read as a foundation. Under 60 Hz only the foundation is left.
+        std::vector<float> deep = mono;
+        lowPass( deep, 60.0 );
+        lowPass( deep, 60.0 );
         auto rmsDb = [&]( const std::vector<float> &x, double t0, double t1 )
         {
             const size_t a = static_cast<size_t>( std::max( 0.0, t0 ) * sr ),
@@ -2313,8 +2411,8 @@ void testFoundationRender()
         // its leakage through the closed 140 Hz floor (about 28 dB under it) is no foundation but stands only
         // 15 dB under the breakdown's. No foundation: the band at least 25 dB under the pad.
         const double afterDrop =
-            rmsDb( low, t1 + 0.25 * barSec, t1 + 2.0 * barSec ) - rmsDb( mono, t1 + 0.25 * barSec, t1 + 2.0 * barSec );
-        const double beforeBreak = rmsDb( low, t0 - 2.0 * barSec, t0 ) - rmsDb( mono, t0 - 2.0 * barSec, t0 );
+            rmsDb( deep, t1 + 0.25 * barSec, t1 + 2.0 * barSec ) - rmsDb( mono, t1 + 0.25 * barSec, t1 + 2.0 * barSec );
+        const double beforeBreak = rmsDb( deep, t0 - 2.0 * barSec, t0 ) - rmsDb( mono, t0 - 2.0 * barSec, t0 );
         // The pad without the foundation, measured on the same seed and bars: -55.7 dB under 140 Hz against
         // -24.6 dB in all, a share of -31.1 dB -- nothing but leakage. The foundation has to lift that
         // share by more than 12 dB; the hall's return (low cut 300 Hz) is part of "all", so the sub's
@@ -2335,13 +2433,13 @@ void testFoundationRender()
         // 26.12.2026: the pad's own roots lie at D2 .. C#3 now, and what its closed high pass leaves of those under
         // 100 Hz is in the band while kick and bass play (measured -19.6 and -23.4 dB of the pad's level). No
         // foundation: the band at least 6 dB further under the pad than in the breakdown.
-        const double share = steady - all;
+        const double share = rmsDb( deep, t0 + 4.0 * barSec, t0 + 8.0 * barSec ) - all;
         check(
             first < steady - 6.0 && afterDrop < share - 6.0 && beforeBreak < share - 6.0,
             "the foundation fades in with the pad's attack and is gone a beat after kick and bass return (no step)",
             fmt(
-                "under 100 Hz: first 100 ms %.1f dB, steady %.1f dB; two bars before the breakdown %.1f dB and from a beat after it %.1f dB of the pad's level there",
-                first, steady, beforeBreak, afterDrop ) );
+                "under 100 Hz: first 100 ms %.1f dB, steady %.1f dB; under 60 Hz %.1f dB of the pad's level in the breakdown, two bars before it %.1f dB and from a beat after it %.1f dB",
+                first, steady, share, beforeBreak, afterDrop ) );
     }
 }
 

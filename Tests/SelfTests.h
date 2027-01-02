@@ -112,6 +112,7 @@ void testCuration();                          ///< selftest_composer.cpp
 void testCues();                              ///< selftest_composer.cpp
 void testTransitions();                       ///< selftest_composer.cpp
 void testArrangement();                       ///< selftest_arrangement.cpp
+void testOpenings();                          ///< selftest_arrangement.cpp
 void testClimax();                            ///< selftest_arrangement.cpp
 void testPresence();                          ///< selftest_arrangement.cpp
 void testGenreRulesRules();                   ///< selftest_arrangement.cpp

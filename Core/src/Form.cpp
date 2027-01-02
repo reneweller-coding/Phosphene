@@ -1105,6 +1105,26 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
         layers =
             kick ? hatLayers
                  : ( f.m_handover > 0 && b >= kickBar / 2 ? std::max( 1, hatLayers - ( kickBar - 1 - b ) / 8 ) : 0 );
+        // A set's first bars (02.01.2027, OpeningE): five ways to begin instead of one, and no hat that leaves out the
+        // beats of a kick nobody plays. A line that opens the set stays under the first eight bars of kick and bass.
+        const OpeningE opening = playedOpening( f, a );
+        if ( opening != OpeningE::BLEND )
+        {
+            const bool padFirst = opening == OpeningE::PAD;
+            bp.m_hatLevel = kick ? 1.0f : 0.45f;
+            bp.m_offbeatHat = kick;
+            bp.m_alone = !kick;
+            bp.m_hatsAlone = !kick && ( ( b >= 8 && ( padFirst || opening == OpeningE::ACID ) ) ||
+                                        ( b >= 12 && opening == OpeningE::AIR ) );
+            bp.m_shaker = b >= ( opening == OpeningE::DRUMS ? 4 : opening == OpeningE::ARP ? 8 : 12 );
+            bp.m_handBed = !kick && opening == OpeningE::DRUMS;
+            if ( opening == OpeningE::ARP && b < kickBar + 8 ) parts |= bArp;
+            if ( opening == OpeningE::ACID && b < kickBar + 8 ) parts |= bAcid;
+            if ( hasPad && ( padFirst || b >= 8 ) ) parts |= bPad;
+            bp.m_padEnters = hasPad && !padFirst && b == 8;
+            bp.m_fills = kick;
+            break;
+        }
         bp.m_quietHats = !kick;
         bp.m_hatLevel = kick ? 1.0f : 0.45f;
         bp.m_offbeatHat = kick;
@@ -1450,7 +1470,11 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
     // first attempt (22.09.2026) thinned it per section with the knob as the probability, and that
     // is the same carpet-in-four-places the argument rejects; `drone_amount` is therefore a switch
     // now -- above zero the track has a drone throughout.
-    if ( hasDrone && !bare ) parts |= bDrone;
+    // A set that opens with a line or with drums has them alone for four bars (02.01.2027): under the drone from the first
+    // bar on, an arp 20 dB below it was not an opening but the old one.
+    const bool lineAlone = bp.m_alone && ( ( parts & ( bArp | bAcid ) ) != 0 || bp.m_handBed );
+    bp.m_droneBelow = lineAlone;
+    if ( hasDrone && !bare && !( lineAlone && b < 4 ) ) parts |= bDrone;
     (void)droneCore;   // the section's old coin flip; still drawn so no later draw of the section moves
 
     // Register (Farbood): a low-energy section drops the lead, always within the depth rule (arp from G3,
@@ -1492,6 +1516,38 @@ static BarPlan planBarImpl( const FormPlan &f, const PartAvailability &a, const 
     bp.m_leadPickup = s.m_type == SectionTypeE::DROP && b + 1 < s.m_bars && ( parts & bLead ) == 0 &&
                       ( bp.m_partsNext & bLead ) != 0;
     return bp;
+}
+
+const char *const OpeningNames[static_cast<int>( OpeningE::COUNT )] = { "Blend", "Pad", "Arp", "Acid", "Drums", "Air" };
+
+OpeningE drawOpening( int style, uint64_t seed )
+{
+    //                                    Pad   Arp   Acid  Drums Air
+    static const double Weight[NumStyles][5] = { { 1.5, 2.0, 1.5, 2.0, 1.0 },     // Goa
+                                                 { 1.5, 2.0, 1.0, 0.7, 1.0 },     // Full-On
+                                                 { 2.0, 1.5, 0.5, 1.0, 1.5 },     // Progressive
+                                                 { 1.0, 0.5, 1.0, 2.0, 2.5 },     // Dark Forest
+                                                 { 1.0, 1.5, 1.5, 1.0, 1.0 } };   // Hi-Tech
+    const double       *w = Weight[std::clamp( style, 0, NumStyles - 1 )];
+    Rng                 r;
+    r.seed( mixSeed( seed ^ SaltOpening, 0 ) );
+    double u = static_cast<double>( r.uniform() ) * ( w[0] + w[1] + w[2] + w[3] + w[4] );
+    int    k = 0;
+    while ( k < 4 && u >= w[k] ) u -= w[k++];
+    return static_cast<OpeningE>( k + 1 );
+}
+
+OpeningE playedOpening( const FormPlan &f, const PartAvailability &a )
+{
+    if ( f.m_handover > 0 || f.m_opening == OpeningE::BLEND ) return OpeningE::BLEND;
+    const bool arp = a.m_part[mpIndex( MelodyPartE::ARP )], acid = a.m_part[mpIndex( MelodyPartE::ACID )],
+               pad = a.m_part[mpIndex( MelodyPartE::PAD )];
+    OpeningE o = f.m_opening;
+    if ( o == OpeningE::ARP && !arp ) o = acid ? OpeningE::ACID : OpeningE::PAD;
+    if ( o == OpeningE::ACID && !acid ) o = arp ? OpeningE::ARP : OpeningE::PAD;
+    if ( o == OpeningE::AIR && !a.m_part[mpIndex( MelodyPartE::DRONE )] ) o = OpeningE::PAD;   // (nothing would sound)
+    if ( o == OpeningE::PAD && !pad ) o = arp ? OpeningE::ARP : acid ? OpeningE::ACID : OpeningE::AIR;
+    return o;
 }
 
 BarPlan planBar( const FormPlan &f, const PartAvailability &a, const uint64_t *sectionSeed, int barInTrack )

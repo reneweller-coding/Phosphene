@@ -1207,6 +1207,12 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                     for ( size_t n = 0; leadSource >= 0 && n < static_cast<size_t>( PresetsPerGroup ); ++n )
                         if ( presetSource( bank[first + n] ) == leadSource ) wg = 0.0;
                     if ( leadSource >= FirstTableSource && presetSource( bank[first] ) >= FirstTableSource ) wg /= 3.0;
+                    // A group counts by how many of its presets let their notes be heard (ClearChord): with three clear
+                    // ones of sixty-four it would bring the same three again and again.
+                    int clear = 0;
+                    for ( size_t n = 0; n < static_cast<size_t>( PresetsPerGroup ); ++n )
+                        clear += bank[first + n].m_clear >= ClearChord ? 1 : 0;
+                    wg *= static_cast<double>( clear ) / PresetsPerGroup;
                     weight[static_cast<size_t>( g )] = wg;
                     total += wg;
                 }
@@ -1217,7 +1223,12 @@ const TrackWalk &Composer::walkAt( const ParamStore &params, int index ) const
                     u -= weight[static_cast<size_t>( g )];
                     ++g;
                 }
-                w.m_soundPreset[k] = g * PresetsPerGroup + rp.below( PresetsPerGroup );
+                // A pad or a drone in which its notes are hard to hear is passed over for the next of its group that lets
+                // them be heard (02.01.2027, ClearChord); no draw moves. A group without one is never drawn (above).
+                int n = rp.below( PresetsPerGroup );
+                for ( int step = 0; step < PresetsPerGroup; ++step, n = ( n + 1 ) % PresetsPerGroup )
+                    if ( bank[static_cast<size_t>( g * PresetsPerGroup + n )].m_clear >= ClearChord ) break;
+                w.m_soundPreset[k] = g * PresetsPerGroup + n;
             }
         }
         m_walk.push_back( w );
@@ -1316,6 +1327,7 @@ TrackPlan Composer::makeTrack( const ParamStore &p, int index ) const
         prev.m_form.m_overlapTail = overlap;   // the outgoing outro builds its blend from it (Form.cpp, planBar)
     }
     t.m_form.m_handover = index == 0 ? 0 : overlap;
+    if ( index == 0 ) t.m_form.m_opening = drawOpening( t.m_style, t.m_formSeed );
     makeFormSfx( t.m_form, t.m_formSeed, p.get( cb + compose::SFX_AMOUNT ), p.get( cb + compose::VOICE_DENSITY ),
                  p.get( cb + compose::BED_DENSITY ) );
     placeField( t.m_form, t.m_formSeed, t.m_style, p.get( cb + compose::FIELD_DENSITY ),
@@ -2357,6 +2369,8 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
         spec.m_shaker = bp.m_shaker;
         spec.m_offbeatHat = bp.m_offbeatHat;
         spec.m_hatLevel = bp.m_hatLevel;
+        spec.m_hatsAlone = bp.m_hatsAlone;
+        spec.m_alone = bp.m_alone;
         spec.m_openHats = bp.m_openHats;
         spec.m_handBed = bp.m_handBed;
         spec.m_ride = bp.m_ride;
@@ -2369,6 +2383,11 @@ void Composer::composeBars( const ParamStore &p, int firstBar, int count, std::v
                       follow && followsHere( plan, inTrack ) ? shift : 0 );
         composeMelodyBar( p, plan.m_melody, bar, inTrack, plan.m_scale, bp, out, context );
         if ( follow ) followWithDrone( plan, baseRoot, out, melodyFrom );
+        // An arp that opens a set carries it alone (02.01.2027): its strokes harder than in a full mix.
+        if ( bp.m_droneBelow )
+            for ( size_t n = melodyFrom; n < out.size(); ++n )
+                if ( out[n].m_part == PartE::ARP )
+                    out[n].m_velocity = static_cast<uint8_t>( std::min( 127, out[n].m_velocity * 7 / 5 ) );
         {
             const PadChord pcd = padChordAt( plan.m_melody, plan.m_form, inTrack );
             const bool     along = follow && followsHere( plan, inTrack );

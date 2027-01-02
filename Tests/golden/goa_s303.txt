@@ -12,7 +12,7 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
   parts: 1 1 1 1 1 1 1; acid 16 steps squelch -1; arp style 0; lead window 68, counter mode 0, density band 2
   lead 1: archetype 2 cell d6fb set-motif ops 0+0 0+0 0+0 0+0 0+0 0+0 0+0 1+0
   lead 2: archetype 0 cell d6ff corpus ops 0-1 2+0 0+0 2+1 0+0 2+2 0+2 1-1
-  form: template 2, hand-over 0, overlap tail 16, arc 0.70..0.70
+  form: template 2, opening Drums, hand-over 0, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
     Groove @ 32 x16 energy 0.61..0.61 scale 4 roll 0 pdb 0/0 cut 0
     Build  @ 48 x16 energy 0.61..0.76 scale 3 roll 4 pdb 4/2 cut 0
@@ -21,27 +21,26 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
     Build  @144 x32 energy 0.55..0.76 scale 1 roll 16 pdb 1/1 cut 0
     Drop   @176 x48 energy 0.96..0.96 scale 1 climax roll 0 pdb 0/0 cut 0
     Outro  @224 x32 energy 0.39..0.39 scale 1 roll 0 pdb 0/0 cut 0
-  effects (90):
-    Jaw Harp       beat       0 length   124 preset 181
-    Singing Bowl   beat       0 length    16 preset 244
+  effects (89):
     Atmosphere     beat       0 length    32 preset 168
-    Spoken Word    beat      16 length     8 preset 226
-    Singing Bowl   beat      16 length    16 preset 222
+    Spoken Word    beat      16 length     8 preset 181
+    Singing Bowl   beat      16 length    16 preset 244
     Reverse Swell  beat      28 length     4 preset 7
-    Singing Bowl   beat      32 length    16 preset 234
+    Jaw Harp       beat      32 length    92 preset 226
+    Singing Bowl   beat      32 length    16 preset 222
     Atmosphere     beat      32 length    32 preset 487
-    Formant Voice  beat      40 length     8 preset 239
-    Singing Bowl   beat      48 length    16 preset 177
+    Formant Voice  beat      40 length     8 preset 234
+    Singing Bowl   beat      48 length    16 preset 239
     Reverse Swell  beat      60 length     4 preset 211
     Zap            beat      63 length   0.5 preset 21
     Atmosphere     beat      64 length    32 preset 318
-    Singing Bowl   beat      80 length    16 preset 108
+    Singing Bowl   beat      80 length    16 preset 177
     Zap            beat      95 length   0.5 preset 95
     Singing Bowl   beat      96 length    16 preset 108
     Atmosphere     beat      96 length    32 preset 324
     Bubble         beat  110.75 length     1 preset 24
     Bubble         beat   111.5 length   0.5 preset 12
-    Singing Bowl   beat     112 length    16 preset 199
+    Singing Bowl   beat     112 length    16 preset 108
     Bubble         beat  118.75 length     1 preset 41
     Sweep          beat     120 length     8 preset 218
     Sweep          beat   155.5 length     2 preset 213
@@ -50,7 +49,7 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
     Reverse Swell  beat     188 length     4 preset 101
     Riser          beat     223 length    32 preset 151
     Sweep          beat     247 length     8 preset 246
-    Voice Chop     beat     255 length     1 preset 122
+    Voice Chop     beat     255 length     1 preset 199
     Impact         beat     256 length     4 preset 23
     Sub Drop       beat     256 length     4 preset 0
     Bubble         beat  270.75 length     1 preset 25
@@ -62,7 +61,7 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
     Reverse Swell  beat     348 length     4 preset 159
     Reverse Crash  beat     382 length     2 preset 75
     Stutter        beat   383.5 length   0.5 preset 0
-    Alien Chatter  beat  398.75 length  1.25 preset 46
+    Alien Chatter  beat  398.75 length  1.25 preset 122
     Reverse Swell  beat     412 length     4 preset 222
     Atmosphere     beat     416 length    16 preset 70
     Zap            beat  422.75 length   0.5 preset 54
@@ -71,23 +70,23 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
     Downlifter     beat     448 length    16 preset 33
     Sub Drop       beat     448 length     8 preset 0
     Atmosphere     beat     448 length    32 preset 266
-    Formant Voice  beat     452 length     8 preset 252
-    Singing Bowl   beat     452 length    16 preset 76
-    Jaw Harp       beat     452 length    48 preset 40
+    Formant Voice  beat     452 length     8 preset 46
+    Singing Bowl   beat     452 length    16 preset 252
+    Jaw Harp       beat     452 length    48 preset 76
     Atmosphere     beat     480 length    32 preset 4
-    Singing Bowl   beat     484 length    16 preset 144
-    Singing Bowl   beat     500 length    16 preset 191
+    Singing Bowl   beat     484 length    16 preset 40
+    Singing Bowl   beat     500 length    16 preset 144
     Atmosphere     beat     512 length    32 preset 325
-    Singing Bowl   beat     516 length    16 preset 107
-    Jaw Harp       beat     516 length    48 preset 241
+    Singing Bowl   beat     516 length    16 preset 191
+    Jaw Harp       beat     516 length    48 preset 107
     Bubble         beat  526.75 length     1 preset 18
     Zap            beat     543 length   0.5 preset 35
-    Singing Bowl   beat     548 length    16 preset 174
+    Singing Bowl   beat     548 length    16 preset 241
     Reverse Swell  beat     572 length     4 preset 117
     Riser          beat     639 length    64 preset 243
     Riser          beat     687 length    16 preset 210
     Sweep          beat     695 length     8 preset 74
-    Voice Chop     beat     703 length     1 preset 188
+    Voice Chop     beat     703 length     1 preset 174
     Impact         beat     704 length     4 preset 72
     Sub Drop       beat     704 length     4 preset 0
     Stutter        beat   719.5 length   0.5 preset 0
@@ -102,15 +101,15 @@ seed 303 track 1: bars 0..255, 145.0 BPM, F# Phrygian, Goa, bass Offbeat/Rolling
     Squelch        beat  780.25 length  0.25 preset 89
     Sweep          beat  814.75 length     2 preset 242
     Squelch        beat  829.75 length  0.25 preset 87
-    Voice Chop     beat     830 length     2 preset 211
+    Voice Chop     beat     830 length     2 preset 188
     Stutter        beat   831.5 length   0.5 preset 0
     Sweep          beat  863.25 length     2 preset 87
     Reverse Swell  beat  894.75 length  5.25 preset 197
     Downlifter     beat     896 length    16 preset 99
-    Singing Bowl   beat     896 length    16 preset 117
-    Alien Chatter  beat  910.75 length  1.25 preset 22
+    Singing Bowl   beat     896 length    16 preset 211
+    Alien Chatter  beat  910.75 length  1.25 preset 117
     Zap            beat     927 length   0.5 preset 65
-    Singing Bowl   beat     928 length    16 preset 63
+    Singing Bowl   beat     928 length    16 preset 22
     Reverse Swell  beat     956 length     4 preset 184
   field (2):
     beat       0 length   128 velocity 100
@@ -129,7 +128,7 @@ seed 303 track 2: bars 224..479, 145.5 BPM, D# Phrygian, Goa, bass Gallop/Rollin
   parts: 1 1 1 1 0 1 1; acid 16 steps squelch 0; arp style 5; lead window 66, counter mode 0, density band 2
   lead 1: archetype 2 cell d6f7 corpus ops 0+0 4+0 0+0 0+0 0+0 4+0 0+0 1+0
   lead 2: archetype 2 cell d6f7 corpus ops 0+0 0+0 0+0 7+0 0+0 0+0 0+0 1+0
-  form: template 5, hand-over 32, overlap tail 16, arc 0.70..0.70
+  form: template 5, opening Blend, hand-over 32, overlap tail 16, arc 0.70..0.70
     Intro  @  0 x32 energy 0.35..0.35 scale 1 roll 0 pdb 0/0 cut 0
     Groove @ 32 x32 energy 0.61..0.61 scale 5 roll 0 pdb 0/0 cut 0
     Build  @ 64 x 8 energy 0.61..0.76 scale 1 roll 0 pdb 0/0 cut 0
@@ -216,21 +215,21 @@ seed 303 track 2: bars 224..479, 145.5 BPM, D# Phrygian, Goa, bass Gallop/Rollin
   field (1):
     beat       0 length   128 velocity 100
     place Desert / Bright Desert, tuned +0 semitones, fine +0 / +0 cents
-bars    0..  15:   283 notes 9876da4a383d4d9b,  2535 controls 8696ef8f8ae45f95
-bars   16..  31:   460 notes 487cc8d435034129,   110 controls 464d95b26fa9e4d7
+bars    0..  15:   282 notes b95fff28a14e7ebb,  2535 controls a21386edc4a2584d
+bars   16..  31:   460 notes 6b9018aba79a382f,   110 controls fa1281b97ace1807
 bars   32..  47:   792 notes 9f5d2418e8417097,   229 controls 6b35433b28e0955b
-bars   48..  63:   720 notes d606213102a5b1c5,   225 controls dabea3066c47302e
+bars   48..  63:   720 notes 2658332cc3721338,   225 controls 4b4ab0ab252d6dfa
 bars   64..  79:  1304 notes b13005f4c4637e24,   239 controls 445b0e49a282858b
-bars   80..  95:  1230 notes 88b6add3e59a2adb,   194 controls ecfb02c45f576578
-bars   96.. 111:  1153 notes 3692d88de7ec1f77,   197 controls 00bf687d97b9ab74
-bars  112.. 127:   276 notes b509a2a3e8da3590,   215 controls 1492bef6049ffc86
-bars  128.. 143:   378 notes 7665183420341b99,   179 controls 574673bc00682e1b
+bars   80..  95:  1230 notes 88b6add3e59a2adb,   194 controls e45c117dc50dc18d
+bars   96.. 111:  1153 notes e6f8aacb270e7693,   197 controls 00bf687d97b9ab74
+bars  112.. 127:   276 notes 333530ebcd5d5d45,   215 controls a56e153da2f87d40
+bars  128.. 143:   378 notes cefb5495980922b0,   179 controls 66b79ede9ddce5e7
 bars  144.. 159:   717 notes d575d9ab31e16fa4,   218 controls 8c911c3e03ba2d28
-bars  160.. 175:  1416 notes f114e29931e67178,   186 controls 1ee1828336343c6a
-bars  176.. 191:  1552 notes 6aa612b09d895abb,   238 controls 3e5761115a02ddf5
-bars  192.. 207:  1292 notes ef47bb0a210eb285,   197 controls 4b32403b272ef425
-bars  208.. 223:  1336 notes df857872a6659b46,   194 controls 47880fef22c0c9f9
-bars  224.. 239:   624 notes 234d6fff616f5da8,  2154 controls 9576e0d012c97555
+bars  160.. 175:  1416 notes 1db6018a50a665ea,   186 controls 1ee1828336343c6a
+bars  176.. 191:  1552 notes 6aa612b09d895abb,   238 controls 923b99e67380ac56
+bars  192.. 207:  1292 notes d9acdc769a8d5aea,   197 controls 4b32403b272ef425
+bars  208.. 223:  1336 notes df857872a6659b46,   194 controls 6a5fd7849d445adf
+bars  224.. 239:   624 notes 234d6fff616f5da8,  2154 controls 88f2373385c2d642
 bars  240.. 255:   494 notes e9b5536617319c60,   230 controls d31f339833841b0e
 bars  256.. 271:   963 notes f5d9d688546abcfc,   735 controls 64412853452027f2
 bars  272.. 287:   974 notes cd3e1dc4f3854b1b,   156 controls 85ece4c9ced317b5
@@ -245,4 +244,4 @@ bars  400.. 415:   816 notes e383c87bf53b2c59,   198 controls 9dce7257112a9525
 bars  416.. 431:  1192 notes 259ad7d477a9dea4,   209 controls 9f44498ea2bb69f7
 bars  432.. 447:  1486 notes 39fe5c181d12f78e,   163 controls a0c986269aefa3bb
 bars  448.. 463:  1357 notes 9cb6bf77b4459de1,   173 controls cfe1dd7849389942
-bars  464.. 479:   604 notes 494b78e67a1b2ec5,  2142 controls bc8dc4aa2544921b
+bars  464.. 479:   604 notes 494b78e67a1b2ec5,  2142 controls 806455232e58f017

@@ -612,6 +612,126 @@ void writePresetDarks( const char *path )
 }
 
 /**
+ * @brief How much of what the ear gets of a pad or a drone lies on the notes it plays (02.01.2027; ClearChord).
+ *
+ * A pad plays a minor chord (E2, B2, G3) and a major one (C3, G3, E4), and the worse counts; a drone its root, where the
+ * fifth counts as its own (any string has it). Power by the A curve between 50 Hz and 12 kHz, within 35 cents of a note of
+ * the chord in any octave. The slow movements are quickened, as in presetCentre.
+ * @param[in] preset    the preset
+ * @param[in] instance  the pad or the drone
+ * @return the share, 0..1
+ */
+double heardOnNotes( const SoundPreset &preset, PolyInstanceE instance )
+{
+    const bool        pad = instance == PolyInstanceE::PAD;
+    const int         voice = static_cast<int>( instance );
+    const std::string name = pad ? "pad" : "drone";
+    ParamStore        p;
+    const int         b = p.base( ModuleE::POLY, voice );
+    for ( const std::pair<int, float> &v : preset.m_values ) p.set( b + v.first, v.second );
+    for ( const char *rate : { ".tone_rate", ".lfo1_rate", ".lfo2_rate", ".lfo3_rate", ".lfo4_rate" } )
+    {
+        const int id = p.find( name + rate );
+        if ( id >= 0 ) p.set( id, std::max( p.get( id ), 0.6f ) );
+    }
+    std::string text = "mix.kick_mute=0 " + moduleText( p, ModuleE::POLY, voice );
+    std::replace( text.begin(), text.end(), '\n', ' ' );
+    const double                  second = 145.0 / 60.0, held = 3.0;
+    const std::vector<std::vector<int>> chords =
+        pad ? std::vector<std::vector<int>>{ { 40, 47, 55 }, { 48, 55, 64 } } : std::vector<std::vector<int>>{ { 40 } };
+    std::vector<NoteEvent> notes;
+    for ( size_t c = 0; c < chords.size(); ++c )
+        for ( const int k : chords[c] )
+            notes.push_back( note( pad ? PartE::PAD : PartE::DRONE, held * second * static_cast<double>( c ),
+                                   static_cast<float>( held * second ), k ) );
+    const std::vector<float> y = renderBlocks( text, notes, held * static_cast<double>( chords.size() ), 512 );
+    constexpr size_t         N = 32768;
+    double                   worst = 1.0;
+    for ( size_t c = 0; c < chords.size(); ++c )
+    {
+        std::vector<int> own = chords[c];
+        if ( !pad ) own.push_back( own[0] + 7 );
+        double on = 0.0, all = 1e-20;
+        for ( const double at : { 1.4, 2.25 } )
+        {
+            const size_t       from = static_cast<size_t>( ( held * static_cast<double>( c ) + at ) * 48000.0 );
+            std::vector<float> w( N );
+            for ( size_t i = 0; i < N; ++i )
+                w[i] = y[from + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * PiD * static_cast<double>( i ) / N ) );
+            const std::vector<double> power = powerSpectrum( w.data(), N );
+            for ( size_t k = 1; k < N / 2; ++k )
+            {
+                const double f = static_cast<double>( k ) * 48000.0 / N, f2 = f * f;
+                if ( f < 50.0 || f > 12000.0 ) continue;
+                const double a = 12194.0 * 12194.0 * f2 * f2 /
+                                 ( ( f2 + 424.36 ) * std::sqrt( ( f2 + 11599.29 ) * ( f2 + 544496.41 ) ) * ( f2 + 148693636.0 ) );
+                const double e = power[k] * a * a, semi = 69.0 + 12.0 * std::log2( f / 440.0 );
+                // A bin of this length is wider than 35 cents under 70 Hz: there half a bin more.
+                const double width = std::max( 0.35, 9.0 / f * 1.46 );
+                bool         mine = false;
+                for ( const int n : own ) mine = mine || std::fabs( std::remainder( semi - n, 12.0 ) ) < width;
+                all += e;
+                on += mine ? e : 0.0;
+            }
+        }
+        worst = std::min( worst, on / all );
+    }
+    return worst;
+}
+
+/**
+ * @brief PHOS_BANK_CLEAR=\<Core/src/PresetClear.inl\>: heardOnNotes of every pad and drone preset (02.01.2027). Minutes.
+ * @param[in] path  the file
+ */
+void writePresetClear( const char *path )
+{
+    section( "preset bank: how much of a pad and a drone lies on the notes they play" );
+    std::string tables, list;
+    for ( const PolyInstanceE voice : { PolyInstanceE::PAD, PolyInstanceE::DRONE } )
+    {
+        const std::vector<SoundPreset> &ps = factoryPresets( ModuleE::POLY, static_cast<int>( voice ) );
+        std::vector<int>                percent( ps.size(), 0 );
+        std::atomic<size_t>             next{ 0 };
+        std::vector<std::thread>        threads;
+        for ( int t = 0; t < 12; ++t )
+            threads.emplace_back(
+                [&]
+                {
+                    for ( size_t i = next++; i < ps.size(); i = next++ )
+                        percent[i] = static_cast<int>( std::floor( 100.0 * heardOnNotes( ps[i], voice ) ) );
+                } );
+        for ( std::thread &t : threads ) t.join();
+        const char *name = voice == PolyInstanceE::PAD ? "PadClear" : "DroneClear";
+        tables += std::string( "/** @brief How much of what is heard of each preset lies on the notes played, per cent. */\n" ) +
+                  "static const unsigned char " + name + "[] = {";
+        int good = 0;
+        for ( size_t i = 0; i < ps.size(); ++i )
+        {
+            tables += fmt( "%s%d,", i % 32 == 0 ? "\n" : "", percent[i] );
+            good += percent[i] >= static_cast<int>( 100.0f * ClearChord ) ? 1 : 0;
+        }
+        tables += " };\n";
+        check( good * 4 > static_cast<int>( ps.size() ),
+               voice == PolyInstanceE::PAD ? "a quarter of the pads at least lets its chord be heard"
+                                           : "a quarter of the drones at least lets its note be heard",
+               fmt( "%d of %d", good, static_cast<int>( ps.size() ) ) );
+    }
+    if ( std::FILE *f = std::fopen( path, "wb" ) )
+    {
+        std::fprintf( f,
+                      "// Generated by phos_selftest --only testPresetBank with PHOS_BANK_CLEAR=<this file> "
+                      "(Tests/selftest_modulation.cpp, heardOnNotes).\n%s/** @brief The banks' tables, in the order of the "
+                      "modules; an empty one counts as clear. */\n"
+                      "static const Clear PresetClear[] = { { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, { nullptr, 0 }, "
+                      "{ nullptr, 0 },\n                                     { nullptr, 0 }, { nullptr, 0 },\n"
+                      "                                     { PadClear, static_cast<int>( sizeof( PadClear ) ) },\n"
+                      "                                     { DroneClear, static_cast<int>( sizeof( DroneClear ) ) } };\n",
+                      tables.c_str() );
+        std::fclose( f );
+    }
+}
+
+/**
  * @brief The preset bank (26.09.2026; PresetBank.cpp): 1024 presets at least for each of nine synths in whole groups, names
  *        unique within a synth, every key of the table a real knob, the counter never on the lead's oscillator or
  *        wavetable; with PHOS_BANK_FULL every preset sounds: finite, audible, without a runaway peak (PHOS_BANK_TRIMS also
@@ -625,6 +745,7 @@ void testPresetBank()
 {
     if ( const char *path = std::getenv( "POOL_FILE" ) ) return writePresetPool( path );
     if ( const char *path = std::getenv( "PHOS_BANK_DARKS" ) ) return writePresetDarks( path );
+    if ( const char *path = std::getenv( "PHOS_BANK_CLEAR" ) ) return writePresetClear( path );
     section( "preset bank: 1024 per synth at least, unique names, every group sounds" );
     std::string unknown;
     const int   bad = bankUnknownKeys( &unknown );

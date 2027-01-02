@@ -41,8 +41,20 @@ struct SoundPreset
           m_values;   ///< every knob the preset sets (all but presetLeaves), by index in the module
     float m_trimDb =
         0.0f;   ///< what brings it to the loudness of the synth's default knobs (PresetTrims.inl), the composer's offset on Level
+    float m_clear =
+        1.0f;   ///< pads and drones: how much of what is heard lies on the notes played (PresetClear.inl, 02.01.2027), 0..1
     /** @} */
 };
+
+/**
+ * @brief How much of a pad's or a drone's heard energy must lie on the notes it plays for the composer to take it (02.01.2027).
+ *
+ * The user: every piece begins with "ein komplett schief klingendes Pad". The notes were right and every check of notes
+ * passed; but in "Cosmic Gathering" 30 % of what the ear got of the pad lay on the chord, in "Vortex Mantra" 41 %: the
+ * loudest partial was the third one of the chord's major third, a semitone beside the drone, held for sixteen bars. A plain
+ * saw through a soft low pass at 600 Hz has 72 to 82 %, at 1200 Hz 61. The other presets stay in the browser.
+ */
+constexpr float ClearChord = 0.65f;
 
 /**
  * @brief The factory presets of a synth: Module::Kick, Module::Bass, Module::Acid, or Module::Poly with the

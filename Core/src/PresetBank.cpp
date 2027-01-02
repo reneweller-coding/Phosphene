@@ -116,9 +116,17 @@ struct Darks
     int                  m_count;     ///< how many presets have one
 };
 
+/** @brief A bank's clearness (PresetClear.inl). */
+struct Clear
+{
+    const unsigned char *m_percent;   ///< how much of what is heard lies on the notes played, per cent
+    int                  m_count;     ///< how many presets have one
+};
+
 #include "PresetBankData.inl"
 #include "PresetTrims.inl"
 #include "PresetDarks.inl"
+#include "PresetClear.inl"
 #include "PresetPicks.inl"
 
 namespace
@@ -348,6 +356,8 @@ std::vector<SoundPreset> build( const Synth &s )
                      i < PresetDarks[synth].m_count ? 0.125f * static_cast<float>( PresetDarks[synth].m_eighths[i] ) : 0.0f );
             if ( i < PresetTrims[synth].m_count )
                 sp.m_trimDb = 0.1f * static_cast<float>( PresetTrims[synth].m_tenths[i] );
+            if ( i < PresetClear[synth].m_count )
+                sp.m_clear = 0.01f * static_cast<float>( PresetClear[synth].m_percent[i] );
             out.push_back( std::move( sp ) );
         }
     return out;

@@ -126,6 +126,9 @@ Sektionslängen, Bass-Onsets, Kick-Spektrum), nicht nur behauptet. Werkzeug: `To
 - Fast immer Moll mit modalen Färbungen: äolisch, phrygisch, harmonisch Moll, doppelt-harmonisch
   (Hijaz, Goa). Selten mehr als zwei Akkorde pro Sektion (i–bII, i–bVI, i–v). Tonart pro Track
   fest; Wechsel zwischen Tracks meist über Quintverwandtschaft oder Halbtonrückung.
+- **Man muss den Akkord hören** (02.01.2027): Der Komponist nimmt nur Pad- und Drone-Klänge, bei denen mindestens 65 % der
+  hörbaren Energie auf den gespielten Tönen liegen (`ClearChord`, `PresetClear.inl`). Ein starker dritter oder fünfter Teilton
+  über der Terz macht aus richtigen Noten einen falschen Akkord.
 - **Keine kleine None in der Fläche** (Regel des Nutzers, 25.09.2026): kein Pad- oder Drone-Ton einen Halbton
   über dem Grundton, den Bass und Drone halten, und keiner über dem eigenen Akkordgrundton -- auch nicht im
   DJ-Übergang über dem Bass des alten Tracks. Ebenso kein gehaltener Leitton unter der Tonika und kein
@@ -156,6 +159,9 @@ Sektionslängen, Bass-Onsets, Kick-Spektrum), nicht nur behauptet. Werkzeug: `To
 Intro (16-32)  Groove (16-32)  Build (8-16)  Drop (32-64)  Break (16-32)  Build (8-16)
 Drop 2 (32-64)  Outro (16-32)
 ```
+Ein Set beginnt auf fünf Arten (02.01.2027, `OpeningE`): mit Pad, Arp, Acid, Trommeln oder nur Luft; die erste Kick kommt in
+Takt 17. Solange keine Kick spielt, tragen Hats und Congas den Schlag selbst.
+
 Zahlen in Takten. Intro und Outro sind DJ-freundlich (Kick + Bass + wenig), der Breakdown nimmt
 Kick und Bass heraus und lässt Pads/Atmos/SFX allein; der Build ist Riser, Snare-Roll,
 Filteröffnung, oft mit Kick-Aussetzer im letzten Takt; der Drop bringt alles zurück.

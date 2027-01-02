@@ -693,6 +693,16 @@ void composePercBar( const ParamStore &p, const PercPlan &plan, uint64_t trackSe
                 if ( vel > 0.0f ) emit( l, s * 0.25, vel * spec.m_hatLevel, 0 );
             }
         }
+        // Without a kick the hats have to say where the beat is (02.01.2027). The quiet figure above leaves the beats to the
+        // kick; at the start of a set there was none, and sixteen bars of hats in its gaps were what the user heard as
+        // "seltsame HiHats". The track's own figure, with every beat on top.
+        if ( !inGroove[l] && role == PercRoleE::CLOSED_HAT && spec.m_hatsAlone )
+            for ( int s = 0; s < 16; ++s )
+            {
+                if ( hatsDropped && s >= 12 ) continue;
+                const float vel = s % 4 == 0 ? 0.55f : ( ( loop >> s ) & 1u ) != 0 ? hatStep( s, 0.34f ) : s % 4 == 2 ? 0.34f : 0.0f;
+                if ( vel > 0.0f ) emit( l, s * 0.25, vel * spec.m_hatLevel, 0 );
+            }
         if ( role == PercRoleE::OPEN_HAT && spec.m_openHats )
         {
             for ( int s = 2; s < 16; s += 4 )
@@ -750,6 +760,9 @@ void composePercBar( const ParamStore &p, const PercPlan &plan, uint64_t trackSe
                         vel = ( ( accents >> s ) & 1u ) != 0 ? 0.95f : ( ( ( softs >> s ) & 1u ) != 0 ? 0.5f : 0.72f );
                     else if ( ( ( ghosts >> s ) & 1u ) != 0 && pos != 0 )
                         vel = 0.3f;
+                    // The figures leave the beats to the kick; where none plays the congas say where the bar stands.
+                    else if ( role == PercRoleE::CONGA && spec.m_alone && s % 8 == 0 )
+                        vel = 0.8f;
                     break;
                 }
                 default: break;

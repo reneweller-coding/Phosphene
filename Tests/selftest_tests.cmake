@@ -84,6 +84,7 @@ set(PHOS_SELFTEST_SECONDS
     testModulation.blockSize              60
     testDialogue.levels                   60
     testBed.audible                       60
+    testOpenings                          3
     testClimax                            190
     testPresence                          650
     # Split sections (19.09.2026, round "test-split"), named group.part: from `ctest -C Release -j 6` in

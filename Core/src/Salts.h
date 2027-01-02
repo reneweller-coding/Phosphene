@@ -84,6 +84,7 @@ constexpr uint64_t SaltBed = 0x4245440000000009ull;       ///< the shamanic bed'
 constexpr uint64_t SaltFxRide = 0x46585244000000Aull;     ///< the modulation effects' section ride (19.09.2026)
 constexpr uint64_t SaltVariant =
     0x564152490000000Bull;   ///< the voices' and the bed's variants (19.09.2026, round "voices")
+constexpr uint64_t SaltOpening = 0x4F50454E494E47ull;      ///< how a set begins (02.01.2027)
 constexpr uint64_t SaltPassage = 0x504153530000000Eull;   ///< which line plays in which group of a section (29.12.2026)
 constexpr uint64_t SaltClimax = 0x434C494D0000000Cull;   ///< drop 2's squelches (19.09.2026, round "arrangement")
 }   // namespace form
@@ -157,6 +158,7 @@ inline constexpr uint64_t All[] = {
     form::SaltVariant,
     form::SaltClimax,
     form::SaltPassage,
+    form::SaltOpening,
     melody::SaltChords,
     melody::SaltAcid,
     melody::SaltLead,

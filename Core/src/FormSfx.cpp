@@ -286,12 +286,15 @@ static void placePsychedelia( FormPlan &f, uint64_t seed, float amount, float vo
             // still the previous track's (its kick and bass hold the floor until the hand-over): it starts
             // at the hand-over, so that it never holds one key into the other (19.09.2026).
             const SfxTypeE drone = didge ? SfxTypeE::DIDGERIDOO : SfxTypeE::JAW_HARP;
-            const int      from = std::clamp( f.m_handover, 0, s.m_bars - 2 );
+            // A set that opens with a line, with drums or with the pad leaves the first eight bars to them (02.01.2027): bowl and
+            // didgeridoo stood on the first beat of every one of 47 sets.
+            const bool air = f.m_opening == OpeningE::BLEND || f.m_opening == OpeningE::AIR;
+            const int  from = std::clamp( i == 0 && !air ? std::max( 8, f.m_handover ) : f.m_handover, 0, s.m_bars - 2 );
             if ( ( didge || jaw ) && t.uniform() < bedOdds( pMark ) )
                 add( start + from * bar, static_cast<float>( ( s.m_bars - 1 - from ) * bar ), drone );
             if ( bowl )
                 for ( int b = 0; b < s.m_bars; b += 4 )
-                    if ( b == 0 ? db > 0.0f : t.uniform() < bedOdds( 0.7f * pMark ) )
+                    if ( b == 0 ? db > 0.0f && air : t.uniform() < bedOdds( 0.7f * pMark ) )
                         add( start + b * bar, static_cast<float>( 4.0 * bar ), SfxTypeE::BOWL );
             break;
         }

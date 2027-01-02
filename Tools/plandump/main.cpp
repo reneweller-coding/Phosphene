@@ -189,8 +189,9 @@ void dumpDecisions( Composer &composer, const ParamStore &params, uint64_t seed,
             for ( int b = 0; b < 8; ++b ) std::printf( " %d%+d", m.m_leadOps[w][b], m.m_leadShift[w][b] );
             std::printf( "\n" );
         }
-        std::printf( "  form: template %d, hand-over %d, overlap tail %d, arc %.2f..%.2f\n", p.m_form.m_body,
-                     p.m_form.m_handover, p.m_form.m_overlapTail, static_cast<double>( p.m_arcIn ),
+        std::printf( "  form: template %d, opening %s, hand-over %d, overlap tail %d, arc %.2f..%.2f\n", p.m_form.m_body,
+                     OpeningNames[static_cast<int>( p.m_form.m_opening )], p.m_form.m_handover, p.m_form.m_overlapTail,
+                     static_cast<double>( p.m_arcIn ),
                      static_cast<double>( p.m_arcOut ) );
         for ( int s = 0; s < p.m_form.m_count; ++s )
         {

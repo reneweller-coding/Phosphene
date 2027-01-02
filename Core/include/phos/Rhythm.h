@@ -162,7 +162,9 @@ struct PercBarSpec
     bool  m_quietHats = false;    ///< a quiet closed hat on every sixteenth but the downbeat (the intro's first half)
     bool  m_shaker = false;       ///< the shaker plays whether or not it is a layer
     bool  m_offbeatHat = false;   ///< the closed hat plays its eighth offbeat whether or not it is a layer
-    float m_hatLevel = 1.0f;      ///< velocity factor of what quietHats, shaker and offbeatHat add
+    bool  m_hatsAlone = false;    ///< no kick anywhere: the closed hat plays its own figure and marks the beat (02.01.2027)
+    bool  m_alone = false;        ///< no kick anywhere: the congas strike beats one and three themselves (02.01.2027)
+    float m_hatLevel = 1.0f;      ///< velocity factor of what quietHats, hatsAlone, shaker and offbeatHat add
     bool  m_openHats = false;     ///< the open hat on every offbeat (drop 2)
     bool  m_ride = false;         ///< the ride plays whether or not it is a layer (drop 2)
     bool  m_handBed = false;      ///< the hand drums play softly where the layers leave them out (28.12.2026, a drop)

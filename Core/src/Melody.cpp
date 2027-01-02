@@ -1483,6 +1483,10 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
                                                      : bp.m_type == SectionTypeE::GROOVE ? m.m_padFigureGroove
                                                                                          : m.m_padFigure;
         padOnsets( figure, chord.m_blockBars, onsets );
+        // A pad that comes in inside a chord's block starts its chord here (02.01.2027, a set's opening): held from the
+        // block's first bar alone, it would stay silent until the next one.
+        if ( bp.m_padEnters && chord.m_barInBlock > 0 )
+            onsets.assign( 1, { chord.m_barInBlock * StepsPerBar, static_cast<double>( barsLeft * BeatsPerBar ) } );
         const double                        blockEnd = barsLeft * barBeats;
         std::vector<std::pair<int, double>> here;
         for ( const auto &on : onsets )
@@ -1549,7 +1553,7 @@ void composeMelodyBar( const ParamStore &p, const MelodyPlan &m, int bar, int ba
         // is a fundamental and not a second voicing of the chord. With the band to itself it holds root
         // and fifth as before.
         MelodyNote held;
-        held.m_velocity = ctx.m_droneLow ? 110 : ( ctx.m_droneShaded ? 48 : 64 );
+        held.m_velocity = bp.m_droneBelow ? 70 : ctx.m_droneLow ? 110 : ( ctx.m_droneShaded ? 48 : 64 );
         const int root = m.m_root[DroneI] + ( ctx.m_droneLow ? 0 : 12 );
         // 10.11.2026: where the pad holds the key's minor sixth during the run, the fifth would lie a semitone under
         // it (a minor ninth across the octaves; Melody.h, droneBare), and the drone holds the octave in its place.

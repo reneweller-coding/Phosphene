@@ -1,5 +1,17 @@
 # Phosphene release notes
 
+## 1.9.1 (not released): sets begin in five ways, and pads whose chord one hears
+
+**How a set begins** (02.01.2027). Every set used to open with the same sixteen bars: a held pad, the drone, and one hat figure
+that left out the beats of a kick not yet playing. Now it opens with the pad, with an arp or the 303 alone behind an opening
+filter, with hand drums, or with nothing but drone and air, weighted by style. Until the first kick, still on bar 17, the hats
+and the congas carry the beat themselves.
+
+**Pads in tune with what they play** (02.01.2027). In many pad sounds the overtones were louder than the notes, so a right chord
+was heard as a wrong one: the third partial of a major third lies a semitone beside the root. All 3840 pad and drone presets have
+been measured, and the composer takes only those in which at least 65 % of what one hears lies on the notes of the chord: 789
+of the 2048 pads, 950 of the 1792 drones. The browser still lists all of them.
+
 ## 1.9.0 (01.01.2027): eleven forms, chords in every mode, 256 more sets
 
 **Eleven forms instead of one** (01.01.2027). Every track used to be two drops around one breakdown. That is today's full-on

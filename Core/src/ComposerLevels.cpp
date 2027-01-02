@@ -818,6 +818,8 @@ double Composer::probeLoudness( const ParamStore &p, const TrackPlan &plan, int 
         spec.m_shaker = bp.m_shaker;
         spec.m_offbeatHat = bp.m_offbeatHat;
         spec.m_hatLevel = bp.m_hatLevel;
+        spec.m_hatsAlone = bp.m_hatsAlone;
+        spec.m_alone = bp.m_alone;
         spec.m_openHats = bp.m_openHats;
         spec.m_handBed = bp.m_handBed;
         spec.m_ride = bp.m_ride;

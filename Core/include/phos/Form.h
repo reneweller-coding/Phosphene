@@ -533,6 +533,27 @@ struct SfxEvent
     uint16_t m_variant = 0;
 };
 
+/** @brief How a set begins: what plays in the sixteen bars before the first kick (FormPlan::m_opening, 02.01.2027).
+ *
+ * The user's rule of 19.09.2026 keeps the kick out until bar 17; until now it was also the same sixteen bars every time.
+ * All 47 factory sets compared began with pad, drone and one and the same hat figure: every sixteenth but the beats, the
+ * places of a kick that was not there. Drone, bed and atmosphere lie under each of these. */
+enum class OpeningE : int
+{
+    BLEND = 0,   ///< a track inside a set: pad and quiet hats under the outgoing kick
+    PAD,         ///< the pad from the first bar, hats from bar 9
+    ARP,         ///< the arp alone behind a closed filter that opens, the pad from bar 9; the arp stays under the first kicks
+    ACID,        ///< the same with the 303
+    DRUMS,       ///< the congas, then the shaker, the pad from bar 9
+    AIR,         ///< drone and atmosphere alone, the pad from bar 9
+    COUNT
+};
+/** @brief The openings' names (plandump). */
+extern const char *const OpeningNames[static_cast<int>( OpeningE::COUNT )];
+
+/** @brief What a track has to offer its form; defined below. */
+struct PartAvailability;
+
 /** @brief The form of one track. */
 struct FormPlan
 {
@@ -562,7 +583,27 @@ struct FormPlan
      *        DjOverlap until then and for the set's last track. planBar builds the outro's blend from it.
      */
     int m_overlapTail = DjOverlap;
+    /**
+     * @brief How a set begins (02.01.2027): what plays in the sixteen bars before the first kick. Only a set's first track
+     *        has one; every later one enters under the outgoing track's kick and bass (OpeningE::BLEND).
+     */
+    OpeningE m_opening = OpeningE::BLEND;
 };
+
+/**
+ * @brief Draws how a set begins, weighted by style: the acid, the arp and the drums for Goa, drums and air for Dark Forest.
+ * @param[in] style  the first track's StyleId
+ * @param[in] seed   its form seed
+ * @return the opening, never OpeningE::BLEND
+ */
+OpeningE drawOpening( int style, uint64_t seed );
+/**
+ * @brief The opening a track can play: the drawn one, or where it has no arp, no acid or no pad, the next that works.
+ * @param[in] f  the form
+ * @param[in] a  what the track offers
+ * @return the opening
+ */
+OpeningE playedOpening( const FormPlan &f, const PartAvailability &a );
 
 /**
  * @brief Draws a track's form.
@@ -667,7 +708,11 @@ struct BarPlan
     bool  m_quietHats = false;    ///< the intro's first half: a quiet closed hat on every sixteenth but the downbeat
     bool  m_shaker = false;       ///< the shaker plays whether or not it is one of the layers
     bool  m_offbeatHat = false;   ///< the closed hat plays its eighth offbeat whether or not it is a layer
-    float m_hatLevel = 1.0f;      ///< velocity factor of the hats that offbeatHat and quietHats add
+    float m_hatLevel = 1.0f;      ///< velocity factor of the hats that offbeatHat, quietHats and hatsAlone add
+    bool  m_hatsAlone = false;    ///< no kick anywhere: the closed hat plays its own figure and marks the beat (02.01.2027)
+    bool  m_alone = false;        ///< no kick anywhere, not even another track's: the congas strike one and three themselves
+    bool  m_droneBelow = false;   ///< a line or drums open the set: the drone stays under them (02.01.2027)
+    bool  m_padEnters = false;    ///< the pad comes in here, perhaps in the middle of a chord's block: its chord starts now
     bool  m_openHats = false;     ///< drop 2: the open hat on every offbeat
     bool  m_handBed = false;      ///< a drop: the hand drums play softly where the layers leave them out (28.12.2026)
     bool  m_ride = false;         ///< drop 2: the ride plays whether or not it is one of the layers

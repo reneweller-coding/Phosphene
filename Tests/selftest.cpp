@@ -342,6 +342,7 @@ int main( int argc, char **argv )
     run( "testCuration", testCuration );
     run( "testTransitions", testTransitions );
     run( "testArrangement", testArrangement );
+    run( "testOpenings", testOpenings );
     run( "testClimax", testClimax );
     run( "testPresence", testPresence );
     run( "testCues", testCues );
